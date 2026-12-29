@@ -159,7 +159,8 @@ Anmerkungen:
 - zeitabhängige Effekte
 
 
-TP|GP-Skala: Prozent der maximalen TP|GP
+TP|GP-Skala: verlorene TP|GP in Prozent der maximalen TP|GP
+(angezeigt werden immer die verbleibenden TP|GP)
 - 0..25 % ("quasi unversehrt"), 
 - 26..50 % ("leicht verletzt"|"leicht entmutigt"), 
 - 51..75 % ("verletzt"|"entmutigt"), 
@@ -169,7 +170,8 @@ TP|GP-Skala: Prozent der maximalen TP|GP
 Ansicht für SC: Beschreibungstext
 Ansicht für SL: Beschreibungstext (TP/TP-Max)|(GP/GP-Max)
 
-z.B.: "verletzt" für SC bzw. "verletzt (76/125)"
+z.B.: "leicht verletzt" für SC bzw. "leicht verletzt (76/125)" für SL
+(76 von 125 TP übrig, also 49 Schaden = 39,2 %)
 
 
 
