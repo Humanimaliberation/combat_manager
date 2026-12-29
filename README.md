@@ -41,20 +41,42 @@ nach Anzeigefeldern:
 - Kampflog
 - Stats in Langform des aktuellen Charakters oder des ausgewählten Charakters
 
-### Beispiel Entwurf der Ini-Übersicht mit einer Zeile je Char (ASCII Skizze)
 
-Entwurf mit Buttons und Einträgen
+## Entwürfe (ASCII-Skizzen) für verschiedene Anzeigen 
 
----------------
+Möglichkeit mit dynamischen (Sub-)Fenstern, z.B.:
+
+A)
+```
+links: [Ini-Reihenfolge]	| rechts: [Effektliste]
+links: [Kampflog]			| rechts: [Stats, Langform]
+```
+
+B)
+```
+links: [Ini-Reihenfolge] 	| rechts: [Effektliste]
+							| rechts: [Stats, Langform]
+ganze Breite: 		[Kampflog]
+```
+
+Eventuell auswählbar via Setting-Menü oder dynamisch mit verschiebbaren Fenstern
+oder via Tiling-Funktion.
+
+
+### Entwurf: Ini-Reihenfolge
+
+Beispiel Entwurf der Ini-Übersicht mit einer Zeile je Char
+
+Entwurf mit Buttons und Einträgen. (Runde, Chars, Beispiel Effekten, ...)
 
 ```
 [save] [load] [add char] [export char] 		[nächste Runde]
 R1_  INI, Name [, TP] [, GP] [, Zustände] [, RB (RW)] [, Waffe]
   |  12.0 Wachmann, unverletzt (x/X), RB+15 (RW xx), Kurzbogen
   |  11.1 Dieb, verletzt (x/X), RB+0 (RW xx), kleine Armbrust 
-Z |  11.0 ??? (verborgen) 			____/Dunkelheit 4R/
+Z |  11.0 ??? (verborgen)        ____/Dunkelheit 4R/
 E |  8.0 Schattenwesen
-I |  7.0 Magierin 					____/Magierrüstung 10R/
+I |  7.0 Magierin                ____/Magierrüstung 10R/
 T |
   |
   |
@@ -62,7 +84,9 @@ T |
   - [letzter Zug] 							[nächster Zug]
 ```
 
---------------
+TP/GP-Anzeige: vgl. Abschnitt "Entwurf Stats, Langformat".
+
+### Entwurf: Kampflog
 
 ```
 **Kampflog:** <Runde>-<Aktion-Nr>(<Ini>): <Beschreibung>
@@ -73,7 +97,13 @@ R1-04(8.0): nichts
 R1-05(7.0): Magierin wirkt Magierrüstung auf sich (Dauer 10R)
 ```
 
----------------
+**Hinweis:** 
+Die <Aktion-Nr> hat minimal 2 Ziffern (default). 
+Sollte es 100 oder mehr Einträge in einer Runde geben, 
+so werden die Einträge dieser Runde mit drei-stelliger <Aktion-Nr> reformatiert.
+
+
+### Entwurf: Stats (Langformat)
 
 (Anzeige für SL: Stats des ausgewählten oder aktuell agierenden Chars)
 (Anzeige für SC: Stats des ausgewählten oder aktuell agierenden SC)
@@ -91,16 +121,6 @@ Skill FW [(FW-Gruppe Fertigkeitsgruppe + Skillpunkte)] [, Anmerkung]
 [Spezialfähikeiten u. Zauber:]
 Fähigkeit [, Anmerkung]
 ```
-
----------------
-
-
-
-**Hinweis:** 
-Die <Aktion-Nr> hat minimal 2 Ziffern (default). 
-Sollte es 100 oder mehr Einträge in einer Runde geben, 
-so werden die Einträge dieser Runde mit drei-stelliger <Aktion-Nr> reformatiert.
-
 
 Anmerkungen:
 - Nur Stats zu denen Daten verfügbar sind werden angezeigt.
@@ -122,4 +142,40 @@ Ansicht für SL: Beschreibungstext (TP/TP-Max)|(GP/GP-Max)
 z.B.: "verletzt" für SC bzw. "verletzt (76/125)"
 
 
-## Draft für Char-Daten
+
+
+-------------------------------
+
+# Char-Datenbank
+
+Die Chars, welche im Combat Manager z.B. in der Ini-Reihenfolge angezeigt werden können, 
+sollen im backend als JSON Dateien gespeichert werden. 
+
+Die Datenbank ist demnach nur ein JSON-file mit einem Array aus Einträgen mit Char-Daten. 
+
+## Ideen für Char Daten:
+
+Allgemeines:
+- (Möglichst?) alle Felder sollen optional sein
+- Chars sollen grob kategorisiert werden können
+- Es soll eine HTML-GUI geben, um:
+	+ die Char-DB (JSON) zu laden/speichern à la `db_xy.json`, 
+	+ Einträge zu erstellen/editieren/löschen,
+	+ einzelne Einträge zu importieren/exportieren (JSON) à la `char_xy.json`
+	+ Suchfeld für Chars mit Fuzzy-Text-Search, multi-Auswahl von Filtern z.B. nach Char-Kategorien
+	
+Char-Kategorien:
+- SC
+- NSC
+	+ Tiere
+	+ Mystische Kreaturen
+	+ Untote
+	+ Magiewirker
+	+ Kämpferinnen (, Nah-)
+	+ Kämpferinnen (, Fern-)
+	+ Heimliche
+	+ Sonstige
+
+## Codebuch
+
+Dictionaire zum Transkribieren von JSON-Feldern und Werten zu Spielwerten/Informationen und vice versa.
