@@ -5,8 +5,12 @@ Basierend auf How-to-be-a-hero.
 ## Abkürzungen
 
 - FW: Fertigkeitswert
-- RW: Rüstungswert
+- GP: Geistige Lebenspunkte
+- Ini: Initiative
 - RB: Rüstungsbonus
+- RM: Rüstungsmalus
+- RW: Rüstungswert
+- TP: Trefferpunkte
 
 ## Allgemein
 
@@ -25,20 +29,20 @@ Klassenloses System mit 4 **Fertigkeitengruppen**:
 - Marrs (Magie)
 
 **Fertigkeitswerte** (FW):
-FW-Gruppenwert = 10 % der Summe aller Skillpunkte einer Fertigkeitengruppe
-FW = Skillpunkte + FW-Gruppenwert
+- FW-Gruppenwert = 10 % der Summe aller Skillpunkte einer Fertigkeitengruppe
+- FW = Skillpunkte + FW-Gruppenwert
 
 Bei Proben wird mit einem spezifischen FW gewürfelt. 
 Falls keine passende Fertigkeit trainiert ist, wird mit dem passenden FW der FW-Gruppe gewürfelt.
 
-**Achtung**: Handeln-Malus durch Rüstung:
+**Achtung**: Handeln-Malus durch Rüstung (RM):
 
-_normale_ Rüstungsteile machen RB/3 Malus auf Handeln Würfe (außer RW-Proben)
-_meisterhafte_ Rüstungsteile machen RB/6 Malus auf Handeln Würfe
+- _normale_ Rüstungsteile machen RB/3 Malus auf Handeln-Würfe (außer RW-Proben)
+- _meisterhafte_ Rüstungsteile machen RB/6 Malus auf Handeln-Würfe
 
 ## Kampf
 
-Initative:
+Initiative:
 1d10 + Handelnwert
 
 Angriff: 
@@ -53,7 +57,7 @@ Typischer Schaden: 5W10
 
 ...
 
-## Gegenstands Modifikatoren
+## Gegenstands-Modifikatoren
 
 ### Waffeneigenschaften
 
