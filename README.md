@@ -47,6 +47,7 @@ Entwurf mit Buttons und Einträgen
 
 ---------------
 
+```
 [save] [load] [add char] [export char] 		[nächste Runde]
 R1_  INI, Name [, TP] [, GP] [, Zustände] [, RB (RW)] [, Waffe]
   |  12.0 Wachmann, unverletzt (x/X), RB+15 (RW xx), Kurzbogen
@@ -59,21 +60,25 @@ T |
   |
   v
   - [letzter Zug] 							[nächster Zug]
+```
 
 --------------
 
+```
 **Kampflog:** <Runde>-<Aktion-Nr>(<Ini>): <Beschreibung>
 R1-01(12.0): Wachmann greift Dieb an (Treffer), Dieb verteidigt (Misserfolg), 16 Schaden
 R1-02(11.1): Dieb greift Wachmann an (Misserfolg)
 R1-03(11.0): ??? wirkt Dunkelheit (Dauer 4R)
 R1-04(8.0): nichts
 R1-05(7.0): Magierin wirkt Magierrüstung auf sich (Dauer 10R)
+```
 
 ---------------
 
 (Anzeige für SL: Stats des ausgewählten oder aktuell agierenden Chars)
 (Anzeige für SC: Stats des ausgewählten oder aktuell agierenden SC)
 
+```
 STATS: <Name> 
 TP: xx/XX	GP: xx/XX
 Rüstung: RW+xx (RB+xx, RM-xx) [, ggf. Liste an Rüstungsteile]
@@ -85,6 +90,7 @@ Skill FW [(FW-Gruppe Fertigkeitsgruppe + Skillpunkte)] [, Anmerkung]
 
 [Spezialfähikeiten u. Zauber:]
 Fähigkeit [, Anmerkung]
+```
 
 ---------------
 
