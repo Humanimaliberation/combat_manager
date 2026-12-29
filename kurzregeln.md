@@ -55,7 +55,33 @@ Typischer Schaden: 5W10
 
 ## Magie
 
-...
+Zusammenfassung aus dem Modul "Die Magie der Marrs". 
+
+Ablauf: Zauber und Material wählen, Probe auf Solmarrs bzw. Nemarrs, ggf. Rettungswurf 
+der Zielperson (Handeln, Wissen oder Soziales, SL entscheidet), dann Einheiten (E) abziehen. 
+Bei misslungener Probe wird trotzdem 1 E verbraucht. 
+
+**Zauberslots**: 1 Slot je 10 Punkte in "Kunst der Marrs" 
+(Slot 1-5: Grad 1, Slot 6-8: Grad 2, Slot 9-10: Grad 3). 
+Höhere Slots können auch Zauber niedrigerer Grade enthalten.
+
+**Verbrauch**:
+
+| Quelle | Grad 1 | Grad 2 | Grad 3 |
+| --- | --- | --- | --- |
+| Solmarrs: Gold | 2 E | 4 E | 8 E |
+| Solmarrs: Platin | 1 E | 3 E | 6 E |
+| Solmarrs: Iridium | 1 E | 2 E | 4 E |
+| Solmarrs: Osmium | 1 E | 2 E | 3 E |
+| Nemarrs: Vakuum | 1 E | 2 E | 3 E |
+
+**Nemarrs-Behälter** (max. 2, wieder auffüllbar): 
+Glas 8 E (nur Grad 1 und 2), Platin 10 E, Iridium 14 E, Osmium 18 E. 
+
+**Nemarrs-Umgebung**: ohne Dunkelheit -10 %, ohne Kälte -10 % auf den Nemarrswert; 
+ohne Vakuum nicht möglich.
+
+**Dauer**: 1 Minute = 10 Runden
 
 ## Gegenstands-Modifikatoren
 
