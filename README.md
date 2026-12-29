@@ -20,7 +20,7 @@
 Interaktives HTML Board u.a. zum Tracken der:
 - Initative-Reihenfolge,
 - TP-Werte von Chars (SC/NSC),
-- zeitabhängiger Effekte
+- zeitabhängigen Effekte
 - Kampflogs
 
 Es soll zwei Ansichten geben, einmal die SL-Ansicht, einmal die Spieler:innen Ansicht.
@@ -34,10 +34,11 @@ nach allgemeinen Buttons:
 - Effekt hinzufügen
 - nächster Zug
 - vorheriger Zug
+- nächste Runde
 
 nach Anzeigefeldern:
 - Ini-Reihenfolge (eine Zeile je Char, Zeitabfolge von oben nach unten)
-- Effekte (Liste wirkender zeitaabhängiger Effekte, )
+- Effekte (Liste wirkender zeitabhängiger Effekte)
 - Kampflog
 - Stats in Langform des aktuellen Charakters oder des ausgewählten Charakters
 
@@ -81,7 +82,7 @@ T |
   |
   |
   v
-  - [letzter Zug] 							[nächster Zug]
+  - [vorheriger Zug] 						[nächster Zug]
 ```
 
 TP/GP-Anzeige: vgl. Abschnitt "Entwurf Stats, Langformat".
@@ -98,9 +99,9 @@ R1-05(7.0): Magierin wirkt Magierrüstung auf sich (Dauer 10R)
 ```
 
 **Hinweis:** 
-Die <Aktion-Nr> hat minimal 2 Ziffern (default). 
+Die `<Aktion-Nr>` hat minimal 2 Ziffern (default). 
 Sollte es 100 oder mehr Einträge in einer Runde geben, 
-so werden die Einträge dieser Runde mit drei-stelliger <Aktion-Nr> reformatiert.
+so werden die Einträge dieser Runde mit dreistelliger `<Aktion-Nr>` reformatiert.
 
 
 ### Entwurf: Stats (Langformat)
@@ -118,7 +119,7 @@ Rüstung: RW+xx (RB+xx, RM-xx) [, ggf. Liste an Rüstungsteile]
 [wichtigsten Skills:]
 Skill FW [(FW-Gruppe Fertigkeitsgruppe + Skillpunkte)] [, Anmerkung]
 
-[Spezialfähikeiten u. Zauber:]
+[Spezialfähigkeiten u. Zauber:]
 Fähigkeit [, Anmerkung]
 ```
 
@@ -133,7 +134,7 @@ TP|GP-Skala: Prozent der maximalen TP|GP
 - 0..25 % ("quasi unversehrt"), 
 - 26..50 % ("leicht verletzt"|"leicht entmutigt"), 
 - 51..75 % ("verletzt"|"entmutigt"), 
-- 75..90 % ("schwer verletzt"|"schwer entmutigt"), 
+- 76..90 % ("schwer verletzt"|"schwer entmutigt"), 
 - 91..99 % ("dem Tode nahe"|"der Verzweiflung nahe")
 
 Ansicht für SC: Beschreibungstext
@@ -178,4 +179,4 @@ Char-Kategorien:
 
 ## Codebuch
 
-Dictionaire zum Transkribieren von JSON-Feldern und Werten zu Spielwerten/Informationen und vice versa.
+Dictionary zum Transkribieren von JSON-Feldern und Werten zu Spielwerten/Informationen und vice versa.
