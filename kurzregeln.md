@@ -16,11 +16,13 @@ Basierend auf How-to-be-a-hero.
 
 Kaufmännisch runden (0,5 -> 1; 0,4 -> 0)
 
-Proben mit W100 (1 bis 100 mit "0" und "00" gelesen als "100"):
-- krit. Erfolg bei W100 == 100 bzw. bei W100 <= FW/10
-- Erfolg bei W100 <= FW
-- Misserfolg bei W100 > FW
-- krit. Misserfolg bei W100 == 99 bzw. bei W100 > 99 - (100 - FW)/10
+Proben mit W100 (0 bis 99, "00" und "0" zusammen zählen als 0, nicht als 100):
+- **0 ist immer ein krit. Erfolg, 99 immer ein krit. Misserfolg**, egal wie hoch der FW ist.
+- Sonst gilt:
+	+ krit. Erfolg bei W100 <= FW/10
+	+ Erfolg bei W100 <= FW
+	+ Misserfolg bei W100 > FW
+	+ krit. Misserfolg bei W100 > 99 - (100 - FW)/10
 
 Klassenloses System mit 4 **Fertigkeitengruppen**:
 - Handeln
@@ -43,15 +45,27 @@ Falls keine passende Fertigkeit trainiert ist, wird mit dem passenden FW der FW-
 ## Kampf
 
 Initiative:
-1d10 + Handelnwert
+- 1W10 + Handelnwert - RM
+- Bei Gleichstand wettwürfeln. Die Nachkommastelle hält nur diese Reihenfolge fest (z.B. 11.1 vor 11.0).
 
 Angriff: 
 - Waffen-FW Probe (sonst Handeln-FW Probe), bei Erfolg Treffer.
 - RW-Probe kann Treffer abwenden, bei Misserfolg wird Schaden gewürfelt
 
-RW = RB + Handeln
+Verteidigung:
+- 1x pro Runde aktiv: Probe auf RW = RB + Handeln
+- sonst beliebig oft passiv: Probe nur auf RB
 
 Typischer Schaden: 5W10
+
+Zustände bei niedrigen TP/GP:
+- 0 TP oder weniger: bewusstlos
+- -10 TP oder weniger: tot
+- 0 GP: kampfunfähig (z.B. Flucht oder Schockstarre, SL entscheidet)
+
+Dauer von Effekten: 
+Ein Effekt mit Dauer x R endet zu Beginn des x-ten folgenden Zugs der wirkenden Person. 
+Beispiel: Marta wirkt in R1 Hast (3 R), der Effekt endet zu Beginn ihres Zugs in R4.
 
 ## Magie
 
