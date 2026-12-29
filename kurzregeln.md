@@ -55,6 +55,8 @@ Angriff:
 Verteidigung:
 - 1x pro Runde aktiv: Probe auf RW = RB + Handeln
 - sonst beliebig oft passiv: Probe nur auf RB
+- Ein krit. Erfolg beim Angriff macht doppelten Schaden. Eine erfolgreiche Verteidigung
+  senkt ihn auf einen regulären Erfolg (einfacher Schaden).
 
 Typischer Schaden: 5W10
 
