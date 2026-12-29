@@ -1,0 +1,60 @@
+:root{--sc:#3f7fe0;--verbuendet:#a5dbff;--gegner:#f0862a;--grund:#12161c;--tafel:#1a2029;--rand:#323c49;--text:#e8ecf1;--leise:#a3afbd;--akzent:#f2c14e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+[hidden]{display:none!important}
+h1{font-size:1.5rem;margin:0 0 .4rem}h2{font-size:1.15rem;margin:0 0 .8rem}h3{font-size:1.05rem;margin:0 0 .4rem}h4{font-size:.85rem;color:var(--leise);margin:.7rem 0 .2rem}
+p{margin:.3rem 0}small{color:var(--leise)}ul,ol{margin:0;padding-left:1.1rem}
+button,input,select,textarea{font:inherit;color:inherit;background:#232b36;border:1px solid var(--rand);border-radius:6px;padding:.3rem .55rem;max-width:100%}
+button{cursor:pointer}button:hover:not(:disabled){background:#2e3846}button:disabled{opacity:.4;cursor:default}
+button.haupt{background:var(--akzent);border-color:var(--akzent);color:#1a1400;font-weight:600}button.haupt:hover{background:#ffd56f}
+button.klein{padding:.05rem .4rem;font-size:.85rem}button[aria-pressed=true]:not(.auge){outline:2px solid var(--akzent)}
+button.verweis{background:none;border:0;padding:0;font-weight:600;text-decoration:underline dotted}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:1px}
+a{color:var(--verbuendet)}
+.kurz{width:5.2rem}.leer,.hinweis{color:var(--leise)}.hinweis{font-size:.87rem}.fehlertext{color:#ffb0a0}
+.reihe{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.sl,.spieler{height:100dvh;display:flex;flex-direction:column;gap:.5rem;padding:.5rem}
+.kopf,.fuss{display:flex;flex-wrap:wrap;gap:.4rem .5rem;align-items:center}.fuss{justify-content:space-between}
+.gruppe{display:inline-flex;gap:.3rem;align-items:center;padding-left:.5rem;border-left:1px solid var(--rand)}
+.rundenwahl strong{min-width:2.6rem;text-align:center;font-size:1.15rem}
+.punkt{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#6b7683;margin-right:.4rem}.punkt.an{background:var(--verbuendet)}
+.raster{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--links,58%)) 8px minmax(0,1fr)}
+.links,.rechts{min-height:0;display:flex;flex-direction:column;gap:.5rem}
+.tafel{background:var(--tafel);border:1px solid var(--rand);border-radius:8px;padding:.5rem .6rem;min-width:0}
+.wachse{flex:1;min-height:0;overflow:auto}
+.griff{touch-action:none;border-radius:4px}.griff:hover{background:var(--akzent)}.griff.laengs{cursor:col-resize;margin:0 2px}.griff.quer{cursor:row-resize;height:6px;flex:none}
+.klappfeld{display:flex;flex-direction:column;flex:1 1 0;min-height:6.5rem;padding:0}.klappfeld.zu{flex:0 0 auto;min-height:0}.klappfeld.zu .feldinhalt{display:none}
+.feldkopf{text-align:left;background:none;border:0;font-weight:600;padding:.35rem .6rem}.feldkopf::after{content:' ▾';color:var(--leise)}.zu .feldkopf::after{content:' ▸'}
+.feldinhalt{overflow:auto;flex:1;min-height:0;padding:.1rem .6rem .5rem}
+kbd{font:inherit;font-size:.8rem;border:1px solid var(--rand);border-radius:4px;padding:0 .35rem;color:var(--leise)}
+.ini,.log,.dbliste{list-style:none;padding:0}
+.zeile{--farbe:#7b8794;border:2px solid transparent;border-left:7px solid var(--farbe);border-radius:6px;padding:.25rem .4rem;margin-bottom:.25rem;background:#20272f;display:grid;gap:.15rem .5rem;align-items:center}
+.sc{--farbe:var(--sc)}.verbuendet{--farbe:var(--verbuendet)}.gegner{--farbe:var(--gegner)}
+.sl .ini .zeile{grid-template-columns:3.6rem minmax(7rem,1.6fr) 7rem 7rem minmax(5rem,1fr) 8.2rem 2rem}
+.spieler .zeile{grid-template-columns:4rem minmax(6rem,1fr) minmax(5rem,1fr);cursor:default}
+.dbliste .zeile{grid-template-columns:minmax(8rem,1fr) auto}
+.zeile.aktuell{background:#4a4020;border-top-color:#4a4020;border-right-color:#4a4020;border-bottom-color:#4a4020}
+.zeile.gewaehlt{border-top-color:var(--text);border-right-color:var(--text);border-bottom-color:var(--text)}
+.zeile.besiegt .name,.zeile.besiegt .name input,.zeile.besiegt .zustand,.zeile.besiegt .iniwert{color:#8b96a3}.zeile.besiegt .name,.zeile.besiegt .name input{text-decoration:line-through}
+.zeile.verborgen{border-left-style:dashed}
+.zeile input{background:transparent;border-color:transparent;padding:.1rem .25rem}.zeile input:hover,.zeile input:focus,.dbliste input{border-color:var(--rand);background:#151a21}
+.iniwert{font-weight:700;font-variant-numeric:tabular-nums}.zeile .name{display:flex;align-items:center;gap:.2rem;font-weight:600;min-width:0;overflow-wrap:anywhere}.zeile .name input{font-weight:600;min-width:0;flex:0 1 auto}
+.lp{white-space:nowrap}.punkte{width:3.4rem;text-align:right;font-variant-numeric:tabular-nums}.zustand{color:var(--leise);font-size:.9rem}
+.sicht{font-size:.82rem;padding:.1rem .2rem;width:100%}
+.marken{display:flex;flex-wrap:wrap;gap:.25rem;grid-column:2/-1}.marke{--farbe:var(--rand);display:inline-block;border:1px solid var(--farbe);border-radius:99px;padding:.05rem .55rem;font-size:.85rem;background:#2a3340}.geheim.marke{border-style:dashed}
+.menue{position:relative}.menue summary{list-style:none;cursor:pointer;text-align:center;border-radius:6px;font-weight:700}.menue summary::-webkit-details-marker{display:none}.menue>div{position:absolute;right:0;z-index:5;display:grid;background:#232b36;border:1px solid var(--rand);border-radius:8px;padding:.3rem;width:max-content;box-shadow:0 6px 20px #000a}.menue>div button{text-align:left;border:0}
+.aktion{display:grid;gap:.4rem}.aktion .breitfeld{flex:1 1 9rem}.aktion .reihe:last-child .haupt{margin-left:auto}
+.log li{display:flex;gap:.4rem;padding:.2rem 0;border-bottom:1px solid #262e39;overflow-wrap:anywhere}.log li>span:not(.rand){flex:1;min-width:0}.spieler .log li{display:block}.rand{white-space:nowrap}.log .geheim{color:#c5b5e8;font-style:italic}
+.werte{display:flex;flex-wrap:wrap;gap:.3rem 1rem}.notiz{white-space:pre-wrap}
+.regeln table{border-collapse:collapse}.regeln td,.regeln th{border:1px solid var(--rand);padding:.15rem .4rem;text-align:left}.tief{margin-left:1.2rem}
+.spieler{font-size:1.1rem}.spieler .kopf{font-size:1.4rem;gap:1.5rem}.status{color:var(--akzent);font-size:1rem}.spielerraster{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:.5rem}.spielerraster>.tafel{overflow:auto}.ini.gross{font-size:1.35rem}.spieler .rechts>.tafel:not(.wachse){max-height:55%;overflow:auto}
+.dran b{color:var(--akzent)}.fuss .dran{font-size:1.1rem;text-align:center}
+.karte,.warten{max-width:26rem;margin:10vh auto;padding:1.5rem;background:var(--tafel);border:1px solid var(--rand);border-radius:12px;display:grid;gap:.8rem}.grosslink{display:grid;padding:.9rem 1rem;border:1px solid var(--rand);border-radius:8px;color:inherit;text-decoration:none;background:#232b36}.grosslink:hover{border-color:var(--akzent)}.grosslink span{color:var(--leise)}
+.feld{display:grid;gap:.15rem;font-size:.9rem}.feld>span{color:var(--leise)}.reihe>.feld:not(:has(.kurz)):not(:has([type=color])){flex:1 1 9rem}
+dialog{color:inherit;background:var(--tafel);border:1px solid var(--rand);border-radius:12px;width:min(46rem,96vw);max-height:92dvh;padding:1rem;overflow:auto}dialog.breit{width:min(64rem,96vw)}dialog::backdrop{background:#000a}
+.dialoginhalt{display:grid;gap:.7rem}.dialogfuss{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
+fieldset{border:1px solid var(--rand);border-radius:8px;margin:0;padding:.4rem .6rem .6rem;min-width:0}legend{color:var(--leise);font-size:.9rem}.haken{display:inline-flex;gap:.3rem;align-items:center;margin-right:.9rem}
+.listeneditor{display:grid;gap:.3rem;margin-bottom:.4rem}.listeneditor .reihe{flex-wrap:nowrap}.listeneditor input:not(.kurz){flex:1;min-width:0}
+#meldungen{position:fixed;right:1rem;bottom:4rem;display:grid;gap:.4rem;z-index:50;max-width:24rem}.meldung{background:#2c3644;border:1px solid var(--rand);border-left:4px solid var(--verbuendet);border-radius:8px;padding:.5rem .8rem;box-shadow:0 4px 16px #0008}.meldung.fehler{border-left-color:var(--gegner)}
+@media(max-width:1000px){.sl{height:auto;min-height:100dvh}.raster{display:flex;flex-direction:column;gap:.5rem}.griff{display:none}.klappfeld{flex:none;max-height:60vh}.wachse{flex:none}.sl .ini .zeile{grid-template-columns:3.6rem 1fr 7rem 2rem}.sl .ini .zeile .zustand{grid-column:2}.sl .fuss{position:sticky;bottom:0;background:var(--grund);padding:.4rem 0}}
+@media(max-width:700px){.spieler{height:auto;min-height:100dvh}.spielerraster{display:flex;flex-direction:column}.spieler .kopf{font-size:1.1rem;gap:.7rem}.ini.gross{font-size:1.1rem}.spieler .rechts>.tafel:not(.wachse){max-height:none}.spieler .zeile{grid-template-columns:2.9rem minmax(0,1fr) 6.2rem}.dbliste .zeile{grid-template-columns:1fr}}

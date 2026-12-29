@@ -1,0 +1,5 @@
+# Spielstände und Chars nicht veröffentlichen
+kampf_*.json
+char_*.json
+db_*.json
+!beispiele/*.json

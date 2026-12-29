@@ -1,5 +1,24 @@
 # combat_manager
 
+## Prototyp benutzen
+
+Der Combat Manager ist eine statische Seite in `docs/`. Niemand muss etwas installieren.
+
+- **Veröffentlichen:** Auf GitHub unter Settings > Pages "Deploy from a branch" wählen, dann `main` und `/docs`.
+- **SL:** Seite öffnen, "Kampf leiten (SL)", dann "Sitzung öffnen". Link und Passwort an die Gruppe schicken.
+- **Spieler:innen:** Link öffnen, Namen und Passwort eingeben.
+- **Am Tisch:** "Spielerfenster" öffnet die Ansicht für den zweiten Bildschirm.
+- **Ausprobieren:** Unter "Char-DB" die Datei `beispiele/db_beispiel.json` importieren.
+
+Kampf und Char-DB liegen nur im Browser der SL. Mit "Speichern" und "DB exportieren" werden sie
+als JSON-Datei gesichert. Diese Dateien gehören nicht in das öffentliche Repository
+(`.gitignore` schließt `kampf_*.json`, `char_*.json` und `db_*.json` aus).
+
+Für die Entwicklung:
+- Tests: `node --test`
+- Nach Änderungen an `kurzregeln.md`: `node werkzeuge/kurzregeln-einbetten.js`
+- `docs/js/logik.js` enthält die Regeln, `docs/js/netz.js` die Verbindung, `docs/js/codebuch.js` Begriffe und Tooltips.
+
 ## Abkürzungen
 
 - AW: Angriffswert (FW zum Angreifen)

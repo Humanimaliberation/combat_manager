@@ -1,0 +1,345 @@
+/* Spiellogik ohne Oberfläche. Läuft im Browser (window.Logik) und in Node (Tests). */
+(function (wurzel) {
+'use strict';
+
+const SCHEMA = 1;
+const GRUPPEN = ['sc', 'verbuendet', 'gegner'];
+const SICHTBARKEITEN = ['sichtbar', 'anonym', 'unsichtbar'];
+const TYPEN = ['nahkampf', 'fernkampf', 'magie', 'heilung', 'heimlich', 'boss'];
+const STANDARDFARBEN = { sc: '#3f7fe0', verbuendet: '#a5dbff', gegner: '#f0862a' };
+const ZAHLFELDER = ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungsbonus', 'ruestungsmalus'];
+
+const neueId = () => 'x' + Array.from(globalThis.crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
+const zahl = w => {
+  if (w === null || w === undefined || w === '') return null;
+  const n = Number(String(w).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+};
+const text = (w, max = 2000) => (w === null || w === undefined ? '' : String(w)).slice(0, max);
+const ausListe = (w, liste, sonst) => (liste.includes(w) ? w : sonst);
+const liste = w => (Array.isArray(w) ? w : []);
+
+/* ---------- Daten prüfen und vereinheitlichen (auch für importierte Dateien) ---------- */
+
+function normChar(c) {
+  c = c && typeof c === 'object' ? c : {};
+  const gruppe = ausListe(c.gruppe, GRUPPEN, 'gegner');
+  const n = {
+    id: text(c.id, 40) || neueId(),
+    name: text(c.name, 80) || 'Unbenannt',
+    gruppe,
+    kategorien: liste(c.kategorien).map(k => text(k, 40)),
+    typen: liste(c.typen).filter(t => TYPEN.includes(t)),
+    waffen: liste(c.waffen).map(w => ({ name: text(w && w.name, 80), wert: zahl(w && w.wert), schaden: text(w && w.schaden, 40), hinweis: text(w && w.hinweis, 200) })),
+    faehigkeiten: liste(c.faehigkeiten).map(f => ({ name: text(f && f.name, 80), wert: zahl(f && f.wert), hinweis: text(f && f.hinweis, 200) })),
+    notiz: text(c.notiz),
+  };
+  for (const f of ZAHLFELDER) n[f] = zahl(c[f]);
+  return n;
+}
+
+function normKaempfer(c) {
+  const n = normChar(c);
+  n.art = c && c.art === 'ereignis' ? 'ereignis' : 'char';
+  n.ini = zahl(c && c.ini) ?? 0;
+  n.nurRunde = zahl(c && c.nurRunde);
+  n.sichtbarkeit = ausListe(c && c.sichtbarkeit, SICHTBARKEITEN, 'sichtbar');
+  n.zeigeZustand = c && typeof c.zeigeZustand === 'boolean' ? c.zeigeZustand : true;
+  n.zeigeStats = c && typeof c.zeigeStats === 'boolean' ? c.zeigeStats : n.gruppe === 'sc';
+  return n;
+}
+
+function normKampf(k) {
+  if (!k || typeof k !== 'object' || !Array.isArray(k.kaempfer)) throw new Error('Das ist kein gespeicherter Kampf.');
+  if (zahl(k.schemaVersion) > SCHEMA) throw new Error('Die Datei stammt aus einer neueren Version des Combat Managers.');
+  const n = {
+    schemaVersion: SCHEMA, art: 'kampf',
+    name: text(k.name, 80),
+    runde: Math.max(1, Math.round(zahl(k.runde) ?? 1)),
+    amZug: null,
+    farben: { ...STANDARDFARBEN },
+    kaempfer: k.kaempfer.map(normKaempfer),
+    effekte: liste(k.effekte).map(e => ({
+      id: text(e.id, 40) || neueId(), name: text(e.name, 80), quelle: e.quelle ? text(e.quelle, 40) : null,
+      ziele: liste(e.ziele).map(z => text(z, 40)), flaeche: !!e.flaeche,
+      startRunde: zahl(e.startRunde) ?? 1, startIni: zahl(e.startIni), dauer: zahl(e.dauer),
+      kommentar: text(e.kommentar, 500), geheim: !!e.geheim, beendet: !!e.beendet, logId: e.logId ? text(e.logId, 40) : null,
+    })),
+    log: liste(k.log).map(l => ({
+      id: text(l.id, 40) || neueId(), runde: zahl(l.runde) ?? 1, fuerRunde: zahl(l.fuerRunde) ?? zahl(l.runde) ?? 1,
+      ini: zahl(l.ini), wer: l.wer ? text(l.wer, 40) : null, was: text(l.was, 500),
+      ziele: liste(l.ziele).map(z => text(z, 40)), flaeche: !!l.flaeche, ergebnis: text(l.ergebnis, 500), geheim: !!l.geheim,
+      namen: l.namen && typeof l.namen === 'object' ? Object.fromEntries(Object.entries(l.namen).map(([a, b]) => [text(a, 40), { name: text(b && b.name, 80), sichtbarkeit: ausListe(b && b.sichtbarkeit, SICHTBARKEITEN, 'unsichtbar') }])) : {},
+    })),
+  };
+  for (const g of GRUPPEN) if (k.farben && /^#[0-9a-f]{6}$/i.test(k.farben[g])) n.farben[g] = k.farben[g];
+  if (n.kaempfer.some(c => c.id === k.amZug)) n.amZug = k.amZug;
+  return n;
+}
+
+const neuerKampf = () => normKampf({ kaempfer: [] });
+
+function normDb(d) {
+  const chars = Array.isArray(d) ? d : d && d.chars;
+  if (!Array.isArray(chars)) throw new Error('Das ist keine Char-Datenbank.');
+  if (zahl(d.schemaVersion) > SCHEMA) throw new Error('Die Datei stammt aus einer neueren Version des Combat Managers.');
+  return { schemaVersion: SCHEMA, art: 'char-db', chars: chars.map(normChar) };
+}
+
+/* ---------- Reihenfolge und Züge ---------- */
+
+const ordnung = k => k.kaempfer.map((c, i) => [c, i]).sort((a, b) => b[0].ini - a[0].ini || a[1] - b[1]).map(p => p[0]);
+const finde = (k, id) => k.kaempfer.find(c => c.id === id) || null;
+const setztAus = (c, runde) => (c.art === 'ereignis' ? c.nurRunde !== null && c.nurRunde !== runde : c.tp !== null && c.tp <= 0);
+
+function zugVor(k) {
+  const o = ordnung(k);
+  if (!o.length) return;
+  let i = o.findIndex(c => c.id === k.amZug), r = k.runde;
+  for (let n = 0; n <= o.length; n++) {
+    if (++i >= o.length) { i = 0; r++; }
+    if (!setztAus(o[i], r)) { k.amZug = o[i].id; k.runde = r; return; }
+  }
+}
+
+function zugZurueck(k) {
+  const o = ordnung(k);
+  if (!o.length) return;
+  let i = o.findIndex(c => c.id === k.amZug), r = k.runde;
+  if (i < 0) i = 0;
+  for (let n = 0; n <= o.length; n++) {
+    if (--i < 0) { if (r <= 1) return; i = o.length - 1; r--; }
+    if (!setztAus(o[i], r)) { k.amZug = o[i].id; k.runde = r; return; }
+  }
+}
+
+function entferne(k, id) {
+  const c = finde(k, id);
+  if (!c) return;
+  if (k.amZug === id) {
+    const o = ordnung(k), i = o.findIndex(x => x.id === id);
+    k.amZug = i > 0 ? o[i - 1].id : null;
+  }
+  // Namen festhalten, damit alte Logeinträge und Effekte lesbar bleiben
+  const merke = { name: c.name, sichtbarkeit: c.sichtbarkeit };
+  for (const l of k.log) if (l.wer === id || l.ziele.includes(id) || (l.was + l.ergebnis).includes('{' + id + '}')) l.namen[id] = merke;
+  for (const e of k.effekte) {
+    if (e.quelle === id) { e.startIni = c.ini; e.quelle = null; }
+    const hatteZiel = e.ziele.includes(id);
+    e.ziele = e.ziele.filter(z => z !== id);
+    if (hatteZiel && !e.ziele.length && !e.flaeche) e.beendet = true;
+  }
+  k.kaempfer = k.kaempfer.filter(x => x.id !== id);
+}
+
+/* ---------- Zustände ---------- */
+
+function zustandTp(c) {
+  if (c.tp === null) return null;
+  if (c.tp <= -10) return 'tot';
+  if (c.tp <= 0) return 'bewusstlos';
+  if (!c.tpMax || c.tpMax <= 0) return null;
+  const verlust = (c.tpMax - c.tp) / c.tpMax * 100;
+  return verlust <= 25 ? 'quasi unversehrt' : verlust <= 50 ? 'leicht verletzt' : verlust <= 75 ? 'verletzt' : verlust <= 90 ? 'schwer verletzt' : 'dem Tode nahe';
+}
+function zustandGp(c) {
+  if (c.gp === null) return null;
+  if (c.gp <= 0) return 'kampfunfähig';
+  if (!c.gpMax || c.gpMax <= 0) return null;
+  const verlust = (c.gpMax - c.gp) / c.gpMax * 100;
+  return verlust <= 25 ? null : verlust <= 50 ? 'leicht entmutigt' : verlust <= 75 ? 'entmutigt' : verlust <= 90 ? 'schwer entmutigt' : 'der Verzweiflung nahe';
+}
+const besiegt = c => c.art === 'char' && ((c.tp !== null && c.tp <= 0) || (c.gp !== null && c.gp <= 0));
+const ruestungswert = c => (c.ruestungsbonus !== null && c.handeln !== null ? c.ruestungsbonus + c.handeln : null);
+
+/* ---------- Effekte: Ende = Beginn des x-ten folgenden Zugs der Quelle ---------- */
+
+function effektStatus(k, e) {
+  if (e.beendet) return { aktiv: false, text: 'beendet' };
+  if (k.runde < e.startRunde) return { aktiv: false, zukunft: true, text: 'ab R' + e.startRunde };
+  if (e.dauer === null) return { aktiv: true, text: 'unbegrenzt' };
+  const ende = e.startRunde + e.dauer;
+  let vorbei = k.runde > ende;
+  if (k.runde === ende && k.amZug) {
+    const o = ordnung(k), jetzt = o.findIndex(c => c.id === k.amZug), q = o.findIndex(c => c.id === e.quelle);
+    vorbei = q >= 0 ? jetzt >= q : e.startIni === null || o[jetzt].ini <= e.startIni;
+  }
+  if (vorbei) return { aktiv: false, text: 'abgelaufen (R' + ende + ')' };
+  const rest = ende - k.runde;
+  return { aktiv: true, rest, text: rest > 0 ? 'noch ' + rest + ' R' : 'endet diese Runde' };
+}
+
+/* Dauer als Runden: "3", "3R", "10 min", "2 h". 1 Minute = 10 Runden. Leer = unbegrenzt. */
+function parseDauer(t) {
+  t = String(t ?? '').trim().toLowerCase();
+  if (!t) return null;
+  const m = t.match(/^(\d+)\s*(r|runden?|min|minuten?|h|std|stunden?)?$/);
+  if (!m) return undefined;
+  const e = m[2] || 'r';
+  return Number(m[1]) * (e.startsWith('r') ? 1 : e.startsWith('m') ? 10 : 600);
+}
+
+/* Eingaben in TP/GP-Feldern: "76" setzt, "-16"/"+5" rechnet an, "=-5" setzt negativ. */
+function rechne(alt, eingabe, max) {
+  const t = String(eingabe).trim().replace(',', '.');
+  if (t === '') return null;
+  if (t[0] === '=') { const w = zahl(t.slice(1).trim()); return w === null ? alt : w; }
+  const n = zahl(t);
+  if (n === null) return alt;
+  if (t[0] !== '+' && t[0] !== '-') return n;
+  if (alt === null) return alt;
+  return n > 0 ? heile(alt, n, max) : alt + n;
+}
+const heile = (alt, n, max) => (max === null || max === undefined ? alt + n : Math.max(alt, Math.min(max, alt + n)));
+
+/* ---------- Kampflog: Verweise {id} statt fester Namen ---------- */
+
+const maskiere = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function mitVerweisen(k, t) {
+  const cs = k.kaempfer.filter(c => c.name.trim()).sort((a, b) => b.name.length - a.name.length);
+  if (!cs.length) return t;
+  const re = new RegExp('(?<![\\p{L}\\p{N}{])(' + cs.map(c => maskiere(c.name)).join('|') + ')(s?)(?![\\p{L}\\p{N}}])', 'giu');
+  return t.replace(re, (m, name, s) => '{' + cs.find(c => c.name.toLowerCase() === name.toLowerCase()).id + '}' + s);
+}
+const person = (k, l, id) => finde(k, id) || (l && l.namen[id]) || null;
+const nameFuer = (p, spieler) => (!p ? '???' : !spieler || p.sichtbarkeit === 'sichtbar' ? p.name : '???');
+const ohneVerweise = (k, l, t, spieler) => t.replace(/\{(x[0-9a-f]{12})\}/g, (m, id) => nameFuer(person(k, l, id), spieler));
+
+function logText(k, l, spieler) {
+  let s = '';
+  if (l.wer) s += nameFuer(person(k, l, l.wer), spieler) + ': ';
+  s += ohneVerweise(k, l, l.was, spieler);
+  // ganz unsichtbare Ziele fehlen für Spieler:innen, anonyme stehen als ??? da
+  const ziele = l.ziele.map(id => person(k, l, id)).filter(p => !spieler || (p && p.sichtbarkeit !== 'unsichtbar')).map(p => nameFuer(p, spieler));
+  if (l.flaeche) ziele.push('Fläche');
+  if (ziele.length) s += ' → ' + ziele.join(', ');
+  if (l.ergebnis) s += ' (' + ohneVerweise(k, l, l.ergebnis, spieler) + ')';
+  return s;
+}
+
+function logNummern(k) {
+  const je = {}, nr = {};
+  for (const l of k.log) nr[l.id] = je[l.runde] = (je[l.runde] || 0) + 1;
+  for (const l of k.log) nr[l.id] = String(nr[l.id]).padStart(je[l.runde] >= 100 ? 3 : 2, '0');
+  return nr;
+}
+const iniText = n => (n === null || n === undefined ? '' : Number.isInteger(n) ? n + '.0' : String(n));
+function logKopf(l, nr) {
+  const zeit = [l.fuerRunde !== l.runde ? 'Nachtrag R' + l.fuerRunde : '', iniText(l.ini)].filter(Boolean).join(', ');
+  return 'R' + l.runde + (nr ? '-' + nr : '') + (zeit ? '(' + zeit + ')' : '');
+}
+
+/* Eine Aktion: Logeintrag, optional TP/GP und Effekt. Gibt Hinweise für die SL zurück. */
+function aktion(k, a) {
+  const wer = finde(k, a.wer), hinweise = [];
+  const ziele = liste(a.ziele).filter(id => finde(k, id));
+  const geheim = typeof a.geheim === 'boolean' ? a.geheim : !!wer && wer.sichtbarkeit === 'unsichtbar';
+  const fuerRunde = Math.max(1, zahl(a.fuerRunde) ?? k.runde);
+  const wert = zahl(a.wert), ergebnis = [];
+  if (a.ergebnis) ergebnis.push(mitVerweisen(k, text(a.ergebnis, 300)));
+  if (wert !== null && wert > 0) {
+    const feld = a.wertArt === 'gp-' || a.wertArt === 'gp+' ? 'gp' : 'tp', plus = a.wertArt === 'tp+' || a.wertArt === 'gp+';
+    ergebnis.push(wert + ' ' + (plus ? 'Heilung' : 'Schaden') + (feld === 'gp' ? ' GP' : ''));
+    if (!ziele.length) hinweise.push('Kein Ziel gewählt, es wurden keine ' + feld.toUpperCase() + ' geändert.');
+    for (const id of ziele) {
+      const z = finde(k, id);
+      if (z[feld] === null) { hinweise.push(z.name + ' hat keine ' + feld.toUpperCase() + ' eingetragen.'); continue; }
+      z[feld] = plus ? heile(z[feld], wert, z[feld + 'Max']) : z[feld] - wert;
+    }
+  }
+  const e = a.effekt && a.effekt.name ? a.effekt : null;
+  if (e) ergebnis.push('Dauer ' + (e.dauer === null || e.dauer === undefined ? 'unbegrenzt' : e.dauer + ' R'));
+  const l = {
+    id: neueId(), runde: k.runde, fuerRunde, ini: wer ? wer.ini : null, wer: wer ? wer.id : null,
+    was: mitVerweisen(k, text(a.was, 300)) || (e ? 'wirkt ' + mitVerweisen(k, text(e.name, 80)) : 'Aktion'),
+    ziele, flaeche: !!a.flaeche, ergebnis: ergebnis.join(', '), geheim, namen: {},
+  };
+  k.log.push(l);
+  if (e) k.effekte.push({
+    id: neueId(), name: text(e.name, 80), quelle: l.wer, ziele: [...ziele], flaeche: !!a.flaeche, startRunde: fuerRunde,
+    startIni: l.ini, dauer: e.dauer ?? null, kommentar: text(e.kommentar, 500), geheim, beendet: false, logId: l.id,
+  });
+  return hinweise;
+}
+
+/* Eintrag und Effekt gehören zusammen: beide auf- oder zudecken */
+function setzeGeheim(k, logId, geheim) {
+  for (const l of k.log) if (l.id === logId) l.geheim = geheim;
+  for (const e of k.effekte) if (e.logId === logId) e.geheim = geheim;
+}
+function deckeAllesAuf(k, id) {
+  for (const l of k.log) if (l.wer === id) setzeGeheim(k, l.id, false);
+  for (const e of k.effekte) if (e.quelle === id) e.geheim = false;
+}
+
+/* ---------- Was Spieler:innen sehen dürfen. Nur das hier verlässt den Browser der SL. ---------- */
+
+function spielerSicht(k) {
+  const o = ordnung(k), sichtbar = c => c.sichtbarkeit !== 'unsichtbar';
+  const imSpiel = c => sichtbar(c) && !setztAus(c, k.runde);
+  let amZug = null, danach = null;
+  const i = o.findIndex(c => c.id === k.amZug);
+  if (i >= 0) {
+    // Ist ein unsichtbarer Char dran, bleibt der letzte sichtbare markiert.
+    for (let n = 0; n < o.length && !amZug; n++) { const c = o[(i - n + o.length) % o.length]; if (n === 0 ? sichtbar(c) : imSpiel(c)) amZug = c.id; }
+    for (let n = 1; n < o.length && !danach; n++) { const c = o[(i + n) % o.length]; if (imSpiel(c) && c.id !== amZug) danach = c.id; }
+  }
+  const offen = k.effekte.filter(e => !e.geheim && effektStatus(k, e).aktiv);
+  const effekt = e => ({ name: e.name, rest: effektStatus(k, e).text });
+  return {
+    schemaVersion: SCHEMA, name: k.name, runde: k.runde, amZug, danach, farben: k.farben,
+    kaempfer: o.filter(c => sichtbar(c) && !(c.art === 'ereignis' && setztAus(c, k.runde))).map(c => {
+      const s = { id: c.id, ini: c.ini, art: 'char', name: '???', gruppe: null, typen: [], effekte: offen.filter(e => e.ziele.includes(c.id)).map(effekt) };
+      if (c.sichtbarkeit === 'anonym') return s;
+      Object.assign(s, { art: c.art, name: c.name, gruppe: c.art === 'char' ? c.gruppe : null, typen: c.typen });
+      if (c.art === 'char' && c.zeigeZustand) {
+        s.zustand = [zustandTp(c), zustandGp(c)].filter(Boolean).join(', ');
+        s.besiegt = besiegt(c);
+      }
+      if (c.art === 'char' && c.zeigeStats) s.stats = {
+        handeln: c.handeln, ruestungsbonus: c.ruestungsbonus, ruestungsmalus: c.ruestungsmalus,
+        waffen: c.waffen, faehigkeiten: c.faehigkeiten,
+      };
+      return s;
+    }),
+    flaechen: offen.filter(e => e.flaeche).map(effekt),
+    log: k.log.filter(l => !l.geheim).slice(-60).map(l => {
+      const p = l.wer && person(k, l, l.wer);
+      return { kopf: logKopf({ ...l, ini: p && p.sichtbarkeit === 'unsichtbar' ? null : l.ini }), text: logText(k, l, true) };
+    }),
+  };
+}
+
+/* ---------- Char-DB und Kampf ---------- */
+
+const wuerfle = seiten => 1 + Math.floor(Math.random() * seiten);
+function inKampf(k, vorlage, anzahl = 1, ini = null) {
+  const basis = normChar(vorlage).name, neu = [];
+  for (let n = 0; n < anzahl; n++) {
+    let name = basis;
+    if (anzahl > 1 || k.kaempfer.some(c => c.name === basis)) { let i = 1; while (k.kaempfer.some(c => c.name === basis + ' ' + i)) i++; name = basis + ' ' + i; }
+    const c = normKaempfer({ ...JSON.parse(JSON.stringify(vorlage)), id: neueId(), name });
+    if (c.tp === null) c.tp = c.tpMax;
+    if (c.gp === null) c.gp = c.gpMax;
+    c.ini = ini ?? wuerfle(10) + (c.handeln ?? 0) - (c.ruestungsmalus ?? 0);
+    k.kaempfer.push(c); neu.push(c);
+  }
+  return neu;
+}
+
+/* Unscharfe Suche: erst Teilwort, sonst Buchstaben in richtiger Reihenfolge */
+function passt(suche, ziel) {
+  const s = suche.toLowerCase().replace(/\s+/g, ''), z = ziel.toLowerCase();
+  if (!s || z.replace(/\s+/g, '').includes(s)) return true;
+  let i = 0;
+  for (const b of z) if (b === s[i]) i++;
+  return s.length > 2 && i === s.length;
+}
+
+const Logik = {
+  SCHEMA, GRUPPEN, SICHTBARKEITEN, TYPEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
+  zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, ruestungswert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
+  logText, logKopf, logNummern, iniText, aktion, setzeGeheim, deckeAllesAuf, spielerSicht, inKampf, passt,
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = Logik; else wurzel.Logik = Logik;
+})(globalThis);

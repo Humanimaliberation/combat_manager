@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "art": "char-db",
+  "chars": [
+    {
+      "id": "x000000000001",
+      "name": "Wachmann",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Kämpfer:innen (Fern)"
+      ],
+      "typen": [
+        "fernkampf"
+      ],
+      "tpMax": 125,
+      "handeln": 40,
+      "ruestungsbonus": 15,
+      "ruestungsmalus": 5,
+      "waffen": [
+        {
+          "name": "Kurzbogen",
+          "wert": 55,
+          "schaden": "5W10",
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [],
+      "notiz": "Beispielwerte"
+    },
+    {
+      "id": "x000000000002",
+      "name": "Dieb",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Heimliche"
+      ],
+      "typen": [
+        "heimlich",
+        "fernkampf"
+      ],
+      "tpMax": 90,
+      "handeln": 50,
+      "ruestungsbonus": 0,
+      "ruestungsmalus": 0,
+      "waffen": [
+        {
+          "name": "Kleine Armbrust",
+          "wert": 60,
+          "schaden": "4W10",
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Schleichen",
+          "wert": 65,
+          "hinweis": ""
+        }
+      ],
+      "notiz": "Beispielwerte"
+    },
+    {
+      "id": "x000000000003",
+      "name": "Schattenwesen",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Mystische Kreaturen"
+      ],
+      "typen": [
+        "magie"
+      ],
+      "tpMax": 80,
+      "handeln": 45,
+      "waffen": [],
+      "faehigkeiten": [
+        {
+          "name": "Dunkelheit",
+          "wert": 60,
+          "hinweis": "4 R, Fläche"
+        }
+      ],
+      "notiz": "Beispielwerte"
+    },
+    {
+      "id": "x000000000004",
+      "name": "Magierin",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Magiewirker"
+      ],
+      "typen": [
+        "magie"
+      ],
+      "tpMax": 100,
+      "gpMax": 100,
+      "handeln": 35,
+      "ruestungsbonus": 0,
+      "ruestungsmalus": 0,
+      "waffen": [],
+      "faehigkeiten": [
+        {
+          "name": "Solmarrs",
+          "wert": 60,
+          "hinweis": ""
+        },
+        {
+          "name": "Magierrüstung",
+          "wert": null,
+          "hinweis": "10 R"
+        }
+      ],
+      "notiz": "Beispielwerte"
+    }
+  ]
+}
