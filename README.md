@@ -43,6 +43,35 @@ nach Anzeigefeldern:
 - Stats in Langform des aktuellen Charakters oder des ausgewählten Charakters
 
 
+### Bearbeiten und Verbergen (SL)
+
+- In der SL-Ansicht sind möglichst alle Einträge direkt bearbeitbar.
+- Die SL kann Informationen verbergen, z.B. so, dass Spieler:innen nur sehen, dass bei
+  diesem Ini-Wert ein Char dran ist, aber nicht, wer das ist oder welche Eigenschaften er hat.
+
+### Farbliche Codierung
+
+Farben sind wählbar, z.B.:
+- SC: grün
+- Verbündete: blau
+- Gegner: gelb, orange, rot, lila (je nach Schwierigkeitsgrad, ggf. auch nach Typ wie
+  Fernkampf, Magie, Heilung, Boss)
+
+### Ideen für später
+
+- Aktionen direkt über den Combat Manager ausführen:
+	+ einfache Angriffe: Waffe und Zielperson wählen, optional Modifikatoren angeben,
+	  Angriff, Verteidigung und Schaden würfeln
+	+ "letzte Aktion wiederholen", z.B. "Angriff Waffe X auf Y (u. Z)"
+- TP/GP anrechnen (+ oder -, je nachdem, ob Heilung oder Schaden)
+- Fähigkeiten oder Waffen deaktivieren (z.B. bei Entwaffnen oder beim Zustand "stumm"
+  für Zauber mit verbalem Zauberspruch)
+- Highlighting des aktuellen Chars, separates Highlighting für einen anderen ausgewählten Char
+- Tooltips für Waffen- und Rüstungseigenschaften, Zustände, Abkürzungen und
+  Spielwerte (siehe Codebuch)
+- Anzeigbare Kurzregeln
+
+
 ## Entwürfe (ASCII-Skizzen) für verschiedene Anzeigen 
 
 Möglichkeit mit dynamischen (Sub-)Fenstern, z.B.:
