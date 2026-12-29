@@ -1,0 +1,119 @@
+# combat_manager
+
+## Abkürzungen
+
+- AW: Angriffswert (FW zum Angreifen)
+- Char: Charakter (vgl. NSC u. SC)
+- FW: Fertigkeitswert
+- GP: Geistige Lebenspunkte (äquivalent zu TP)
+- Ini: Initiative
+- NSC: Nicht-Spiel-Charakter (vgl. Char u. SC)
+- RB: Rüstungsbonus
+- RM: Rüstungsmalus
+- RW: Rüstungswert
+- SC: Spiel-Charakter (vgl. Char u. NSC)
+- SL: Spielleitung (Gamemaster)
+- TP: Trefferpunkte (äquivalent zu GP, quasi körperliche Lebenspunkte)
+
+## Grundidee
+
+Interaktives HTML Board u.a. zum Tracken der:
+- Initative-Reihenfolge,
+- TP-Werte von Chars (SC/NSC),
+- zeitabhängiger Effekte
+- Kampflogs
+
+Es soll zwei Ansichten geben, einmal die SL-Ansicht, einmal die Spieler:innen Ansicht.
+
+## Funktionen
+
+nach allgemeinen Buttons:
+- Speichern/Laden (Kampf-Session)
+- Char hinzufügen (blanko oder aus Datenbank)
+- Char exportieren (nach Datenbank)
+- Effekt hinzufügen
+- nächster Zug
+- vorheriger Zug
+
+nach Anzeigefeldern:
+- Ini-Reihenfolge (eine Zeile je Char, Zeitabfolge von oben nach unten)
+- Effekte (Liste wirkender zeitaabhängiger Effekte, )
+- Kampflog
+- Stats in Langform des aktuellen Charakters oder des ausgewählten Charakters
+
+### Beispiel Entwurf der Ini-Übersicht mit einer Zeile je Char (ASCII Skizze)
+
+Entwurf mit Buttons und Einträgen
+
+---------------
+
+[save] [load] [add char] [export char] 		[nächste Runde]
+R1_  INI, Name [, TP] [, GP] [, Zustände] [, RB (RW)] [, Waffe]
+  |  12.0 Wachmann, unverletzt (x/X), RB+15 (RW xx), Kurzbogen
+  |  11.1 Dieb, verletzt (x/X), RB+0 (RW xx), kleine Armbrust 
+Z |  11.0 ??? (verborgen) 			____/Dunkelheit 4R/
+E |  8.0 Schattenwesen
+I |  7.0 Magierin 					____/Magierrüstung 10R/
+T |
+  |
+  |
+  v
+  - [letzter Zug] 							[nächster Zug]
+
+--------------
+
+**Kampflog:** <Runde>-<Aktion-Nr>(<Ini>): <Beschreibung>
+R1-01(12.0): Wachmann greift Dieb an (Treffer), Dieb verteidigt (Misserfolg), 16 Schaden
+R1-02(11.1): Dieb greift Wachmann an (Misserfolg)
+R1-03(11.0): ??? wirkt Dunkelheit (Dauer 4R)
+R1-04(8.0): nichts
+R1-05(7.0): Magierin wirkt Magierrüstung auf sich (Dauer 10R)
+
+---------------
+
+(Anzeige für SL: Stats des ausgewählten oder aktuell agierenden Chars)
+(Anzeige für SC: Stats des ausgewählten oder aktuell agierenden SC)
+
+STATS: <Name> 
+TP: xx/XX	GP: xx/XX
+Rüstung: RW+xx (RB+xx, RM-xx) [, ggf. Liste an Rüstungsteile]
+[Waffe: AW+xx (Schaden) [, xx m] [, Waffeneigenschaften] [, Munition] [, Anmerkung]]
+[Zauber: FW+xx ]
+
+[wichtigsten Skills:]
+Skill FW [(FW-Gruppe Fertigkeitsgruppe + Skillpunkte)] [, Anmerkung]
+
+[Spezialfähikeiten u. Zauber:]
+Fähigkeit [, Anmerkung]
+
+---------------
+
+
+
+**Hinweis:** 
+Die <Aktion-Nr> hat minimal 2 Ziffern (default). 
+Sollte es 100 oder mehr Einträge in einer Runde geben, 
+so werden die Einträge dieser Runde mit drei-stelliger <Aktion-Nr> reformatiert.
+
+
+Anmerkungen:
+- Nur Stats zu denen Daten verfügbar sind werden angezeigt.
+- In der SL-Ansicht sind mehr Informationen ablesbar (z.B. TP auch in Zahlen, nicht nur als Beschreibung)
+- SL kann Stats einzelner Chars auch ganz für Spieler:innen verbergen
+- zeitabhängige Effekte
+
+
+TP|GP-Skala: Prozent der maximalen TP|GP
+- 0..25 % ("quasi unversehrt"), 
+- 26..50 % ("leicht verletzt"|"leicht entmutigt"), 
+- 51..75 % ("verletzt"|"entmutigt"), 
+- 75..90 % ("schwer verletzt"|"schwer entmutigt"), 
+- 91..99 % ("dem Tode nahe"|"der Verzweiflung nahe")
+
+Ansicht für SC: Beschreibungstext
+Ansicht für SL: Beschreibungstext (TP/TP-Max)|(GP/GP-Max)
+
+z.B.: "verletzt" für SC bzw. "verletzt (76/125)"
+
+
+## Draft für Char-Daten
