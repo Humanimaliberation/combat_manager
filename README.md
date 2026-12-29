@@ -34,7 +34,8 @@ nach allgemeinen Buttons:
 - Effekt hinzufügen
 - nächster Zug
 - vorheriger Zug
-- nächste Runde
+- Runde +1 / Runde -1
+- Undo / Redo
 
 nach Anzeigefeldern:
 - Ini-Reihenfolge (eine Zeile je Char, Zeitabfolge von oben nach unten)
@@ -48,14 +49,23 @@ nach Anzeigefeldern:
 - In der SL-Ansicht sind möglichst alle Einträge direkt bearbeitbar.
 - Die SL kann Informationen verbergen, z.B. so, dass Spieler:innen nur sehen, dass bei
   diesem Ini-Wert ein Char dran ist, aber nicht, wer das ist oder welche Eigenschaften er hat.
+- Sichtbarkeit je Char: "sichtbar", "anonym" ("???" mit Ini) oder "ganz unsichtbar".
+- Log und Effekte verweisen auf den Char. Wird er von "anonym" auf "sichtbar" gestellt,
+  erscheint sein Name auch in älteren Einträgen.
+
+### Effekte
+
+Ein Effekt hat Ursprung, ein oder mehrere Ziele (oder "Fläche"), Dauer und Kommentar.
+Wer sich in einer Fläche aufhält, entscheidet die SL. Eine Battle Map ist vorerst nicht geplant.
 
 ### Farbliche Codierung
 
-Farben sind wählbar, z.B.:
-- SC: grün
-- Verbündete: blau
-- Gegner: gelb, orange, rot, lila (je nach Schwierigkeitsgrad, ggf. auch nach Typ wie
-  Fernkampf, Magie, Heilung, Boss)
+Farben sind wählbar. Die Voreinstellung vermeidet Rot gegen Grün:
+- SC: dunkelblau
+- Verbündete: hellblau
+- Gegner: orange, später optional abgestuft nach Schwierigkeitsgrad
+
+Der Typ (Nahkampf, Fernkampf, Magie, Heilung, Heimlich, Boss, ...) wird als Symbol angezeigt.
 
 ### Ideen für später
 
@@ -66,7 +76,6 @@ Farben sind wählbar, z.B.:
 - TP/GP anrechnen (+ oder -, je nachdem, ob Heilung oder Schaden)
 - Fähigkeiten oder Waffen deaktivieren (z.B. bei Entwaffnen oder beim Zustand "stumm"
   für Zauber mit verbalem Zauberspruch)
-- Highlighting des aktuellen Chars, separates Highlighting für einen anderen ausgewählten Char
 - Tooltips für Waffen- und Rüstungseigenschaften, Zustände, Abkürzungen und
   Spielwerte (siehe Codebuch)
 - Anzeigbare Kurzregeln
@@ -74,23 +83,35 @@ Farben sind wählbar, z.B.:
 
 ## Entwürfe (ASCII-Skizzen) für verschiedene Anzeigen 
 
-Möglichkeit mit dynamischen (Sub-)Fenstern, z.B.:
+SL und Spieler:innen haben verschiedene Layouts.
 
-A)
+SL-Ansicht:
 ```
-links: [Ini-Reihenfolge]	| rechts: [Effektliste]
-links: [Kampflog]			| rechts: [Stats, Langform]
-```
-
-B)
-```
-links: [Ini-Reihenfolge] 	| rechts: [Effektliste]
-							| rechts: [Stats, Langform]
-ganze Breite: 		[Kampflog]
+[Speichern] [Laden] [Char +] [Effekt +] [Undo] [Redo]      [Runde -1] R3 [Runde +1]
+links: [Ini-Reihenfolge]    | rechts: [Stats]      (offen)
+                            | rechts: [Kampflog]   (offen)
+                            | rechts: [Effekte]    (eingeklappt)
+                            | rechts: [Kurzregeln] (eingeklappt)
+[vorheriger Zug]              Dran: Wachmann               [nächster Zug]
 ```
 
-Eventuell auswählbar via Setting-Menü oder dynamisch mit verschiebbaren Fenstern
-oder via Tiling-Funktion.
+Spieler:innen-Ansicht:
+```
+Runde 3                       Dran: Wachmann               Danach: Dieb
+links: [Ini-Reihenfolge, große Schrift] | rechts: [Stats des SC]
+                                        | rechts: [Kampflog, letzte Einträge]
+```
+
+- Die rechten Felder lassen sich einzeln ein- und ausklappen (ähnlich wie bei `btop`).
+  Offene Felder teilen sich die verfügbare Höhe, die Trennlinien sind verschiebbar.
+- Die Zugsteuerung liegt in einer festen Leiste, "nächster Zug" hat zusätzlich eine Taste.
+- Nach dem letzten Char beginnt mit "nächster Zug" automatisch die nächste Runde.
+  "Runde +1" und "Runde -1" dienen zum Springen.
+- Char-Aktionen (Exportieren, Verbergen, Entfernen) liegen in der Zeile des Chars, ggf. im Drop-Down.
+- Der aktuelle Char hat eine gefüllte Zeile, der ausgewählte einen Rahmen.
+  Die Auswahl der SL ist für Spieler:innen nicht sichtbar.
+- Ini-Einträge ohne Char sind möglich (z.B. "Runde 5: Die Decke stürzt ein").
+- Besiegte und kampfunfähige Chars bleiben stehen, nur ihr Text wird ausgegraut.
 
 
 ### Entwurf: Ini-Reihenfolge
@@ -100,7 +121,6 @@ Beispiel Entwurf der Ini-Übersicht mit einer Zeile je Char
 Entwurf mit Buttons und Einträgen. (Runde, Chars, Beispiel Effekten, ...)
 
 ```
-[save] [load] [add char] [export char] 		[nächste Runde]
 R1_  INI, Name [, TP] [, GP] [, Zustände] [, RB (RW)] [, Waffe]
   |  12.0 Wachmann, unverletzt (x/X), RB+15 (RW xx), Kurzbogen
   |  11.1 Dieb, verletzt (x/X), RB+0 (RW xx), kleine Armbrust 
@@ -188,7 +208,8 @@ Die Datenbank ist demnach nur ein JSON-file mit einem Array aus Einträgen mit C
 ## Ideen für Char Daten:
 
 Allgemeines:
-- (Möglichst?) alle Felder sollen optional sein
+- (Möglichst?) alle Felder sollen optional sein, ein leeres Feld (`null`) ist nicht dasselbe wie `0`
+- Die Einträge im Kampf sind Kopien und unabhängig von der Datenbank, Import und Export laufen über Funktionen
 - Chars sollen grob kategorisiert werden können
 - Es soll eine HTML-GUI geben, um:
 	+ die Char-DB (JSON) zu laden/speichern à la `db_xy.json`, 
