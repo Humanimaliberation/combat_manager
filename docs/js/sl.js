@@ -2,17 +2,19 @@
 (function () {
 'use strict';
 const { h, knopf, feld, auswahl, dialog, frage, melde, speicher } = UI, F = Codebuch.felder, L = Logik;
-const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['effekte', 'Effekte'], ['regeln', 'Kurzregeln']];
+const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['effekte', 'Effekte und Ereignisse'], ['regeln', 'Kurzregeln']];
 const SCHRITTE = 50;
 let k = L.neuerKampf(), zurueck = [], vor = [], gewaehlt = null, app, raum = null, sitzung = null, sendeTisch = () => {}, netz = { text: 'Keine Sitzung', offen: false, personen: [] };
 const layout = Object.assign({ offen: { stats: true, log: true, effekte: false, regeln: false }, links: 58, hoehe: {} }, speicher.lies('layout'));
-const el = {};
+const el = { felder: {} };
 
 function sende() { if (raum) raum.aktualisiere(); sendeTisch(); }
 function nachher() { speicher.schreib('kampf', k); sende(); plane(); }
-function aendere(tat) {
-  const vorher = JSON.stringify(k);
+/* log: true = automatisch protokollieren, 'ohnePunkte' bei Aktionen, false beim Laden */
+function aendere(tat, log = true) {
+  const vorher = JSON.stringify(k), lage = L.lage(k);
   const r = tat(k);
+  if (log) L.protokolliere(lage, k, { ohnePunkte: log === 'ohnePunkte' });
   if (JSON.stringify(k) !== vorher) { zurueck.push(vorher); if (zurueck.length > SCHRITTE) zurueck.shift(); vor = []; }
   nachher();
   return r;
@@ -40,18 +42,20 @@ function zeile(c) {
     !ereignis && knopf('In Char-DB speichern', () => CharDb.speichereChar(c)),
     knopf('Alles Geheime aufdecken', () => aendere(() => L.deckeAllesAuf(k, c.id))),
     knopf('Entfernen', () => { if (gewaehlt === c.id) gewaehlt = null; aendere(() => L.entferne(k, c.id)); })));
-  return h('li', {
+  const li = h('li', {
     class: ['zeile', ereignis ? 'ereignis' : c.gruppe, c.id === k.amZug && 'aktuell', c.id === gewaehlt && 'gewaehlt', L.besiegt(c) && 'besiegt', c.sichtbarkeit !== 'sichtbar' && 'verborgen'].filter(Boolean).join(' '),
     'aria-current': c.id === k.amZug ? 'true' : null,
-    onclick: e => { if (e.target.closest('input,select,button,details')) return; gewaehlt = gewaehlt === c.id ? null : c.id; plane(); },
+    onclick: e => { if (UI.tippGemeint(e) || e.target.closest('input,select,button,details')) return; gewaehlt = gewaehlt === c.id ? null : c.id; plane(); },
   },
-    eingabe(c.id, 'ini', L.iniText(c.ini), w => aend(x => { const n = L.zahl(w); if (n !== null) x.ini = n; }), { class: 'iniwert', title: F.ini.tipp, 'aria-label': 'Ini ' + c.name }),
+    UI.streifen(ereignis ? null : c.gruppe), eingabe(c.id, 'ini', L.iniText(c.ini), w => aend(x => { const n = L.zahl(w); if (n !== null) x.ini = n; }), { class: 'iniwert', title: F.ini.tipp, 'aria-label': 'Ini ' + c.name }),
     h('span', { class: 'name' }, ereignis && '⏱ ', eingabe(c.id, 'name', c.name, w => aend(x => { if (w.trim()) x.name = w.trim(); }), { 'aria-label': 'Name', size: Math.max(6, c.name.length) }), UI.typZeichen(c.typen), ereignis && c.nurRunde !== null && h('small', {}, ' R' + c.nurRunde)),
     h('span', { class: 'lp' }, !ereignis && punkte('tp')), h('span', { class: 'lp' }, !ereignis && c.gpMax !== null && punkte('gp')),
-    h('span', { class: 'zustand' }, !ereignis && [L.zustandTp(c), L.zustandGp(c)].filter(Boolean).join(', ')),
+    UI.zustand(ereignis ? '' : [L.zustandTp(c), L.zustandGp(c)].filter(Boolean).join(', ')),
     auswahl(L.SICHTBARKEITEN.map(s => [s, Codebuch.sichtbarkeit[s].lang]), c.sichtbarkeit, { class: 'sicht', 'data-f': c.id + '.sicht', title: Codebuch.sichtbarkeit[c.sichtbarkeit].tipp, 'aria-label': 'Sichtbarkeit ' + c.name, onchange: e => { const s = e.target.value; aend(x => { x.sichtbarkeit = s; }); } }),
     menue,
     aktiveEffekte.length > 0 && h('span', { class: 'marken' }, aktiveEffekte.map(e => h('button', { type: 'button', class: 'marke' + (e.geheim ? ' geheim' : ''), title: e.kommentar || null, onclick: () => bearbeiteEffekt(e) }, e.geheim && '🔒 ', e.name, h('small', {}, ' ' + L.effektStatus(k, e).text)))));
+  if (c.farbe) li.style.setProperty('--farbe', c.farbe);
+  return li;
 }
 
 function bearbeite(c) {
@@ -83,7 +87,7 @@ function bearbeiteEffekt(e) {
       const x = k.effekte.find(y => y.id === e.id);
       if (!x) return;
       Object.assign(x, { name: name.value.trim(), dauer: d, startRunde: s, kommentar: kommentar.value, flaeche: flaeche.checked, geheim: geheim.checked, ziele: ziele.map(l => l.firstChild).filter(i => i.checked).map(i => i.value) });
-      if (x.logId) L.setzeGeheim(k, x.logId, geheim.checked);
+      L.setzeGeheim(k, x.id, geheim.checked);
     });
   });
 }
@@ -100,12 +104,12 @@ function aktionsformular() {
   const f = form;
   f.wer = h('strong', {});
   f.was = h('input', { placeholder: 'Aktion, z.B. Kurzbogen', 'aria-label': 'Aktion', class: 'breitfeld' });
-  f.ergebnis = h('input', { placeholder: 'Ergebnis, z.B. Treffer', 'aria-label': 'Ergebnis' });
-  f.wert = h('input', { placeholder: 'Wert', 'aria-label': 'Schaden oder Heilung', class: 'kurz', inputmode: 'numeric' });
-  f.art = auswahl([['tp-', 'TP Schaden'], ['tp+', 'TP Heilung'], ['gp-', 'GP Schaden'], ['gp+', 'GP Heilung']], 'tp-', { 'aria-label': 'Art' });
+  f.ergebnis = h('input', { placeholder: 'Ergebnis, z.B. Treffer (optional)', 'aria-label': 'Ergebnis' });
+  f.wert = h('input', { placeholder: 'Wert (optional)', 'aria-label': 'Schaden oder Heilung', class: 'mittel', inputmode: 'numeric' });
+  f.art = auswahl(Codebuch.wertarten, 'tp-', { 'aria-label': 'Art' });
   f.effekt = h('input', { placeholder: 'Effekt (optional)', 'aria-label': 'Effekt' });
-  f.dauer = h('input', { placeholder: 'Dauer', 'aria-label': 'Dauer des Effekts', class: 'kurz', title: '„3“ = 3 Runden, „10 min“, „1 h“, leer = unbegrenzt' });
-  f.kommentar = h('input', { placeholder: 'Kommentar (nur SL)', 'aria-label': 'Kommentar zum Effekt' });
+  f.dauer = h('input', { placeholder: 'Dauer (optional)', 'aria-label': 'Dauer des Effekts', class: 'mittel', title: Codebuch.dauerTipp });
+  f.kommentar = h('input', { placeholder: 'Kommentar, nur SL (optional)', 'aria-label': 'Kommentar zum Effekt' });
   f.runde = h('input', { class: 'kurz', 'aria-label': 'Für Runde', title: 'Für Nachträge: Runde, in der die Aktion im Spiel passiert ist' });
   f.zielEl = h('div', { class: 'marken' }); f.augeEl = h('span', {});
   return h('form', { class: 'tafel aktion', 'aria-label': 'Aktion eintragen', onsubmit: e => {
@@ -116,20 +120,20 @@ function aktionsformular() {
     if (r && !(L.zahl(r) >= 1)) return melde('Die Runde muss eine Zahl ab 1 sein.', 'fehler');
     if (!f.was.value.trim() && !f.effekt.value.trim() && !wert) return melde('Bitte Aktion, Wert oder Effekt eintragen.', 'fehler');
     const flaeche = f.ziele.has('flaeche');
-    const hinweise = aendere(() => L.aktion(k, { wer: c && c.id, was: f.was.value.trim(), ziele: [...f.ziele].filter(z => z !== 'flaeche'), flaeche, wert, wertArt: f.art.value, ergebnis: f.ergebnis.value.trim(), geheim: f.geheim ?? undefined, fuerRunde: r || null, effekt: f.effekt.value.trim() ? { name: f.effekt.value.trim(), dauer, kommentar: f.kommentar.value.trim() } : null }));
+    const hinweise = aendere(() => L.aktion(k, { wer: c && c.id, was: f.was.value.trim(), ziele: [...f.ziele].filter(z => z !== 'flaeche'), flaeche, wert, wertArt: f.art.value, ergebnis: f.ergebnis.value.trim(), geheim: f.geheim ?? undefined, fuerRunde: r || null, effekt: f.effekt.value.trim() ? { name: f.effekt.value.trim(), dauer, kommentar: f.kommentar.value.trim() } : null }), 'ohnePunkte');
     hinweise.forEach(t => melde(t));
     for (const x of ['was', 'ergebnis', 'wert', 'effekt', 'dauer', 'kommentar', 'runde']) f[x].value = '';
     f.ziele.clear(); f.geheim = null; f.was.focus();
   } },
-    h('div', { class: 'reihe' }, f.wer, f.was, f.ergebnis, f.wert, f.art), h('div', { class: 'reihe' }, h('span', {}, 'Ziele:'), f.zielEl),
-    h('div', { class: 'reihe' }, f.effekt, f.dauer, f.kommentar, h('label', {}, 'Runde ', f.runde), f.augeEl, h('button', { type: 'submit', class: 'haupt' }, 'Eintragen')));
+    h('div', { class: 'reihe' }, f.wer, f.was, f.ergebnis, f.wert, f.art), h('div', { class: 'reihe' }, h('span', {}, 'Ziele (optional):'), f.zielEl),
+    h('div', { class: 'reihe' }, f.effekt, f.dauer, f.kommentar, h('label', {}, 'Runde (optional) ', f.runde), f.augeEl, h('button', { type: 'submit', class: 'haupt' }, 'Eintragen')));
 }
 function zeichneAktion() {
   const f = form, c = aktiver();
   f.wer.textContent = c ? c.name + ':' : 'Ohne Char:';
   f.runde.placeholder = 'R' + k.runde;
   for (const z of f.ziele) if (z !== 'flaeche' && !L.finde(k, z)) f.ziele.delete(z);
-  const ziel = (id, name, klasse) => knopf(name, () => { if (!f.ziele.delete(id)) f.ziele.add(id); zeichneAktion(); }, { class: 'marke ' + klasse, 'aria-pressed': String(f.ziele.has(id)) });
+  const ziel = (id, name, klasse) => knopf(name, () => { if (!f.ziele.delete(id)) f.ziele.add(id); zeichneAktion(); }, { class: 'marke ' + klasse, title: Codebuch.gruppen[klasse] || null, 'aria-pressed': String(f.ziele.has(id)) });
   f.zielEl.replaceChildren(...L.ordnung(k).filter(x => x.art === 'char').map(x => ziel(x.id, x.name, x.gruppe)), ziel('flaeche', 'Fläche', ''));
   const geheim = f.geheim ?? !!(c && c.sichtbarkeit === 'unsichtbar');
   f.augeEl.replaceChildren(auge(geheim, () => { f.geheim = !geheim; zeichneAktion(); }, 'die neue Aktion'));
@@ -140,39 +144,41 @@ function statsInhalt() {
   const c = aktiver();
   if (!c) return h('p', { class: 'leer' }, 'Kein Char ausgewählt.');
   if (c.art === 'ereignis') return [h('h3', {}, c.name), c.notiz];
-  const wert = (f, w) => w !== null && h('span', { title: F[f].tipp || F[f].lang }, F[f].kurz + ' ', h('b', {}, w));
-  const paar = (f) => c[f] !== null && h('span', { title: F[f].tipp }, F[f].kurz + ' ', h('b', {}, c[f] + '/' + (c[f + 'Max'] ?? '–')));
+  const paar = f => c[f] !== null && h('span', { title: F[f].tipp }, F[f].kurz + ' ', h('b', {}, c[f] + '/' + (c[f + 'Max'] ?? '–')));
   return [h('h3', {}, c.name, ' ', UI.typZeichen(c.typen), ' ', knopf('Bearbeiten', () => bearbeite(c), { class: 'klein' })),
-    h('p', { class: 'zustand' }, [Codebuch.gruppen[c.gruppe], L.zustandTp(c), L.zustandGp(c)].filter(Boolean).join(' · ')),
-    h('div', { class: 'werte' }, paar('tp'), paar('gp'), wert('handeln', c.handeln), wert('ruestungsbonus', c.ruestungsbonus), wert('ruestungsmalus', c.ruestungsmalus), wert('ruestungswert', L.ruestungswert(c))),
-    c.waffen.length > 0 && [h('h4', {}, 'Waffen'), h('ul', {}, c.waffen.map(w => h('li', {}, h('button', { type: 'button', class: 'verweis', title: 'In das Aktionsfeld übernehmen', onclick: () => { form.was.value = w.name; form.wert.focus(); } }, w.name), w.wert !== null && ' AW ' + w.wert, w.schaden && ' · ' + w.schaden, w.hinweis && ' · ' + w.hinweis)))],
-    c.faehigkeiten.length > 0 && [h('h4', {}, 'Fertigkeiten und Zauber'), h('ul', {}, c.faehigkeiten.map(w => h('li', {}, h('button', { type: 'button', class: 'verweis', title: 'In das Aktionsfeld übernehmen', onclick: () => { form.was.value = w.name; form.ergebnis.focus(); } }, w.name), w.wert !== null && ' FW ' + w.wert, w.hinweis && ' · ' + w.hinweis)))],
+    h('p', { class: 'zustand', title: Codebuch.zustandsTipp }, [Codebuch.gruppen[c.gruppe], L.zustandTp(c), L.zustandGp(c)].filter(Boolean).join(' · ')),
+    UI.stats({ werte: c, waffen: c.waffen, ruestung: c.ruestung, faehigkeiten: c.faehigkeiten }, { paare: [paar('tp'), paar('gp')], uebernehmen: n => { form.was.value = n; form.ergebnis.focus(); } }),
     c.notiz && [h('h4', {}, 'Notiz (nur SL)'), h('p', { class: 'notiz' }, c.notiz)]];
 }
-function logInhalt() {
+function zeichneLog() {
   const nr = L.logNummern(k);
-  if (!k.log.length) return h('p', { class: 'leer' }, 'Noch keine Aktionen.');
-  return h('ol', { class: 'log', reversed: true }, [...k.log].reverse().map(l => h('li', { class: l.geheim ? 'geheim' : null },
-    auge(l.geheim, () => aendere(() => L.setzeGeheim(k, l.id, !l.geheim)), 'Eintrag und Effekt'),
-    h('span', {}, h('small', {}, L.logKopf(l, nr[l.id]) + ' '), L.logText(k, l, false)),
-    h('span', { class: 'rand' }, knopf('✎', () => bearbeiteLog(l), { class: 'klein', 'aria-label': 'Eintrag bearbeiten' }), knopf('✕', () => aendere(() => { k.log = k.log.filter(x => x.id !== l.id); for (const e of k.effekte) if (e.logId === l.id) e.logId = null; }), { class: 'klein', 'aria-label': 'Eintrag löschen' })))));
+  UI.logFuellen(el.felder.log.inhalt, el.log, k.log.map(l => h('li', { class: [l.geheim && 'geheim', l.art !== 'aktion' && 'auto'].filter(Boolean).join(' ') || null },
+    auge(l.geheim, () => aendere(() => L.setzeGeheim(k, l.id, !l.geheim)), l.effektId ? 'Eintrag und Effekt' : 'den Eintrag'),
+    h('span', {}, h('small', {}, L.logKopf(l, nr[l.id]) + ' '), L.logText(k, l, false), l.von && h('small', {}, ' von ' + l.von)),
+    h('span', { class: 'rand' }, l.art === 'aktion' && knopf('✎', () => bearbeiteLog(l), { class: 'klein', 'aria-label': 'Eintrag bearbeiten' }), knopf('✕', () => aendere(() => { k.log = k.log.filter(x => x.id !== l.id); for (const e of k.effekte) if (e.logId === l.id) e.logId = null; }), { class: 'klein', 'aria-label': 'Eintrag löschen' })))));
+  el.logLeer.hidden = k.log.length > 0;
 }
 function effekteInhalt() {
   const alle = k.effekte.map(e => [e, L.effektStatus(k, e)]);
   const zeileE = ([e, s]) => h('li', { class: e.geheim ? 'geheim' : null },
-    auge(e.geheim, () => aendere(() => { e = k.effekte.find(x => x.id === e.id); const g = !e.geheim; e.geheim = g; if (e.logId) L.setzeGeheim(k, e.logId, g); }), 'Effekt und Eintrag'),
+    auge(e.geheim, () => aendere(() => L.setzeGeheim(k, e.id, !e.geheim)), 'Effekt und Eintrag'),
     h('span', {}, h('b', {}, e.name), ' ' + s.text, h('small', {}, ' ' + [e.quelle && L.finde(k, e.quelle) ? 'von ' + L.finde(k, e.quelle).name : '', [...e.ziele.map(z => (L.finde(k, z) || {}).name).filter(Boolean), e.flaeche && 'Fläche'].filter(Boolean).join(', ')].filter(Boolean).join(' → '), e.kommentar && ' · ' + e.kommentar)),
     h('span', { class: 'rand' }, knopf('✎', () => bearbeiteEffekt(e), { class: 'klein', 'aria-label': 'Effekt bearbeiten' }), knopf(e.beendet ? '↺' : '■', () => aendere(() => { const x = k.effekte.find(y => y.id === e.id); x.beendet = !x.beendet; }), { class: 'klein', title: e.beendet ? 'Wieder aktivieren' : 'Beenden' }), knopf('✕', () => aendere(() => { k.effekte = k.effekte.filter(x => x.id !== e.id); }), { class: 'klein', 'aria-label': 'Effekt löschen' })));
   const an = alle.filter(x => x[1].aktiv).sort((a, b) => (a[1].rest ?? 1e9) - (b[1].rest ?? 1e9)), aus = alle.filter(x => !x[1].aktiv);
-  return [an.length ? h('ul', { class: 'log' }, an.map(zeileE)) : h('p', { class: 'leer' }, 'Keine aktiven Effekte.'), aus.length > 0 && h('details', { class: 'alt' }, h('summary', {}, 'Inaktiv (' + aus.length + ')'), h('ul', { class: 'log' }, aus.map(zeileE)))];
+  const ereignisse = k.kaempfer.filter(c => c.art === 'ereignis').sort((a, b) => (a.nurRunde ?? 0) - (b.nurRunde ?? 0) || b.ini - a.ini);
+  const zeileR = c => h('li', { class: [c.sichtbarkeit === 'unsichtbar' && 'geheim', c.nurRunde !== null && c.nurRunde < k.runde && 'vorbei'].filter(Boolean).join(' ') || null },
+    h('span', {}, '⏱ ', h('b', {}, c.name), ' ' + (c.nurRunde === null ? 'jede Runde' : 'R' + c.nurRunde) + ', Ini ' + L.iniText(c.ini), c.sichtbarkeit !== 'sichtbar' && h('small', {}, ' ' + Codebuch.sichtbarkeit[c.sichtbarkeit].lang)),
+    h('span', { class: 'rand' }, knopf('✎', () => ereignisDialog(c), { class: 'klein', 'aria-label': 'Ereignis bearbeiten' }), knopf('✕', () => aendere(() => L.entferne(k, c.id)), { class: 'klein', 'aria-label': 'Ereignis löschen' })));
+  return [h('h4', {}, 'Effekte'), an.length ? h('ul', { class: 'log' }, an.map(zeileE)) : h('p', { class: 'leer' }, 'Keine aktiven Effekte.'), aus.length > 0 && h('details', { class: 'alt' }, h('summary', {}, 'Inaktiv (' + aus.length + ')'), h('ul', { class: 'log' }, aus.map(zeileE))),
+    h('h4', {}, 'Ereignisse'), ereignisse.length ? h('ul', { class: 'log' }, ereignisse.map(zeileR)) : h('p', { class: 'leer' }, 'Keine Ereignisse.')];
 }
-const INHALT = { stats: statsInhalt, log: logInhalt, effekte: effekteInhalt };
+const INHALT = { stats: statsInhalt, effekte: effekteInhalt };
 
 function layoutAnwenden() {
   el.raster.style.setProperty('--links', layout.links + '%');
   const offen = FELDER.filter(([f]) => layout.offen[f]);
   for (const [f] of FELDER) {
-    const p = el[f], an = layout.offen[f];
+    const p = el.felder[f], an = layout.offen[f];
     p.wurzel.classList.toggle('zu', !an); p.kopf.setAttribute('aria-expanded', String(!!an));
     p.wurzel.style.flexGrow = an ? layout.hoehe[f] || 1 : 0;
     p.griff.hidden = !an || offen[offen.length - 1][0] === f;
@@ -188,24 +194,24 @@ function ziehen(griff, start) {
 }
 function felderBauen() {
   return FELDER.map(([f, titel], i) => {
-    const kopf = knopf([h('kbd', {}, i + 1), ' ' + titel], () => klappe(f), { class: 'feldkopf' }), inhalt = h('div', { class: 'feldinhalt', tabindex: 0, 'aria-label': titel }), griff = h('div', { class: 'griff quer', title: 'Höhe ändern' });
+    const kopf = knopf([h('kbd', {}, i + 1), ' ' + titel], () => klappe(f), { class: 'feldkopf', title: 'Taste ' + (i + 1) }), inhalt = h('div', { class: 'feldinhalt', tabindex: 0, 'aria-label': titel }), griff = h('div', { class: 'griff quer', title: 'Höhe ändern' });
     ziehen(griff, e => {
-      const offen = FELDER.map(x => x[0]).filter(x => layout.offen[x]), unten = offen[offen.indexOf(f) + 1], a = el[f].wurzel.offsetHeight, b = el[unten].wurzel.offsetHeight, summe = (layout.hoehe[f] || 1) + (layout.hoehe[unten] || 1);
+      const offen = FELDER.map(x => x[0]).filter(x => layout.offen[x]), unten = offen[offen.indexOf(f) + 1], a = el.felder[f].wurzel.offsetHeight, b = el.felder[unten].wurzel.offsetHeight, summe = (layout.hoehe[f] || 1) + (layout.hoehe[unten] || 1);
       return m => { const t = Math.min(0.9, Math.max(0.1, (a + m.clientY - e.clientY) / (a + b))); layout.hoehe[f] = summe * t; layout.hoehe[unten] = summe * (1 - t); layoutAnwenden(); };
     });
-    el[f] = { kopf, inhalt, griff, wurzel: h('section', { class: 'tafel klappfeld' }, kopf, inhalt, griff) };
-    return el[f].wurzel;
+    el.felder[f] = { kopf, inhalt, griff, wurzel: h('section', { class: 'tafel klappfeld' }, kopf, inhalt, griff) };
+    return el.felder[f].wurzel;
   });
 }
 
 /* ---------- Sitzung ---------- */
 function sitzungOeffnen(s) {
   sitzung = s; speicher.schreib('sitzung', { ...s, offen: true });
-  raum = Netz.oeffneRaum({ ...s, hole: () => L.spielerSicht(k), melde: m => { netz = m; zeichneNetz(); } });
+  raum = Netz.oeffneRaum({ ...s, hole: () => L.spielerSicht(k), aktion: (von, daten) => { let q; aendere(() => { q = L.spielerAktion(k, daten, von); }, 'ohnePunkte'); return q; }, melde: m => { netz = m; zeichneNetz(); } });
 }
 function zeichneNetz() {
   el.netz.replaceChildren(h('span', { class: 'punkt' + (netz.offen ? ' an' : '') }), raum ? (netz.offen ? 'Raum offen · ' + netz.personen.length + ' verbunden' : netz.text) : 'Sitzung öffnen');
-  if (el.sitzungsliste) el.sitzungsliste.replaceChildren(h('p', {}, netz.text), h('ul', {}, netz.personen.map(p => h('li', {}, p))));
+  if (el.sitzungsliste) el.sitzungsliste.replaceChildren(h('p', {}, netz.text), h('ul', {}, netz.personen.map(p => h('li', {}, p.name, h('small', {}, ' ' + p.weg)))), h('p', { class: 'hinweis notiz' }, (netz.wege || []).join('\n')));
 }
 function sitzungDialog() {
   if (raum) {
@@ -218,7 +224,7 @@ function sitzungDialog() {
   }
   if (!window.crypto?.subtle) return melde('Sitzungen brauchen https://. Bitte die veröffentlichte Seite öffnen.', 'fehler');
   const alt = speicher.lies('sitzung') || {}, r = h('input', { value: alt.raum || Netz.zufall(8), required: true }), p = h('input', { value: alt.passwort || Netz.zufall(10), required: true, minlength: 8 });
-  dialog('Sitzung öffnen', [feld('Raum', r), feld('Passwort (mindestens 8 Zeichen)', p), h('p', { class: 'hinweis' }, 'Die Verbindung wird über den kostenlosen Dienst PeerJS vermittelt. SL und Spieler:innen können dabei gegenseitig ihre IP-Adressen sehen.')], () => {
+  dialog('Sitzung öffnen', [feld('Raum', r), feld('Passwort (mindestens 8 Zeichen)', p), h('p', { class: 'hinweis' }, 'Die Direktverbindung wird über den kostenlosen Dienst PeerJS aufgebaut. SL und Spieler:innen können dabei gegenseitig ihre IP-Adressen sehen. Klappt sie nicht, laufen die Daten verschlüsselt über einen öffentlichen Vermittlungsserver. Nimm deshalb ein Passwort, das niemand erraten kann.')], () => {
     const raumname = Netz.raumName(r.value);
     if (raumname.length < 4) { melde('Der Raumname braucht mindestens 4 Zeichen (a-z, 0-9).', 'fehler'); return false; }
     sitzungOeffnen({ raum: raumname, passwort: p.value.trim() });
@@ -226,21 +232,23 @@ function sitzungDialog() {
 }
 
 /* ---------- Kampf speichern, laden, Einstellungen ---------- */
-const laden = () => UI.dateiWaehlen(d => { const neu = L.normKampf(d); aendere(() => { k = neu; }); gewaehlt = null; melde('Kampf geladen. Undo holt den vorherigen zurück.'); });
-const neu = () => frage('Neuen Kampf beginnen?', 'Der aktuelle Kampf wird geleert. Undo holt ihn zurück, solange der Tab offen ist.', () => { aendere(() => { k = { ...L.neuerKampf(), farben: k.farben }; }); gewaehlt = null; }, 'Neuer Kampf');
+const laden = () => UI.dateiWaehlen(d => { const neu = L.normKampf(d); aendere(() => { k = neu; }, false); gewaehlt = null; melde('Kampf geladen. Undo holt den vorherigen zurück.'); });
+const neu = () => frage('Neuen Kampf beginnen?', 'Der aktuelle Kampf wird geleert. Undo holt ihn zurück, solange der Tab offen ist.', () => { aendere(() => { k = { ...L.neuerKampf(), farben: k.farben, spielerEintraege: k.spielerEintraege }; }, false); gewaehlt = null; }, 'Neuer Kampf');
 function einstellungen() {
   const name = h('input', { value: k.name, maxlength: 80 }), farben = L.GRUPPEN.map(g => [g, h('input', { type: 'color', value: k.farben[g] })]);
-  dialog('Einstellungen', [feld('Name des Kampfs', name), h('div', { class: 'reihe' }, farben.map(([g, i]) => feld(Codebuch.gruppen[g], i))), knopf('Standardfarben', () => farben.forEach(([g, i]) => { i.value = L.STANDARDFARBEN[g]; })),
-    h('p', { class: 'hinweis' }, 'Tasten: N nächster Zug, V vorheriger Zug, 1 bis 4 Felder rechts, Strg+Z Undo, Strg+Y Redo.')], () => { aendere(() => { k.name = name.value.trim(); for (const [g, i] of farben) k.farben[g] = i.value; }); });
+  const darf = h('input', { type: 'checkbox', checked: k.spielerEintraege });
+  dialog('Einstellungen', [feld('Name des Kampfs', name), h('label', { class: 'haken' }, darf, 'Spieler:innen dürfen Aktionen eintragen, wenn ein SC oder Verbündeter dran ist'), h('div', { class: 'reihe' }, farben.map(([g, i]) => feld(Codebuch.gruppen[g], i))), knopf('Standardfarben', () => farben.forEach(([g, i]) => { i.value = L.STANDARDFARBEN[g]; })),
+    h('p', { class: 'hinweis' }, 'Tasten: N nächster Zug, V vorheriger Zug, 1 bis 4 Felder rechts, Strg+Z Undo, Strg+Y Redo.')], () => { aendere(() => { k.name = name.value.trim(); k.spielerEintraege = darf.checked; for (const [g, i] of farben) k.farben[g] = i.value; }); });
 }
 const runde = d => aendere(() => { k.runde = Math.max(1, k.runde + d); });
 
 function zeichne() {
   const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null, rollt = el.ini.scrollTop;
   UI.farbenSetzen(k.farben);
-  el.ini.replaceChildren(...L.ordnung(k).map(zeile), k.kaempfer.length ? '' : h('li', { class: 'leer' }, 'Noch keine Chars. Füge oben einen Char hinzu.'));
+  el.ini.replaceChildren(...L.ordnung(k).filter(c => L.findetStatt(c, k.runde)).map(zeile), k.kaempfer.length ? '' : h('li', { class: 'leer' }, 'Noch keine Chars. Füge oben einen Char hinzu.'));
   el.ini.scrollTop = rollt;
-  for (const f in INHALT) { const s = el[f].inhalt.scrollTop; el[f].inhalt.replaceChildren(...[INHALT[f]()].flat(3).filter(Boolean)); el[f].inhalt.scrollTop = s; }
+  for (const f in INHALT) { const b = el.felder[f].inhalt, s = b.scrollTop; b.replaceChildren(...[INHALT[f]()].flat(9).filter(Boolean)); b.scrollTop = s; }
+  zeichneLog();
   zeichneAktion();
   const c = L.finde(k, k.amZug);
   el.runde.textContent = 'R' + k.runde;
@@ -253,17 +261,18 @@ function oeffne(ziel) {
   app = ziel;
   try { const roh = speicher.lies('kampf'); if (roh) k = L.normKampf(roh); } catch (e) { melde(e.message, 'fehler'); }
   el.ini = h('ol', { class: 'ini' }); el.runde = h('strong', {}); el.dran = h('span', { class: 'dran' }); el.netz = knopf('', sitzungDialog, { class: 'netz' });
-  el.undo = knopf('Undo', undo); el.redo = knopf('Redo', redo);
+  el.undo = knopf('Undo', undo, { title: 'Strg+Z' }); el.redo = knopf('Redo', redo, { title: 'Strg+Y oder Strg+Umschalt+Z' });
   const trenner = h('div', { class: 'griff laengs', title: 'Breite ändern' });
   ziehen(trenner, () => m => { const r = el.raster.getBoundingClientRect(); layout.links = Math.min(80, Math.max(30, (m.clientX - r.left) / r.width * 100)); layoutAnwenden(); });
-  el.raster = h('div', { class: 'raster' }, h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge' }, el.ini), aktionsformular()), trenner, h('div', { class: 'rechts' }, felderBauen()));
+  el.raster = h('div', { class: 'raster' }, h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (gewaehlt && !e.target.closest('.zeile') && e.target.isConnected) { gewaehlt = null; plane(); } } }, el.ini), aktionsformular()), trenner, h('div', { class: 'rechts' }, felderBauen()));
   app.replaceChildren(h('div', { class: 'sl' },
     h('header', { class: 'kopf' }, knopf('+ Char', neuerChar), knopf('Char-DB', () => CharDb.oeffne((v, n, ini) => { const c = aendere(() => L.inKampf(k, v, n, ini)); melde(c.map(x => x.name + ' (Ini ' + x.ini + ')').join(', ') + ' hinzugefügt.'); })), knopf('+ Ereignis', () => ereignisDialog(null)),
       h('span', { class: 'gruppe' }, knopf('Speichern', () => UI.herunterladen('kampf_' + UI.dateiname(k.name || 'ebeaea') + '.json', k), { title: 'Kampf als JSON-Datei herunterladen' }), knopf('Laden', laden), knopf('Neu', neu)), h('span', { class: 'gruppe' }, el.undo, el.redo),
       h('span', { class: 'gruppe rundenwahl' }, knopf('-1', () => runde(-1), { 'aria-label': 'Runde zurück' }), el.runde, knopf('+1', () => runde(1), { 'aria-label': 'Runde vor' })),
       h('span', { class: 'gruppe' }, el.netz, knopf('Spielerfenster', () => window.open(location.href.split('#')[0] + '#tisch', 'cm-tisch', 'width=1100,height=750'), { title: 'Für den zweiten Bildschirm' }), knopf('⚙', einstellungen, { 'aria-label': 'Einstellungen' }))),
-    el.raster, h('footer', { class: 'fuss' }, knopf('‹ Vorheriger Zug', voriger), el.dran, knopf('Nächster Zug ›', naechster, { class: 'haupt' }))));
-  el.regeln.inhalt.append(h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN)));
+    el.raster, h('footer', { class: 'fuss' }, knopf('‹ Vorheriger Zug', voriger, { title: 'Taste V' }), el.dran, knopf('Nächster Zug ›', naechster, { class: 'haupt', title: 'Taste N' }))));
+  el.log = h('ol', { class: 'log' }); el.logLeer = h('p', { class: 'leer' }, 'Noch keine Aktionen.'); el.felder.log.inhalt.append(el.logLeer, el.log); UI.logHaften(el.felder.log.inhalt);
+  el.felder.regeln.inhalt.append(h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN)));
   layoutAnwenden();
   sendeTisch = Netz.tischSender(() => L.spielerSicht(k)); sendeTisch();
   zeichne(); zeichneNetz();

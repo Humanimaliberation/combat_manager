@@ -1,41 +1,86 @@
 /* Spieler:innen-Ansicht. Kennt nur den gefilterten Stand (Logik.spielerSicht). */
 (function () {
 'use strict';
-const { h, knopf, feld, typZeichen } = UI;
-let auswahlId = null, letzter = null;
-
-function stats(c) {
-  const s = c.stats, F = Codebuch.felder, werte = [];
-  const zeile = (k, w) => { if (w !== null && w !== undefined) werte.push(h('span', { title: F[k].tipp || F[k].lang }, F[k].kurz + ' ', h('b', {}, w))); };
-  zeile('handeln', s.handeln); zeile('ruestungsbonus', s.ruestungsbonus); zeile('ruestungsmalus', s.ruestungsmalus); zeile('ruestungswert', Logik.ruestungswert(s));
-  return [
-    h('div', { class: 'werte' }, werte),
-    s.waffen.length > 0 && [h('h4', {}, 'Waffen'), h('ul', {}, s.waffen.map(w => h('li', {}, h('b', {}, w.name), w.wert !== null && ' AW ' + w.wert, w.schaden && ' · ' + w.schaden, w.hinweis && ' · ' + w.hinweis)))],
-    s.faehigkeiten.length > 0 && [h('h4', {}, 'Fertigkeiten und Zauber'), h('ul', {}, s.faehigkeiten.map(f => h('li', {}, h('b', {}, f.name), f.wert !== null && ' FW ' + f.wert, f.hinweis && ' · ' + f.hinweis)))],
-  ];
-}
+const { h, knopf, feld, auswahl, typZeichen } = UI;
 const effektMarke = e => h('span', { class: 'marke' }, e.name, h('small', {}, ' ' + e.rest));
 
-function zeichne(ziel, v, status) {
-  letzter = v;
-  if (!v) { ziel.replaceChildren(h('div', { class: 'warten' }, h('h1', {}, 'Combat Manager'), h('p', {}, status || 'Warte auf die SL …'))); return; }
-  UI.farbenSetzen(v.farben);
-  const name = id => (v.kaempfer.find(c => c.id === id) || {}).name || '–';
-  const mitStats = v.kaempfer.filter(c => c.stats);
-  const gezeigt = mitStats.find(c => c.id === auswahlId) || mitStats.find(c => c.id === v.amZug) || mitStats[0];
-  const log = h('ol', { class: 'log', reversed: true }, [...v.log].reverse().map(l => h('li', {}, h('small', {}, l.kopf + ' '), l.text)));
-  ziel.replaceChildren(h('div', { class: 'spieler' },
-    h('header', { class: 'kopf' }, h('strong', {}, 'Runde ' + v.runde), h('span', { class: 'dran' }, 'Dran: ', h('b', {}, name(v.amZug))), h('span', {}, 'Danach: ' + name(v.danach)), status && h('span', { class: 'status' }, status)),
+/* Eintragen für den Char, der dran ist. sende(daten) liefert {ok, text}. */
+function aktionsfeld(sende) {
+  const ziele = new Set();
+  let v = null, laeuft = false;
+  const e = (platzhalter, name, attr = {}) => h('input', { placeholder: platzhalter, 'aria-label': name, ...attr });
+  const was = e('Aktion, z.B. Kurzbogen', 'Aktion', { class: 'breitfeld', maxlength: 200 }), ergebnis = e('Ergebnis, z.B. Treffer (optional)', 'Ergebnis', { class: 'breitfeld', maxlength: 200 });
+  const wert = e('Wert (optional)', 'Schaden oder Heilung', { class: 'mittel', inputmode: 'numeric' }), art = auswahl(Codebuch.wertarten, 'tp-', { 'aria-label': 'Art' });
+  const effekt = e('Effekt (optional)', 'Effekt', { maxlength: 80 }), dauer = e('Dauer (optional)', 'Dauer des Effekts', { class: 'mittel', title: Codebuch.dauerTipp });
+  const wer = h('strong', {}), zielEl = h('div', { class: 'marken' }), hinweis = h('p', { class: 'hinweis' });
+  const gruppe = h('fieldset', { class: 'aktionsgruppe' }, h('legend', {}, 'Aktion eintragen'),
+    h('div', { class: 'reihe' }, wer, was, ergebnis), h('div', { class: 'reihe' }, h('span', {}, 'Ziele (optional):'), zielEl),
+    h('div', { class: 'reihe' }, wert, art, effekt, dauer, h('button', { type: 'submit', class: 'haupt' }, 'Eintragen')));
+  const el = h('form', { class: 'tafel aktion', onsubmit: async x => {
+    x.preventDefault();
+    if (laeuft || !v || !v.darf) return;
+    laeuft = true; zeichne();
+    const q = await sende({ wer: v.amZug, was: was.value, ergebnis: ergebnis.value, wert: wert.value.trim(), wertArt: art.value, effekt: effekt.value, dauer: dauer.value, ziele: [...ziele].filter(z => z !== 'flaeche'), flaeche: ziele.has('flaeche') });
+    laeuft = false;
+    if (q.ok) { for (const i of [was, ergebnis, wert, effekt, dauer]) i.value = ''; ziele.clear(); } else UI.melde(q.text, 'fehler');
+    zeichne();
+  } }, gruppe, hinweis);
+  function zeichne() {
+    const c = v && v.kaempfer.find(x => x.id === v.amZug), an = !!(v && v.darf);
+    gruppe.disabled = !an || laeuft;
+    wer.textContent = an ? c.name + ':' : '';
+    hinweis.textContent = laeuft ? 'Wird gesendet …' : an ? '' : 'Eintragen geht, wenn ein SC oder Verbündeter dran ist.';
+    const alle = v ? v.kaempfer.filter(x => x.art === 'char') : [];
+    for (const z of ziele) if (z !== 'flaeche' && !alle.some(x => x.id === z)) ziele.delete(z);
+    const ziel = (id, name, klasse) => knopf(name, () => { if (!ziele.delete(id)) ziele.add(id); zeichne(); }, { class: 'marke ' + klasse, 'aria-pressed': String(ziele.has(id)) });
+    zielEl.replaceChildren(...alle.map(x => ziel(x.id, x.name, x.gruppe || '')), ziel('flaeche', 'Fläche', ''));
+  }
+  return { el, zeige(neu) { v = neu; zeichne(); } };
+}
+
+/* Baut die Ansicht einmal auf. Danach werden nur Inhalte ersetzt, damit Eingaben und Scrollstand bleiben. */
+function ansicht(ziel, sende) {
+  let v = null, gewaehlt = null;
+  const runde = h('strong', {}), dran = h('span', { class: 'dran' }), danach = h('span', {}), status = h('button', { type: 'button', class: 'status', title: 'Verbindungsdetails', onclick: () => UI.dialog('Verbindung', h('p', { class: 'notiz' }, details)) });
+  const ini = h('ol', { class: 'ini gross' }), leer = h('p', { class: 'leer' }, 'Noch kein Kampf.'), flaechen = h('p', { class: 'marken' }), statsEl = h('section', { class: 'tafel statstafel' });
+  const log = h('ol', { class: 'log' }), logBox = h('div', { class: 'logbox', tabindex: 0, 'aria-label': 'Kampflog' }, log);
+  const aktion = sende ? aktionsfeld(sende) : null;
+  UI.logHaften(logBox);
+  let details = '';
+  const abwaehlen = () => { if (gewaehlt) { gewaehlt = null; zeichne(); } };
+  const wurzel = h('div', { class: 'spieler' }, h('header', { class: 'kopf' }, runde, dran, danach, status),
     h('div', { class: 'spielerraster' },
-      h('section', { class: 'tafel', 'aria-label': 'Ini-Reihenfolge' }, h('ol', { class: 'ini gross' }, v.kaempfer.map(c =>
-        h('li', { class: ['zeile', c.gruppe || 'unbekannt', c.id === v.amZug && 'aktuell', c.besiegt && 'besiegt', c.stats && gezeigt === c && 'gewaehlt'].filter(Boolean).join(' '), 'aria-current': c.id === v.amZug ? 'true' : null, onclick: c.stats ? () => { auswahlId = c.id; zeichne(ziel, letzter, status); } : null },
-          h('span', { class: 'iniwert' }, Logik.iniText(c.ini)), h('span', { class: 'name' }, c.art === 'ereignis' && '⏱ ', c.name, ' ', typZeichen(c.typen)),
-          h('span', { class: 'zustand' }, c.zustand || ''), h('span', { class: 'marken' }, c.effekte.map(effektMarke))))),
-        v.kaempfer.length === 0 && h('p', { class: 'leer' }, 'Noch kein Kampf.'),
-        v.flaechen.length > 0 && h('p', { class: 'marken' }, 'Fläche: ', v.flaechen.map(effektMarke))),
-      h('div', { class: 'rechts' },
-        gezeigt && h('section', { class: 'tafel' }, h('h3', {}, gezeigt.name), stats(gezeigt)),
-        h('section', { class: 'tafel wachse' }, h('h3', {}, 'Kampflog'), log)))));
+      h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (!e.target.closest('.zeile')) abwaehlen(); } }, ini, leer, flaechen), aktion && aktion.el),
+      h('div', { class: 'rechts' }, statsEl, h('section', { class: 'tafel logtafel' }, h('h3', {}, 'Kampflog'), logBox),
+        h('details', { class: 'tafel regeltafel' }, h('summary', {}, 'Kurzregeln'), h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN))))));
+
+  function zeichne() {
+    if (!v) return;
+    UI.farbenSetzen(v.farben);
+    const name = id => (v.kaempfer.find(c => c.id === id) || {}).name || '–';
+    if (!v.kaempfer.some(c => c.id === gewaehlt && c.stats)) gewaehlt = null;
+    const gezeigt = v.kaempfer.find(c => c.stats && c.id === (gewaehlt || v.amZug));
+    runde.textContent = 'Runde ' + v.runde; dran.replaceChildren('Dran: ', h('b', {}, name(v.amZug))); danach.textContent = 'Danach: ' + name(v.danach);
+    const waehle = c => { gewaehlt = gewaehlt === c.id ? null : c.id; zeichne(); };
+    ini.replaceChildren(...v.kaempfer.map(c => {
+      const li = h('li', { class: ['zeile', c.gruppe || 'unbekannt', c.id === v.amZug && 'aktuell', c.besiegt && 'besiegt', c.id === gewaehlt && 'gewaehlt', c.stats && 'klickbar'].filter(Boolean).join(' '), 'aria-current': c.id === v.amZug ? 'true' : null, onclick: c.stats ? e => { if (!UI.tippGemeint(e)) waehle(c); } : null },
+        UI.streifen(c.gruppe), h('span', { class: 'iniwert' }, Logik.iniText(c.ini)), h('span', { class: 'name' }, c.art === 'ereignis' && '⏱ ', c.name, ' ', typZeichen(c.typen)),
+        UI.zustand(c.zustand), c.stats ? h('button', { type: 'button', class: 'statsknopf', title: 'Stats anzeigen', 'aria-label': 'Stats von ' + c.name, 'aria-pressed': String(c.id === gewaehlt) }, 'i') : h('span', {}),
+        c.effekte.length > 0 && h('span', { class: 'marken' }, c.effekte.map(effektMarke)));
+      if (c.farbe) li.style.setProperty('--farbe', c.farbe);
+      return li;
+    }));
+    leer.hidden = v.kaempfer.length > 0; flaechen.hidden = !v.flaechen.length; flaechen.replaceChildren('Fläche: ', ...v.flaechen.map(effektMarke));
+    statsEl.replaceChildren(...(gezeigt ? [h('h3', {}, gezeigt.name), ...UI.stats(gezeigt.stats).flat(9).filter(Boolean)] : [h('p', { class: 'leer' }, 'Zeilen mit „i“ zeigen Stats, wenn du sie auswählst.')]));
+    UI.logFuellen(logBox, log, v.log.map(l => h('li', {}, h('small', {}, l.kopf + ' '), l.text)));
+    if (aktion) aktion.zeige(v);
+  }
+  const warten = h('div', { class: 'warten' }, h('h1', {}, 'Combat Manager'), h('p', {}), h('p', { class: 'notiz hinweis' }));
+  ziel.replaceChildren(warten);
+  return {
+    stand(neu) { v = neu; if (!wurzel.isConnected) { ziel.replaceChildren(wurzel); zeichne(); logBox.scrollTop = logBox.scrollHeight; } else zeichne(); },
+    status(text, ok, mehr = '') { details = text + '\n' + mehr; status.textContent = text; status.classList.toggle('ok', !!ok); status.hidden = !text; warten.children[1].textContent = text; warten.children[2].textContent = mehr; },
+  };
 }
 
 function beitreten(ziel, raum) {
@@ -49,14 +94,13 @@ function beitreten(ziel, raum) {
     if (!window.crypto?.subtle) { hinweis.textContent = 'Bitte die Seite über https:// öffnen.'; return; }
     const daten = { raum: Netz.raumName(r.value), name: n.value.trim() };
     UI.speicher.schreib('beitritt', daten);
-    let v = null, status = 'Verbinde …';
-    zeichne(ziel, null, status);
-    Netz.treteBei({ ...daten, passwort: p.value, stand: s => { v = s; zeichne(ziel, v, status); }, melde: m => {
-      status = m.offen ? null : m.text;
-      if (m.ende) { beitreten(ziel, daten.raum); ziel.querySelector('.fehlertext').textContent = m.text; } else zeichne(ziel, v, status);
+    let netz = null;
+    const a = ansicht(ziel, d => netz.aktion(d));
+    netz = Netz.treteBei({ ...daten, passwort: p.value, stand: a.stand, melde: m => {
+      if (m.ende) { beitreten(ziel, daten.raum); ziel.querySelector('.fehlertext').textContent = m.text; } else a.status(m.offen ? 'Verbunden (' + m.weg + ')' : m.text, m.offen, m.details);
     } });
   } }, h('h1', {}, 'Sitzung beitreten'), h('p', {}, 'Raum und Passwort bekommst du von der SL.'), feld('Dein Name', n), feld('Raum', r), feld('Passwort', p), hinweis, h('div', { class: 'reihe' }, h('button', { type: 'submit', class: 'haupt' }, 'Beitreten'), h('a', { href: '#' }, 'Zurück'))));
   (r.value ? (n.value ? p : n) : r).focus();
 }
-window.Spieler = { zeichne, beitreten, tisch(ziel) { zeichne(ziel, null, 'Warte auf die SL-Ansicht im anderen Fenster …'); Netz.tischEmpfaenger(s => zeichne(ziel, s)); } };
+window.Spieler = { beitreten, tisch(ziel) { const a = ansicht(ziel, null); a.status('Warte auf die SL-Ansicht im anderen Fenster …'); Netz.tischEmpfaenger(s => { a.status(''); a.stand(s); }); } };
 })();

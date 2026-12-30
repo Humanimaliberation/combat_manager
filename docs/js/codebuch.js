@@ -23,5 +23,9 @@ window.Codebuch = {
     nahkampf: { zeichen: '⚔️', lang: 'Nahkampf' }, fernkampf: { zeichen: '🏹', lang: 'Fernkampf' }, magie: { zeichen: '✨', lang: 'Magie' },
     heilung: { zeichen: '➕', lang: 'Heilung' }, heimlich: { zeichen: '🌙', lang: 'Heimlich' }, boss: { zeichen: '👑', lang: 'Boss' },
   },
+  zustandsTipp: ['Einstufung nach übrigen TP:', 'quasi unversehrt: 75 bis 100 %', 'leicht verletzt: 50 bis unter 75 %', 'verletzt: 25 bis unter 50 %', 'schwer verletzt: 10 bis unter 25 %', 'dem Tode nahe: unter 10 %', 'bewusstlos: 0 TP oder weniger', 'tot: -10 TP oder weniger', 'Für GP gilt dieselbe Skala (entmutigt), bei 0 GP kampfunfähig.'].join('\n'),
+  zeige: { zustand: 'Zustand (z.B. „leicht verletzt“)', werte: 'Werte und Zahlen', waffen: 'Waffen', ruestung: 'Rüstung', faehigkeiten: 'Fertigkeiten und Zauber' },
+  wertarten: [['tp-', 'TP Schaden'], ['tp+', 'TP Heilung'], ['gp-', 'GP Schaden'], ['gp+', 'GP Heilung']],
+  dauerTipp: '„3“ = 3 Runden, „10 min“, „1 h“, leer = unbegrenzt',
   kategorien: ['SC', 'Tiere', 'Mystische Kreaturen', 'Untote', 'Magiewirker', 'Kämpfer:innen (Nah)', 'Kämpfer:innen (Fern)', 'Heimliche', 'Sonstige'],
 };

@@ -106,3 +106,65 @@ test('Beispiel-Datenbank ist gültig, eingebettete Kurzregeln sind aktuell', () 
   assert.equal(L.normDb(JSON.parse(fs.readFileSync(p.join(w, 'beispiele/db_beispiel.json'), 'utf8'))).chars.length, 4);
   assert.ok(fs.readFileSync(p.join(w, 'docs/js/kurzregeln.js'), 'utf8').includes(JSON.stringify(fs.readFileSync(p.join(w, 'kurzregeln.md'), 'utf8'))), 'node werkzeuge/kurzregeln-einbetten.js ausführen');
 });
+
+/* So arbeitet die SL-Ansicht: Lage merken, ändern, automatisch protokollieren */
+const mit = (k, tat, o) => { const v = L.lage(k), r = tat(k); L.protokolliere(v, k, o); return r; };
+const texte = (k, spieler) => k.log.map(l => L.logText(k, l, spieler));
+
+test('Automatisches Log: Beitritt, TP, Ausfall. Spieler:innen sehen nur die Differenz', () => {
+  const { k, w } = kampf();
+  mit(k, () => (w.tp = 76)); mit(k, () => (w.tp = 0)); mit(k, () => (w.tp = 10)); mit(k, () => L.inKampf(k, { name: 'Wolf', tpMax: 40 }, 1, 5));
+  assert.deepEqual(texte(k), ['Wachmann: TP 125 → 76 (-49)', 'Wachmann: TP 76 → 0 (-76)', 'Wachmann ist bewusstlos', 'Wachmann: TP 0 → 10 (+10)', 'Wachmann ist wieder kampffähig', 'Wolf betritt den Kampf']);
+  assert.equal(L.spielerSicht(k).log[0].text, 'Wachmann: -49 TP');
+  w.zeige.zustand = false; assert.deepEqual(L.spielerSicht(k).log.map(l => l.text), ['Wolf betritt den Kampf']);
+});
+test('Schaden aus einer Aktion wird nicht doppelt protokolliert, der Ausfall schon', () => {
+  const { k, w, m } = kampf();
+  mit(k, () => L.aktion(k, { wer: m.id, was: 'Schwert', ziele: [w.id], wert: 125, wertArt: 'tp-' }), { ohnePunkte: true });
+  assert.deepEqual(texte(k), ['Marta: Schwert → Wachmann (125 Schaden)', 'Wachmann ist bewusstlos']);
+});
+test('Effektende wird einmal geloggt und verschwindet beim Zurückspringen', () => {
+  const { k, w, m } = kampf();
+  k.amZug = m.id; mit(k, () => L.aktion(k, { wer: m.id, ziele: [m.id], effekt: { name: 'Hast', dauer: 1 } }));
+  mit(k, () => L.zugVor(k)); mit(k, () => L.zugVor(k)); assert.equal(k.log.length, 1);
+  mit(k, () => L.zugVor(k)); assert.equal(texte(k)[1], 'Hast endet → Marta'); assert.equal(k.log.length, 2);
+  mit(k, () => L.zugZurueck(k)); assert.equal(k.log.length, 1);
+  mit(k, () => L.zugVor(k)); mit(k, () => L.zugVor(k)); assert.equal(k.log.length, 2);
+  assert.equal(w.name, 'Wachmann');
+});
+test('Geheimer Effekt: auch sein Ende bleibt geheim und wird gemeinsam aufgedeckt', () => {
+  const { k, m, s } = kampf();
+  s.sichtbarkeit = 'unsichtbar'; k.amZug = m.id;
+  mit(k, () => L.aktion(k, { wer: s.id, ziele: [m.id], effekt: { name: 'Fluch', dauer: 1 } })); mit(k, () => (k.runde = 3));
+  assert.equal(k.log.length, 2); assert.ok(!sicht(k).includes('Fluch'));
+  L.setzeGeheim(k, k.effekte[0].id, false); assert.equal(L.spielerSicht(k).log.length, 2);
+});
+test('Rüstungsteile: Malus je Teil, Summe erst am Ende gerundet, unabhängig vom Gesamtwert', () => {
+  const c = L.normChar({ ruestungsbonus: 99, ruestung: [{ name: 'Helm', rb: 5 }, { name: 'Harnisch', rb: 5 }, { name: 'Schienen', rb: '5' }, { name: 'Schild', rb: 6, meisterhaft: true }, { name: 'Umhang' }] });
+  assert.deepEqual(L.ruestungSumme(c), { rb: 21, rm: 6 }); assert.equal(c.ruestungsbonus, 99);
+  assert.equal(L.ruestungSumme(L.normChar({ ruestung: [{ name: 'Umhang' }] })), null);
+});
+test('Gegner zeigen Waffen und Rüstung ohne Zahlen, Fertigkeiten nicht', () => {
+  const k = L.neuerKampf(), v = { waffen: [{ name: 'Axt', wert: 61, schaden: '5W10' }], ruestung: [{ name: 'Helm', rb: 17 }], faehigkeiten: [{ name: 'Lauern', wert: 62 }] };
+  L.inKampf(k, { ...v, name: 'Ork' }, 1, 5); L.inKampf(k, { ...v, name: 'Freund', gruppe: 'verbuendet' }, 1, 4);
+  const [o, f] = L.spielerSicht(k).kaempfer;
+  assert.deepEqual(o.stats, { werte: null, waffen: [{ name: 'Axt' }], ruestung: [{ name: 'Helm' }], faehigkeiten: [] });
+  assert.equal(f.stats.faehigkeiten[0].wert, 62); assert.equal(f.stats.ruestung[0].rb, 17);
+});
+test('Dateien aus Version 1 lassen sich laden und verraten keine Gegnerwaffen', () => {
+  const k = L.normKampf({ schemaVersion: 1, kaempfer: [{ name: 'Ork', gruppe: 'gegner', zeigeStats: false, waffen: [{ name: 'Axt' }] }, { name: 'M', gruppe: 'sc', zeigeStats: true }] });
+  assert.equal(L.spielerSicht(k).kaempfer[0].stats, undefined); assert.ok(L.spielerSicht(k).kaempfer[1].stats);
+});
+test('Spieler:innen dürfen nur für den angezeigten SC oder Verbündeten eintragen', () => {
+  const { k, w, m, s } = kampf(), ein = (o, wer = m.id) => L.spielerAktion(k, { wer, was: 'Schwert', ziele: [w.id], ...o }, 'Anna');
+  assert.equal(ein().ok, false, 'niemand dran');
+  k.amZug = m.id;
+  assert.equal(ein({}, w.id).ok, false); assert.equal(ein({ wert: '-5' }).ok, false); assert.equal(ein({ wert: 'viel' }).ok, false); assert.equal(ein({ dauer: 'bald' }).ok, false); assert.equal(k.log.length, 0);
+  assert.equal(ein({ wert: '20', wertArt: 'tp-' }).ok, true); assert.equal(w.tp, 105); assert.equal(k.log[0].von, 'Anna');
+  s.sichtbarkeit = 'unsichtbar'; k.amZug = s.id;
+  assert.equal(L.spielerSicht(k).darf, true, 'geheimer Zug fällt nicht auf');
+  assert.equal(ein({ was: 'sucht Schattenmagier {' + s.id + '}', ziele: [s.id] }).ok, true); assert.deepEqual(k.log[1].ziele, []);
+  assert.equal(L.spielerSicht(k).log[1].text, 'Marta: sucht Schattenmagier ' + s.id, 'Raten eines Namens wird nicht bestätigt');
+  s.sichtbarkeit = 'sichtbar'; assert.equal(L.spielerSicht(k).darf, false, 'Gegner dran');
+  k.amZug = m.id; k.spielerEintraege = false; assert.equal(ein().ok, false);
+});

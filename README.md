@@ -10,6 +10,21 @@ Der Combat Manager ist eine statische Seite in `docs/`. Niemand muss etwas insta
 - **Am Tisch:** "Spielerfenster" öffnet die Ansicht für den zweiten Bildschirm.
 - **Ausprobieren:** Unter "Char-DB" die Datei `beispiele/db_beispiel.json` importieren.
 
+### Verbindung
+
+GitHub Pages liefert nur das Programm aus. Der Browser der SL hält den Kampf und schickt den anderen nur,
+was sie sehen dürfen. Dafür gibt es zwei Wege:
+
+1. **Direkt (WebRTC):** Der kostenlose Dienst PeerJS macht die Browser miteinander bekannt, danach reden sie direkt.
+2. **Vermittelt (Ersatzweg):** Steht die Direktverbindung nach 6 Sekunden nicht, laufen die Daten über den
+   öffentlichen MQTT-Broker `broker.emqx.io`. Sie sind mit einem Schlüssel aus Raum und Passwort Ende-zu-Ende
+   verschlüsselt. Der Broker ist ein Testdienst ohne Garantie, das Passwort sollte nicht zu erraten sein.
+
+Der Knopf "Verbunden (...)" bei den Spieler:innen zeigt den benutzten Weg und Details zur Fehlersuche.
+Beide Dienste lassen sich in `docs/js/konfig.js` austauschen (dann auch die Content-Security-Policy in `docs/index.html`).
+
+### Daten
+
 Kampf und Char-DB liegen nur im Browser der SL. Mit "Speichern" und "DB exportieren" werden sie
 als JSON-Datei gesichert. Diese Dateien gehören nicht in das öffentliche Repository
 (`.gitignore` schließt `kampf_*.json`, `char_*.json` und `db_*.json` aus).
@@ -17,7 +32,7 @@ als JSON-Datei gesichert. Diese Dateien gehören nicht in das öffentliche Repos
 Für die Entwicklung:
 - Tests: `node --test`
 - Nach Änderungen an `kurzregeln.md`: `node werkzeuge/kurzregeln-einbetten.js`
-- `docs/js/logik.js` enthält die Regeln, `docs/js/netz.js` die Verbindung, `docs/js/codebuch.js` Begriffe und Tooltips.
+- `docs/js/logik.js` enthält die Regeln, `docs/js/netz.js` und `docs/js/mqtt.js` die Verbindung, `docs/js/codebuch.js` Begriffe und Tooltips.
 
 ## Abkürzungen
 

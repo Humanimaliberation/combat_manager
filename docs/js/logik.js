@@ -2,15 +2,18 @@
 (function (wurzel) {
 'use strict';
 
-const SCHEMA = 1;
+const SCHEMA = 2; // 2: Rüstungsteile, eigene Farbe, getrennte Sichtbarkeit, automatische Logeinträge
 const GRUPPEN = ['sc', 'verbuendet', 'gegner'];
 const SICHTBARKEITEN = ['sichtbar', 'anonym', 'unsichtbar'];
 const TYPEN = ['nahkampf', 'fernkampf', 'magie', 'heilung', 'heimlich', 'boss'];
 const STANDARDFARBEN = { sc: '#3f7fe0', verbuendet: '#a5dbff', gegner: '#f0862a' };
+const LOGARTEN = ['aktion', 'beitritt', 'punkte', 'zustand', 'beginn', 'ende'];
+const ZEIGE = ['zustand', 'werte', 'waffen', 'ruestung', 'faehigkeiten'];
 const ZAHLFELDER = ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungsbonus', 'ruestungsmalus'];
 
 const neueId = () => 'x' + Array.from(globalThis.crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
 const zahl = w => {
+  if (typeof w === 'boolean') return null;
   if (w === null || w === undefined || w === '') return null;
   const n = Number(String(w).replace(',', '.'));
   return Number.isFinite(n) ? n : null;
@@ -18,6 +21,7 @@ const zahl = w => {
 const text = (w, max = 2000) => (w === null || w === undefined ? '' : String(w)).slice(0, max);
 const ausListe = (w, liste, sonst) => (liste.includes(w) ? w : sonst);
 const liste = w => (Array.isArray(w) ? w : []);
+const farbe = w => (/^#[0-9a-f]{6}$/i.test(w) ? w : null);
 
 /* ---------- Daten prüfen und vereinheitlichen (auch für importierte Dateien) ---------- */
 
@@ -32,11 +36,16 @@ function normChar(c) {
     typen: liste(c.typen).filter(t => TYPEN.includes(t)),
     waffen: liste(c.waffen).map(w => ({ name: text(w && w.name, 80), wert: zahl(w && w.wert), schaden: text(w && w.schaden, 40), hinweis: text(w && w.hinweis, 200) })),
     faehigkeiten: liste(c.faehigkeiten).map(f => ({ name: text(f && f.name, 80), wert: zahl(f && f.wert), hinweis: text(f && f.hinweis, 200) })),
+    ruestung: liste(c.ruestung).map(t => ({ name: text(t && t.name, 80), rb: zahl(t && t.rb), meisterhaft: !!(t && t.meisterhaft) })),
+    farbe: farbe(c.farbe),
     notiz: text(c.notiz),
   };
   for (const f of ZAHLFELDER) n[f] = zahl(c[f]);
   return n;
 }
+
+/* Was Spieler:innen standardmäßig sehen: bei Gegnern nur Zustand sowie Waffen und Rüstung ohne Zahlen */
+const standardZeige = gruppe => ({ zustand: true, werte: gruppe !== 'gegner', waffen: true, ruestung: true, faehigkeiten: gruppe !== 'gegner' });
 
 function normKaempfer(c) {
   const n = normChar(c);
@@ -44,8 +53,13 @@ function normKaempfer(c) {
   n.ini = zahl(c && c.ini) ?? 0;
   n.nurRunde = zahl(c && c.nurRunde);
   n.sichtbarkeit = ausListe(c && c.sichtbarkeit, SICHTBARKEITEN, 'sichtbar');
-  n.zeigeZustand = c && typeof c.zeigeZustand === 'boolean' ? c.zeigeZustand : true;
-  n.zeigeStats = c && typeof c.zeigeStats === 'boolean' ? c.zeigeStats : n.gruppe === 'sc';
+  n.zeige = standardZeige(n.gruppe);
+  if (c && c.zeige && typeof c.zeige === 'object') { for (const z of ZEIGE) if (typeof c.zeige[z] === 'boolean') n.zeige[z] = c.zeige[z]; }
+  else if (c) { // Dateien aus Version 1. Waffen von Gegnern waren dort verborgen und bleiben es.
+    if (c.zeigeZustand === false) n.zeige.zustand = false;
+    if (c.zeigeStats === true) n.zeige.werte = n.zeige.faehigkeiten = true;
+    if (c.zeigeStats === false && n.gruppe === 'gegner') n.zeige.waffen = false;
+  }
   return n;
 }
 
@@ -58,6 +72,7 @@ function normKampf(k) {
     runde: Math.max(1, Math.round(zahl(k.runde) ?? 1)),
     amZug: null,
     farben: { ...STANDARDFARBEN },
+    spielerEintraege: k.spielerEintraege !== false,
     kaempfer: k.kaempfer.map(normKaempfer),
     effekte: liste(k.effekte).map(e => ({
       id: text(e.id, 40) || neueId(), name: text(e.name, 80), quelle: e.quelle ? text(e.quelle, 40) : null,
@@ -69,10 +84,12 @@ function normKampf(k) {
       id: text(l.id, 40) || neueId(), runde: zahl(l.runde) ?? 1, fuerRunde: zahl(l.fuerRunde) ?? zahl(l.runde) ?? 1,
       ini: zahl(l.ini), wer: l.wer ? text(l.wer, 40) : null, was: text(l.was, 500),
       ziele: liste(l.ziele).map(z => text(z, 40)), flaeche: !!l.flaeche, ergebnis: text(l.ergebnis, 500), geheim: !!l.geheim,
+      art: ausListe(l.art, LOGARTEN, 'aktion'), effektId: l.effektId ? text(l.effektId, 40) : null, von: text(l.von, 40),
+      punkte: l.punkte && ['tp', 'gp'].includes(l.punkte.feld) ? { feld: l.punkte.feld, von: zahl(l.punkte.von) ?? 0, nach: zahl(l.punkte.nach) ?? 0 } : null,
       namen: l.namen && typeof l.namen === 'object' ? Object.fromEntries(Object.entries(l.namen).map(([a, b]) => [text(a, 40), { name: text(b && b.name, 80), sichtbarkeit: ausListe(b && b.sichtbarkeit, SICHTBARKEITEN, 'unsichtbar') }])) : {},
     })),
   };
-  for (const g of GRUPPEN) if (k.farben && /^#[0-9a-f]{6}$/i.test(k.farben[g])) n.farben[g] = k.farben[g];
+  for (const g of GRUPPEN) if (k.farben && farbe(k.farben[g])) n.farben[g] = k.farben[g];
   if (n.kaempfer.some(c => c.id === k.amZug)) n.amZug = k.amZug;
   return n;
 }
@@ -90,7 +107,8 @@ function normDb(d) {
 
 const ordnung = k => k.kaempfer.map((c, i) => [c, i]).sort((a, b) => b[0].ini - a[0].ini || a[1] - b[1]).map(p => p[0]);
 const finde = (k, id) => k.kaempfer.find(c => c.id === id) || null;
-const setztAus = (c, runde) => (c.art === 'ereignis' ? c.nurRunde !== null && c.nurRunde !== runde : c.tp !== null && c.tp <= 0);
+const findetStatt = (c, runde) => c.art !== 'ereignis' || c.nurRunde === null || c.nurRunde === runde;
+const setztAus = (c, runde) => (c.art === 'ereignis' ? !findetStatt(c, runde) : c.tp !== null && c.tp <= 0);
 
 function zugVor(k) {
   const o = ordnung(k);
@@ -150,6 +168,14 @@ function zustandGp(c) {
   return verlust <= 25 ? null : verlust <= 50 ? 'leicht entmutigt' : verlust <= 75 ? 'entmutigt' : verlust <= 90 ? 'schwer entmutigt' : 'der Verzweiflung nahe';
 }
 const besiegt = c => c.art === 'char' && ((c.tp !== null && c.tp <= 0) || (c.gp !== null && c.gp <= 0));
+/* Bewusstlos, tot oder kampfunfähig, sonst null */
+const ausfall = c => (c.art !== 'char' ? null : c.tp !== null && c.tp <= 0 ? zustandTp(c) : c.gp !== null && c.gp <= 0 ? 'kampfunfähig' : null);
+/* Rüstungsmalus eines Teils (RB/3, meisterhaft RB/6). Gerundet wird erst die Summe, kaufmännisch. */
+const teilMalus = t => (t.rb === null ? null : t.rb / (t.meisterhaft ? 6 : 3));
+function ruestungSumme(c) {
+  const teile = c.ruestung.filter(t => t.rb !== null);
+  return teile.length ? { rb: teile.reduce((a, t) => a + t.rb, 0), rm: Math.round(teile.reduce((a, t) => a + teilMalus(t), 0) + 1e-9) } : null;
+}
 const ruestungswert = c => (c.ruestungsbonus !== null && c.handeln !== null ? c.ruestungsbonus + c.handeln : null);
 
 /* ---------- Effekte: Ende = Beginn des x-ten folgenden Zugs der Quelle ---------- */
@@ -195,8 +221,8 @@ const heile = (alt, n, max) => (max === null || max === undefined ? alt + n : Ma
 /* ---------- Kampflog: Verweise {id} statt fester Namen ---------- */
 
 const maskiere = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-function mitVerweisen(k, t) {
-  const cs = k.kaempfer.filter(c => c.name.trim()).sort((a, b) => b.name.length - a.name.length);
+function mitVerweisen(k, t, nurSichtbare = false) {
+  const cs = k.kaempfer.filter(c => c.name.trim() && (!nurSichtbare || c.sichtbarkeit === 'sichtbar')).sort((a, b) => b.name.length - a.name.length);
   if (!cs.length) return t;
   const re = new RegExp('(?<![\\p{L}\\p{N}{])(' + cs.map(c => maskiere(c.name)).join('|') + ')(s?)(?![\\p{L}\\p{N}}])', 'giu');
   return t.replace(re, (m, name, s) => '{' + cs.find(c => c.name.toLowerCase() === name.toLowerCase()).id + '}' + s);
@@ -207,7 +233,11 @@ const ohneVerweise = (k, l, t, spieler) => t.replace(/\{(x[0-9a-f]{12})\}/g, (m,
 
 function logText(k, l, spieler) {
   let s = '';
-  if (l.wer) s += nameFuer(person(k, l, l.wer), spieler) + ': ';
+  if (l.wer) s += nameFuer(person(k, l, l.wer), spieler) + (['beitritt', 'zustand'].includes(l.art) ? ' ' : ': ');
+  if (l.punkte) {
+    const { feld, von, nach } = l.punkte, d = (nach > von ? '+' : '') + (nach - von);
+    return s + (spieler ? d + ' ' + feld.toUpperCase() : feld.toUpperCase() + ' ' + von + ' → ' + nach + ' (' + d + ')'); // Spieler:innen sehen nie den Stand
+  }
   s += ohneVerweise(k, l, l.was, spieler);
   // ganz unsichtbare Ziele fehlen für Spieler:innen, anonyme stehen als ??? da
   const ziele = l.ziele.map(id => person(k, l, id)).filter(p => !spieler || (p && p.sichtbarkeit !== 'unsichtbar')).map(p => nameFuer(p, spieler));
@@ -236,7 +266,8 @@ function aktion(k, a) {
   const geheim = typeof a.geheim === 'boolean' ? a.geheim : !!wer && wer.sichtbarkeit === 'unsichtbar';
   const fuerRunde = Math.max(1, zahl(a.fuerRunde) ?? k.runde);
   const wert = zahl(a.wert), ergebnis = [];
-  if (a.ergebnis) ergebnis.push(mitVerweisen(k, text(a.ergebnis, 300)));
+  const verweise = (t, max) => mitVerweisen(k, text(t, max), !!a.von);
+  if (a.ergebnis) ergebnis.push(verweise(a.ergebnis, 300));
   if (wert !== null && wert > 0) {
     const feld = a.wertArt === 'gp-' || a.wertArt === 'gp+' ? 'gp' : 'tp', plus = a.wertArt === 'tp+' || a.wertArt === 'gp+';
     ergebnis.push(wert + ' ' + (plus ? 'Heilung' : 'Schaden') + (feld === 'gp' ? ' GP' : ''));
@@ -251,25 +282,60 @@ function aktion(k, a) {
   if (e) ergebnis.push('Dauer ' + (e.dauer === null || e.dauer === undefined ? 'unbegrenzt' : e.dauer + ' R'));
   const l = {
     id: neueId(), runde: k.runde, fuerRunde, ini: wer ? wer.ini : null, wer: wer ? wer.id : null,
-    was: mitVerweisen(k, text(a.was, 300)) || (e ? 'wirkt ' + mitVerweisen(k, text(e.name, 80)) : 'Aktion'),
+    was: verweise(a.was, 300) || (e ? 'wirkt ' + verweise(e.name, 80) : 'Aktion'),
     ziele, flaeche: !!a.flaeche, ergebnis: ergebnis.join(', '), geheim, namen: {},
+    art: 'aktion', effektId: null, von: text(a.von, 40), punkte: null,
   };
   k.log.push(l);
+  if (e) l.effektId = neueId();
   if (e) k.effekte.push({
-    id: neueId(), name: text(e.name, 80), quelle: l.wer, ziele: [...ziele], flaeche: !!a.flaeche, startRunde: fuerRunde,
+    id: l.effektId, name: text(e.name, 80), quelle: l.wer, ziele: [...ziele], flaeche: !!a.flaeche, startRunde: fuerRunde,
     startIni: l.ini, dauer: e.dauer ?? null, kommentar: text(e.kommentar, 500), geheim, beendet: false, logId: l.id,
   });
   return hinweise;
 }
 
-/* Eintrag und Effekt gehören zusammen: beide auf- oder zudecken */
-function setzeGeheim(k, logId, geheim) {
-  for (const l of k.log) if (l.id === logId) l.geheim = geheim;
-  for (const e of k.effekte) if (e.logId === logId) e.geheim = geheim;
+/* Eintrag und Effekt gehören zusammen: beide auf- oder zudecken, auch Beginn und Ende im Log */
+function setzeGeheim(k, id, geheim) {
+  const l = k.log.find(x => x.id === id), e = k.effekte.find(x => x.id === id || (l && (x.id === l.effektId || x.logId === l.id)));
+  if (l) l.geheim = geheim;
+  if (!e) return;
+  e.geheim = geheim;
+  for (const x of k.log) if (x.effektId === e.id || x.id === e.logId) x.geheim = geheim;
 }
 function deckeAllesAuf(k, id) {
   for (const l of k.log) if (l.wer === id) setzeGeheim(k, l.id, false);
-  for (const e of k.effekte) if (e.quelle === id) e.geheim = false;
+  for (const e of k.effekte) if (e.quelle === id) setzeGeheim(k, e.id, false);
+}
+
+/* ---------- Automatische Logeinträge: Lage vor und nach einer Änderung vergleichen ---------- */
+
+const lage = k => ({
+  chars: Object.fromEntries(k.kaempfer.map(c => [c.id, { tp: c.tp, gp: c.gp, ausfall: ausfall(c) }])),
+  effekte: Object.fromEntries(k.effekte.map(e => { const s = effektStatus(k, e); return [e.id, s.aktiv ? 'aktiv' : s.zukunft ? 'zukunft' : 'vorbei']; })),
+});
+function protokolliere(vorher, k, { ohnePunkte = false } = {}) {
+  const schreibe = l => k.log.push({ id: neueId(), runde: k.runde, fuerRunde: k.runde, ini: null, wer: null, was: '', ziele: [], flaeche: false, ergebnis: '', geheim: false, namen: {}, effektId: null, von: '', punkte: null, ...l });
+  for (const c of ordnung(k)) {
+    if (c.art !== 'char') continue;
+    const v = vorher.chars[c.id], basis = { wer: c.id, ini: c.ini, geheim: c.sichtbarkeit === 'unsichtbar' };
+    if (!v) { schreibe({ ...basis, art: 'beitritt', was: 'betritt den Kampf' }); continue; }
+    // Schaden und Heilung aus einer Aktion stehen schon in deren Eintrag
+    if (!ohnePunkte) for (const feld of ['tp', 'gp']) if (v[feld] !== null && c[feld] !== null && v[feld] !== c[feld]) schreibe({ ...basis, art: 'punkte', punkte: { feld, von: v[feld], nach: c[feld] } });
+    const jetzt = ausfall(c);
+    if (jetzt !== v.ausfall) schreibe({ ...basis, art: 'zustand', was: 'ist ' + (jetzt || 'wieder kampffähig') });
+  }
+  const jetzt = lage(k).effekte;
+  for (const e of k.effekte) {
+    const alt = vorher.effekte[e.id], neu = jetzt[e.id];
+    if (!alt || alt === neu) continue;
+    // Beim Zurückspringen verschwinden die automatischen Einträge wieder
+    if (alt === 'vorbei') k.log = k.log.filter(l => !(l.effektId === e.id && l.art === 'ende'));
+    if (neu === 'zukunft') k.log = k.log.filter(l => !(l.effektId === e.id && l.art === 'beginn'));
+    const basis = { effektId: e.id, ziele: [...e.ziele], flaeche: e.flaeche, geheim: e.geheim };
+    if (alt === 'zukunft') schreibe({ ...basis, art: 'beginn', was: e.name + ' beginnt' });
+    if (neu === 'vorbei') schreibe({ ...basis, art: 'ende', was: e.name + ' endet' });
+  }
 }
 
 /* ---------- Was Spieler:innen sehen dürfen. Nur das hier verlässt den Browser der SL. ---------- */
@@ -284,30 +350,59 @@ function spielerSicht(k) {
     for (let n = 0; n < o.length && !amZug; n++) { const c = o[(i - n + o.length) % o.length]; if (n === 0 ? sichtbar(c) : imSpiel(c)) amZug = c.id; }
     for (let n = 1; n < o.length && !danach; n++) { const c = o[(i + n) % o.length]; if (imSpiel(c) && c.id !== amZug) danach = c.id; }
   }
+  const dran = finde(k, amZug);
   const offen = k.effekte.filter(e => !e.geheim && effektStatus(k, e).aktiv);
   const effekt = e => ({ name: e.name, rest: effektStatus(k, e).text });
   return {
     schemaVersion: SCHEMA, name: k.name, runde: k.runde, amZug, danach, farben: k.farben,
+    // richtet sich nach dem angezeigten Char, damit ein geheimer Zug nicht am gesperrten Feld auffällt
+    darf: k.spielerEintraege && !!dran && dran.art === 'char' && dran.sichtbarkeit === 'sichtbar' && dran.gruppe !== 'gegner',
     kaempfer: o.filter(c => sichtbar(c) && !(c.art === 'ereignis' && setztAus(c, k.runde))).map(c => {
-      const s = { id: c.id, ini: c.ini, art: 'char', name: '???', gruppe: null, typen: [], effekte: offen.filter(e => e.ziele.includes(c.id)).map(effekt) };
+      const s = { id: c.id, ini: c.ini, art: 'char', name: '???', gruppe: null, farbe: null, typen: [], effekte: offen.filter(e => e.ziele.includes(c.id)).map(effekt) };
       if (c.sichtbarkeit === 'anonym') return s;
-      Object.assign(s, { art: c.art, name: c.name, gruppe: c.art === 'char' ? c.gruppe : null, typen: c.typen });
-      if (c.art === 'char' && c.zeigeZustand) {
+      Object.assign(s, { art: c.art, name: c.name, gruppe: c.art === 'char' ? c.gruppe : null, farbe: c.farbe, typen: c.typen });
+      if (c.art === 'char' && c.zeige.zustand) {
         s.zustand = [zustandTp(c), zustandGp(c)].filter(Boolean).join(', ');
         s.besiegt = besiegt(c);
       }
-      if (c.art === 'char' && c.zeigeStats) s.stats = {
-        handeln: c.handeln, ruestungsbonus: c.ruestungsbonus, ruestungsmalus: c.ruestungsmalus,
-        waffen: c.waffen, faehigkeiten: c.faehigkeiten,
-      };
+      if (c.art === 'char') {
+        const z = c.zeige, w = z.werte; // ohne „Werte“ gehen von Waffen, Rüstung und Fertigkeiten nur die Namen hinaus
+        const stats = {
+          werte: w ? { handeln: c.handeln, ruestungsbonus: c.ruestungsbonus, ruestungsmalus: c.ruestungsmalus } : null,
+          waffen: z.waffen ? c.waffen.map(x => (w ? x : { name: x.name })) : [],
+          ruestung: z.ruestung ? c.ruestung.map(x => (w ? x : { name: x.name })) : [],
+          faehigkeiten: z.faehigkeiten ? c.faehigkeiten.map(x => (w ? x : { name: x.name })) : [],
+        };
+        if (w || stats.waffen.length || stats.ruestung.length || stats.faehigkeiten.length) s.stats = stats;
+      }
       return s;
     }),
     flaechen: offen.filter(e => e.flaeche).map(effekt),
-    log: k.log.filter(l => !l.geheim).slice(-60).map(l => {
+    log: k.log.filter(l => !l.geheim && (!['punkte', 'zustand'].includes(l.art) || !finde(k, l.wer) || finde(k, l.wer).zeige.zustand)).slice(-60).map(l => {
       const p = l.wer && person(k, l, l.wer);
       return { kopf: logKopf({ ...l, ini: p && p.sichtbarkeit === 'unsichtbar' ? null : l.ini }), text: logText(k, l, true) };
     }),
   };
+}
+
+/* Eintrag einer Spieler:in für den Char, der dran ist. Alles wird geprüft, denn die Daten kommen von außen. */
+function spielerAktion(k, roh, von) {
+  const v = spielerSicht(k), nein = t => ({ ok: false, text: t });
+  roh = roh && typeof roh === 'object' ? roh : {};
+  if (!v.darf) return nein('Gerade ist kein SC oder Verbündeter dran.');
+  if (roh.wer !== v.amZug) return nein('Der Zug ist schon weiter.');
+  const t = (w, max) => text(w, max).replace(/[{}]/g, '').trim(), sichtbare = v.kaempfer.filter(c => c.art === 'char').map(c => c.id);
+  const wert = zahl(roh.wert), dauer = parseDauer(t(roh.dauer, 20)), was = t(roh.was, 200), name = t(roh.effekt, 80);
+  if (roh.wert !== '' && roh.wert !== null && roh.wert !== undefined && !(wert > 0 && wert <= 9999)) return nein('Der Wert muss eine positive Zahl sein.');
+  if (dauer === undefined) return nein('Dauer bitte als „3“, „10 min“ oder „1 h“ angeben.');
+  if (!was && !name && !wert) return nein('Bitte Aktion, Wert oder Effekt eintragen.');
+  const ziele = [...new Set(liste(roh.ziele))].filter(z => sichtbare.includes(z));
+  if (wert && !ziele.length) return nein('Bitte ein Ziel wählen.');
+  aktion(k, {
+    wer: v.amZug, was, ziele, flaeche: !!roh.flaeche, ergebnis: t(roh.ergebnis, 200), wert, geheim: false, von: t(von, 40) || 'Ohne Namen',
+    wertArt: ausListe(roh.wertArt, ['tp-', 'tp+', 'gp-', 'gp+'], 'tp-'), effekt: name ? { name, dauer } : null,
+  });
+  return { ok: true, text: 'Eingetragen.' };
 }
 
 /* ---------- Char-DB und Kampf ---------- */
@@ -337,7 +432,7 @@ function passt(suche, ziel) {
 }
 
 const Logik = {
-  SCHEMA, GRUPPEN, SICHTBARKEITEN, TYPEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
+  SCHEMA, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, TYPEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
   zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, ruestungswert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
   logText, logKopf, logNummern, iniText, aktion, setzeGeheim, deckeAllesAuf, spielerSicht, inKampf, passt,
 };

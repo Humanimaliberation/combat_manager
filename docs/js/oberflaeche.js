@@ -81,5 +81,25 @@ function markdown(md) {
 function farbenSetzen(f) { for (const g of Logik.GRUPPEN) if (f && /^#[0-9a-f]{6}$/i.test(f[g])) document.documentElement.style.setProperty('--' + g, f[g]); }
 const typZeichen = typen => typen.map(t => Codebuch.typen[t] && h('span', { class: 'typ', role: 'img', title: Codebuch.typen[t].lang, 'aria-label': Codebuch.typen[t].lang }, Codebuch.typen[t].zeichen));
 
-window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, typZeichen };
+/* Farbstreifen am linken Rand, mit Gruppe als Tooltip */
+const streifen = gruppe => h('span', { class: 'streifen', role: 'img', title: Codebuch.gruppen[gruppe] || 'unbekannt', 'aria-label': Codebuch.gruppen[gruppe] || 'unbekannt' });
+const zustand = t => h('span', { class: 'zustand', title: t ? Codebuch.zustandsTipp : null, 'data-tipp': t ? Codebuch.zustandsTipp : null }, t || '');
+/* Liste neu füllen und nur mitscrollen, wenn der bisher letzte Eintrag zu sehen war */
+function logFuellen(box, liste, eintraege) {
+  const letzte = liste.lastElementChild, unten = !letzte || !box.clientHeight || letzte.getBoundingClientRect().top < box.getBoundingClientRect().bottom - 4, vorher = box.scrollTop;
+  liste.replaceChildren(...eintraege);
+  box.scrollTop = unten ? box.scrollHeight : vorher;
+}
+/* Am Ende bleiben, wenn sich die Höhe des Felds ändert */
+function logHaften(box) {
+  let unten = true;
+  box.addEventListener('scroll', () => { unten = box.scrollHeight - box.scrollTop - box.clientHeight < 8; });
+  new ResizeObserver(() => { if (unten) box.scrollTop = box.scrollHeight; }).observe(box);
+}
+/* Tippen auf einen Text mit Tooltip soll ihn zeigen, nicht die Zeile auswählen */
+const tippGemeint = e => !!e.pointerType && e.pointerType !== 'mouse' && !!e.target.closest('[data-tipp]');
+// Tooltips gibt es auf Touchscreens nicht, dort zeigt Antippen den Text
+document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { const t = e.target.closest('[data-tipp]'); if (t) melde(t.dataset.tipp); } });
+
+window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, typZeichen, streifen, zustand, logFuellen, logHaften, tippGemeint };
 })();

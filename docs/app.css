@@ -11,7 +11,7 @@ button.klein{padding:.05rem .4rem;font-size:.85rem}button[aria-pressed=true]:not
 button.verweis{background:none;border:0;padding:0;font-weight:600;text-decoration:underline dotted}
 :focus-visible{outline:2px solid var(--akzent);outline-offset:1px}
 a{color:var(--verbuendet)}
-.kurz{width:5.2rem}.leer,.hinweis{color:var(--leise)}.hinweis{font-size:.87rem}.fehlertext{color:#ffb0a0}
+.kurz{width:5.2rem}.mittel{width:9.8rem}.leer,.hinweis{color:var(--leise)}.hinweis{font-size:.87rem}.fehlertext{color:#ffb0a0}
 .reihe{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .sl,.spieler{height:100dvh;display:flex;flex-direction:column;gap:.5rem;padding:.5rem}
 .kopf,.fuss{display:flex;flex-wrap:wrap;gap:.4rem .5rem;align-items:center}.fuss{justify-content:space-between}
@@ -28,26 +28,26 @@ a{color:var(--verbuendet)}
 .feldinhalt{overflow:auto;flex:1;min-height:0;padding:.1rem .6rem .5rem}
 kbd{font:inherit;font-size:.8rem;border:1px solid var(--rand);border-radius:4px;padding:0 .35rem;color:var(--leise)}
 .ini,.log,.dbliste{list-style:none;padding:0}
-.zeile{--farbe:#7b8794;border:2px solid transparent;border-left:7px solid var(--farbe);border-radius:6px;padding:.25rem .4rem;margin-bottom:.25rem;background:#20272f;display:grid;gap:.15rem .5rem;align-items:center}
+.zeile{--farbe:#7b8794;border:2px solid transparent;border-left:0;border-radius:6px;padding:.25rem .4rem .25rem 15px;position:relative;margin-bottom:.25rem;background:#20272f;display:grid;gap:.15rem .5rem;align-items:center}
 .sc{--farbe:var(--sc)}.verbuendet{--farbe:var(--verbuendet)}.gegner{--farbe:var(--gegner)}
 .sl .ini .zeile{grid-template-columns:3.6rem minmax(7rem,1.6fr) 7rem 7rem minmax(5rem,1fr) 8.2rem 2rem}
-.spieler .zeile{grid-template-columns:4rem minmax(6rem,1fr) minmax(5rem,1fr);cursor:default}
+.spieler .zeile{grid-template-columns:4rem minmax(6rem,1fr) minmax(5rem,1fr) 1.8rem;cursor:default}.spieler .klickbar{cursor:pointer}.spieler .klickbar:hover{outline:1px solid var(--rand)}.statsknopf{width:1.6rem;height:1.6rem;padding:0;border-radius:50%;font:italic 700 1rem/1 Georgia,serif;color:var(--leise)}
 .dbliste .zeile{grid-template-columns:minmax(8rem,1fr) auto}
 .zeile.aktuell{background:#4a4020;border-top-color:#4a4020;border-right-color:#4a4020;border-bottom-color:#4a4020}
 .zeile.gewaehlt{border-top-color:var(--text);border-right-color:var(--text);border-bottom-color:var(--text)}
 .zeile.besiegt .name,.zeile.besiegt .name input,.zeile.besiegt .zustand,.zeile.besiegt .iniwert{color:#8b96a3}.zeile.besiegt .name,.zeile.besiegt .name input{text-decoration:line-through}
-.zeile.verborgen{border-left-style:dashed}
+.streifen{position:absolute;left:0;top:-2px;bottom:-2px;width:9px;border-radius:6px 0 0 6px;background:var(--farbe)}.zeile.verborgen .streifen{background:repeating-linear-gradient(var(--farbe) 0 6px,transparent 6px 10px)}
 .zeile input{background:transparent;border-color:transparent;padding:.1rem .25rem}.zeile input:hover,.zeile input:focus,.dbliste input{border-color:var(--rand);background:#151a21}
 .iniwert{font-weight:700;font-variant-numeric:tabular-nums}.zeile .name{display:flex;align-items:center;gap:.2rem;font-weight:600;min-width:0;overflow-wrap:anywhere}.zeile .name input{font-weight:600;min-width:0;flex:0 1 auto}
 .lp{white-space:nowrap}.punkte{width:3.4rem;text-align:right;font-variant-numeric:tabular-nums}.zustand{color:var(--leise);font-size:.9rem}
 .sicht{font-size:.82rem;padding:.1rem .2rem;width:100%}
 .marken{display:flex;flex-wrap:wrap;gap:.25rem;grid-column:2/-1}.marke{--farbe:var(--rand);display:inline-block;border:1px solid var(--farbe);border-radius:99px;padding:.05rem .55rem;font-size:.85rem;background:#2a3340}.geheim.marke{border-style:dashed}
 .menue{position:relative}.menue summary{list-style:none;cursor:pointer;text-align:center;border-radius:6px;font-weight:700}.menue summary::-webkit-details-marker{display:none}.menue>div{position:absolute;right:0;z-index:5;display:grid;background:#232b36;border:1px solid var(--rand);border-radius:8px;padding:.3rem;width:max-content;box-shadow:0 6px 20px #000a}.menue>div button{text-align:left;border:0}
-.aktion{display:grid;gap:.4rem}.aktion .breitfeld{flex:1 1 9rem}.aktion .reihe:last-child .haupt{margin-left:auto}
+.aktion{display:grid;gap:.4rem}.aktion .breitfeld{flex:1 1 9rem}.aktionsgruppe{border:0;padding:0;display:grid;gap:.4rem}.aktionsgruppe legend{padding:0 0 .3rem;font-weight:600}.aktionsgruppe:disabled{opacity:.45}.aktion .hinweis{margin:0}.aktion .hinweis:empty{display:none}.aktion .reihe:last-child .haupt{margin-left:auto}
 .log li{display:flex;gap:.4rem;padding:.2rem 0;border-bottom:1px solid #262e39;overflow-wrap:anywhere}.log li>span:not(.rand){flex:1;min-width:0}.spieler .log li{display:block}.rand{white-space:nowrap}.log .geheim{color:#c5b5e8;font-style:italic}
 .werte{display:flex;flex-wrap:wrap;gap:.3rem 1rem}.notiz{white-space:pre-wrap}
 .regeln table{border-collapse:collapse}.regeln td,.regeln th{border:1px solid var(--rand);padding:.15rem .4rem;text-align:left}.tief{margin-left:1.2rem}
-.spieler{font-size:1.1rem}.spieler .kopf{font-size:1.4rem;gap:1.5rem}.status{color:var(--akzent);font-size:1rem}.spielerraster{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:.5rem}.spielerraster>.tafel{overflow:auto}.ini.gross{font-size:1.35rem}.spieler .rechts>.tafel:not(.wachse){max-height:55%;overflow:auto}
+.spieler{font-size:1.1rem}.spieler .kopf{font-size:1.4rem;gap:1.5rem}.status{color:var(--akzent);font-size:.9rem;margin-left:auto}.status.ok{color:var(--leise)}.spielerraster{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:.5rem}.spielerraster>.tafel{overflow:auto}.ini.gross{font-size:1.35rem}.statstafel{max-height:45%;overflow:auto;flex:none}.logtafel{flex:1 1 0;min-height:7rem;display:flex;flex-direction:column}.logbox{flex:1;min-height:0;overflow:auto}.regeltafel{flex:none;max-height:60%;overflow:auto;font-size:.95rem}.regeltafel summary{cursor:pointer;font-weight:600}.spieler .aktion{font-size:1rem}.log .auto{color:var(--leise)}.vorbei{opacity:.55}.summe{color:var(--leise)}
 .dran b{color:var(--akzent)}.fuss .dran{font-size:1.1rem;text-align:center}
 .karte,.warten{max-width:26rem;margin:10vh auto;padding:1.5rem;background:var(--tafel);border:1px solid var(--rand);border-radius:12px;display:grid;gap:.8rem}.grosslink{display:grid;padding:.9rem 1rem;border:1px solid var(--rand);border-radius:8px;color:inherit;text-decoration:none;background:#232b36}.grosslink:hover{border-color:var(--akzent)}.grosslink span{color:var(--leise)}
 .feld{display:grid;gap:.15rem;font-size:.9rem}.feld>span{color:var(--leise)}.reihe>.feld:not(:has(.kurz)):not(:has([type=color])){flex:1 1 9rem}
@@ -55,6 +55,6 @@ dialog{color:inherit;background:var(--tafel);border:1px solid var(--rand);border
 .dialoginhalt{display:grid;gap:.7rem}.dialogfuss{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
 fieldset{border:1px solid var(--rand);border-radius:8px;margin:0;padding:.4rem .6rem .6rem;min-width:0}legend{color:var(--leise);font-size:.9rem}.haken{display:inline-flex;gap:.3rem;align-items:center;margin-right:.9rem}
 .listeneditor{display:grid;gap:.3rem;margin-bottom:.4rem}.listeneditor .reihe{flex-wrap:nowrap}.listeneditor input:not(.kurz){flex:1;min-width:0}
-#meldungen{position:fixed;right:1rem;bottom:4rem;display:grid;gap:.4rem;z-index:50;max-width:24rem}.meldung{background:#2c3644;border:1px solid var(--rand);border-left:4px solid var(--verbuendet);border-radius:8px;padding:.5rem .8rem;box-shadow:0 4px 16px #0008}.meldung.fehler{border-left-color:var(--gegner)}
+.meldung{white-space:pre-line}#meldungen{position:fixed;right:1rem;bottom:4rem;display:grid;gap:.4rem;z-index:50;max-width:24rem}.meldung{background:#2c3644;border:1px solid var(--rand);border-left:4px solid #a5dbff;border-radius:8px;padding:.5rem .8rem;box-shadow:0 4px 16px #0008}.meldung.fehler{border-left-color:#f0862a}
 @media(max-width:1000px){.sl{height:auto;min-height:100dvh}.raster{display:flex;flex-direction:column;gap:.5rem}.griff{display:none}.klappfeld{flex:none;max-height:60vh}.wachse{flex:none}.sl .ini .zeile{grid-template-columns:3.6rem 1fr 7rem 2rem}.sl .ini .zeile .zustand{grid-column:2}.sl .fuss{position:sticky;bottom:0;background:var(--grund);padding:.4rem 0}}
-@media(max-width:700px){.spieler{height:auto;min-height:100dvh}.spielerraster{display:flex;flex-direction:column}.spieler .kopf{font-size:1.1rem;gap:.7rem}.ini.gross{font-size:1.1rem}.spieler .rechts>.tafel:not(.wachse){max-height:none}.spieler .zeile{grid-template-columns:2.9rem minmax(0,1fr) 6.2rem}.dbliste .zeile{grid-template-columns:1fr}}
+@media(max-width:700px){.spieler{height:auto;min-height:100dvh}.spielerraster{display:flex;flex-direction:column}.spieler .kopf{font-size:1.1rem;gap:.7rem}.ini.gross{font-size:1.1rem}.statstafel,.regeltafel{max-height:none}.logtafel{flex:none}.logbox{max-height:45vh}.spieler .zeile{grid-template-columns:2.9rem minmax(0,1fr) 5.6rem 1.8rem}.dbliste .zeile{grid-template-columns:1fr}}

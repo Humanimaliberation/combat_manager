@@ -9,14 +9,14 @@ const sichere = () => UI.speicher.schreib('db', db);
 function listeneditor(titel, eintraege, spalten) {
   const box = h('div', { class: 'listeneditor' });
   const zeile = e => {
-    const felder = spalten.map(([k, t, typ]) => h('input', { 'aria-label': t, placeholder: t, value: e[k] ?? '', 'data-k': k, class: typ || null, inputmode: typ === 'kurz' && k === 'wert' ? 'numeric' : null }));
+    const felder = spalten.map(([k, t, typ]) => typ === 'haken' ? h('label', { class: 'haken' }, h('input', { type: 'checkbox', checked: !!e[k], 'data-k': k }), t) : h('input', { 'aria-label': t, placeholder: t, value: e[k] ?? '', 'data-k': k, class: typ || null, inputmode: typ === 'kurz' && k !== 'schaden' ? 'numeric' : null }));
     const z = h('div', { class: 'reihe' }, felder, knopf('✕', () => z.remove(), { 'aria-label': 'Entfernen', class: 'klein' }));
     return z;
   };
   box.append(...eintraege.map(zeile));
   return {
     el: h('fieldset', {}, h('legend', {}, titel), box, knopf('+ Zeile', () => { const z = zeile({}); box.append(z); z.querySelector('input').focus(); }, { class: 'klein' })),
-    lies: () => [...box.children].map(z => Object.fromEntries([...z.querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()]))).filter(e => e.name),
+    lies: () => [...box.children].map(z => Object.fromEntries([...z.querySelectorAll('input')].map(i => [i.dataset.k, i.type === 'checkbox' ? i.checked : i.value.trim()]))).filter(e => e.name),
   };
 }
 
@@ -31,23 +31,30 @@ function formular(c, { imKampf = false, titel, fertig }) {
   const kategorien = haken([...new Set([...Codebuch.kategorien, ...c.kategorien])].map(k => [k, k]), c.kategorien);
   const waffen = listeneditor('Waffen', c.waffen, [['name', 'Name'], ['wert', 'AW', 'kurz'], ['schaden', 'Schaden', 'kurz'], ['hinweis', 'Anmerkung']]);
   const faehigkeiten = listeneditor('Fertigkeiten und Zauber', c.faehigkeiten, [['name', 'Name'], ['wert', 'FW', 'kurz'], ['hinweis', 'Anmerkung']]);
-  let zustand, stats;
-  ein.gruppe.addEventListener('change', () => { if (stats) stats.checked = ein.gruppe.value === 'sc'; });
+  const ruestung = listeneditor('Rüstung (RM wird berechnet: RB/3, meisterhaft RB/6)', c.ruestung, [['name', 'Rüstungsteil'], ['rb', 'RB', 'kurz'], ['meisterhaft', 'meisterhaft', 'haken']]);
+  const eigene = h('input', { type: 'checkbox', checked: !!c.farbe }), farbe = h('input', { type: 'color', value: c.farbe || Logik.STANDARDFARBEN[c.gruppe], 'aria-label': 'Farbe', oninput: () => { eigene.checked = true; } });
+  const zeige = {}, beruehrt = new Set();
+  if (imKampf) for (const z of Logik.ZEIGE) zeige[z] = h('input', { type: 'checkbox', checked: c.zeige[z], onchange: () => beruehrt.add(z) });
+  ein.gruppe.addEventListener('change', () => {
+    if (!eigene.checked) farbe.value = Logik.STANDARDFARBEN[ein.gruppe.value];
+    const s = Logik.standardZeige(ein.gruppe.value);
+    if (imKampf) for (const z of Logik.ZEIGE) if (!beruehrt.has(z)) zeige[z].checked = s[z];
+  });
   dialog(titel, [
-    h('div', { class: 'reihe' }, feld('Name', ein.name), feld('Gruppe', ein.gruppe), imKampf && zahlfeld('ini')),
+    h('div', { class: 'reihe' }, feld('Name', ein.name), feld('Gruppe', ein.gruppe), h('label', { class: 'haken' }, eigene, 'Eigene Farbe ', farbe), imKampf && zahlfeld('ini')),
     h('div', { class: 'reihe' }, ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungsbonus', 'ruestungsmalus'].map(zahlfeld)),
     h('p', { class: 'hinweis' }, 'Leere Felder gelten als unbekannt, nicht als 0.'),
-    h('fieldset', {}, h('legend', {}, 'Typ'), typen.el), waffen.el, faehigkeiten.el,
-    imKampf && h('fieldset', {}, h('legend', {}, 'Für Spieler:innen sichtbar'), h('label', { class: 'haken' }, zustand = h('input', { type: 'checkbox', checked: c.zeigeZustand }), 'Zustand (z.B. „leicht verletzt“)'), h('label', { class: 'haken' }, stats = h('input', { type: 'checkbox', checked: c.zeigeStats }), 'Werte, Waffen und Fertigkeiten')),
+    h('fieldset', {}, h('legend', {}, 'Typ'), typen.el), waffen.el, ruestung.el, faehigkeiten.el,
+    imKampf && h('fieldset', {}, h('legend', {}, 'Für Spieler:innen sichtbar'), Logik.ZEIGE.map(z => h('label', { class: 'haken' }, zeige[z], Codebuch.zeige[z])), h('p', { class: 'hinweis' }, 'Ohne „Werte und Zahlen“ sehen Spieler:innen von Waffen, Rüstung und Fertigkeiten nur die Namen.')),
     h('fieldset', {}, h('legend', {}, 'Kategorien'), kategorien.el), feld(F.notiz.lang, ein.notiz),
   ], () => {
-    const n = { ...c, name: ein.name.value.trim(), gruppe: ein.gruppe.value, notiz: ein.notiz.value, typen: typen.lies(), kategorien: kategorien.lies(), waffen: waffen.lies(), faehigkeiten: faehigkeiten.lies() };
+    const n = { ...c, name: ein.name.value.trim(), gruppe: ein.gruppe.value, notiz: ein.notiz.value, typen: typen.lies(), kategorien: kategorien.lies(), waffen: waffen.lies(), faehigkeiten: faehigkeiten.lies(), ruestung: ruestung.lies(), farbe: eigene.checked ? farbe.value : null };
     for (const k of ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungsbonus', 'ruestungsmalus', ...(imKampf ? ['ini'] : [])]) {
       const t = ein[k].value.trim();
       if (t && Logik.zahl(t) === null) { melde(F[k].kurz + ' muss eine Zahl sein.', 'fehler'); ein[k].focus(); return false; }
       n[k] = Logik.zahl(t);
     }
-    if (imKampf) { n.zeigeZustand = zustand.checked; n.zeigeStats = stats.checked; }
+    if (imKampf) n.zeige = Object.fromEntries(Logik.ZEIGE.map(z => [z, zeige[z].checked]));
     return fertig(imKampf ? Logik.normKaempfer(n) : Logik.normChar(n));
   });
 }
