@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 3,
+  "art": "char-db",
+  "chars": [
+    {
+      "id": "x000000000001",
+      "name": "Wachmann",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Kämpfer:innen (Fern)"
+      ],
+      "token": {
+        "symbol": "pfeile",
+        "nummer": null
+      },
+      "tpMax": 125,
+      "handeln": 40,
+      "waffen": [
+        {
+          "name": "Kurzbogen",
+          "kategorie": "bogen",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 55,
+              "schaden": "5W10"
+            }
+          ],
+          "eigenschaften": [
+            "Zweihändig"
+          ],
+          "hinweis": ""
+        },
+        {
+          "name": "Dolch",
+          "kategorie": "klingen",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 45,
+              "schaden": "3W10"
+            }
+          ],
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "ruestung": [
+        {
+          "name": "Eisenhelm",
+          "slot": "kopf",
+          "rw": 4,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Kettenhemd",
+          "slot": "rumpf",
+          "rw": 9,
+          "meisterhaft": false,
+          "eigenschaften": [
+            "Laut"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [],
+      "notiz": "Beispielwerte"
+    },
+    {
+      "id": "x000000000002",
+      "name": "Dieb",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Heimliche"
+      ],
+      "token": {
+        "symbol": "schwerter",
+        "nummer": null
+      },
+      "tpMax": 90,
+      "handeln": 50,
+      "waffen": [
+        {
+          "name": "Kleine Armbrust",
+          "kategorie": "armbrust",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 60,
+              "schaden": "4W10"
+            }
+          ],
+          "eigenschaften": [
+            "Nachladen"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "ruestung": [
+        {
+          "name": "Lederwams",
+          "slot": "rumpf",
+          "rw": 5,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Schleichen",
+          "wert": 65,
+          "hinweis": ""
+        }
+      ],
+      "notiz": "Beispielwerte"
+    },
+    {
+      "id": "x000000000003",
+      "name": "Schattenwesen",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Mystische Kreaturen"
+      ],
+      "token": {
+        "symbol": "totenkopf",
+        "nummer": null
+      },
+      "tpMax": 80,
+      "handeln": 45,
+      "waffen": [],
+      "ruestung": [],
+      "faehigkeiten": [
+        {
+          "name": "Dunkelheit",
+          "wert": 60,
+          "hinweis": "4 R, Fläche"
+        }
+      ],
+      "notiz": "Beispielwerte"
+    },
+    {
+      "id": "x000000000004",
+      "name": "Magierin",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Magiewirker"
+      ],
+      "token": {
+        "symbol": "stern",
+        "nummer": null
+      },
+      "tpMax": 100,
+      "gpMax": 100,
+      "handeln": 35,
+      "waffen": [
+        {
+          "name": "Kampfstab",
+          "kategorie": "nahkampf",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 40,
+              "schaden": "3W10"
+            }
+          ],
+          "eigenschaften": [
+            "Zweihändig",
+            "Schützend"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "ruestung": [
+        {
+          "name": "Reisemantel",
+          "slot": "mantel",
+          "rw": 1,
+          "meisterhaft": false,
+          "eigenschaften": [
+            "Wärmend"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Solmarrs",
+          "wert": 60,
+          "hinweis": ""
+        },
+        {
+          "name": "Magierrüstung",
+          "wert": null,
+          "hinweis": "10 R"
+        }
+      ],
+      "notiz": "Beispielwerte"
+    },
+    {
+      "id": "x000000000005",
+      "name": "Speerträgerin",
+      "gruppe": "verbuendet",
+      "kategorien": [
+        "NSC",
+        "Kämpfer:innen (Nah)"
+      ],
+      "token": {
+        "symbol": "speere",
+        "nummer": null
+      },
+      "tpMax": 110,
+      "gpMax": 80,
+      "handeln": 45,
+      "waffen": [
+        {
+          "name": "Wurfspeer",
+          "kategorie": "hybrid",
+          "angriffe": [
+            {
+              "name": "Stoß",
+              "wert": 60,
+              "schaden": "4W10"
+            },
+            {
+              "name": "Wurf",
+              "wert": 50,
+              "schaden": "5W10"
+            }
+          ],
+          "eigenschaften": [
+            "Werfbar"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "ruestung": [
+        {
+          "name": "Lederkappe",
+          "slot": "kopf",
+          "rw": 2,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Lederwams",
+          "slot": "rumpf",
+          "rw": 5,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Rundschild",
+          "slot": "schild",
+          "rw": 6,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Einschüchtern",
+          "wert": 40,
+          "hinweis": ""
+        }
+      ],
+      "notiz": "Beispielwerte"
+    }
+  ]
+}

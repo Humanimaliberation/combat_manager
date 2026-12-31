@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 3,
+  "art": "waffen-db",
+  "waffen": [
+    {
+      "name": "Dolch",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "3W10"
+        }
+      ],
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Langschwert",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "5W10"
+        }
+      ],
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Streitaxt",
+      "kategorie": "aexte",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "6W10"
+        }
+      ],
+      "eigenschaften": [
+        "Zweihändig"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Kriegshammer",
+      "kategorie": "aexte",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "5W10"
+        }
+      ],
+      "eigenschaften": [
+        "Durchdringend"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Speer",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "5W10"
+        }
+      ],
+      "eigenschaften": [
+        "Lange Reichweite"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Hellebarde",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "6W10"
+        }
+      ],
+      "eigenschaften": [
+        "Zweihändig",
+        "Lange Reichweite",
+        "Schützend"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Wurfspeer",
+      "kategorie": "hybrid",
+      "angriffe": [
+        {
+          "name": "Stoß",
+          "wert": null,
+          "schaden": "4W10"
+        },
+        {
+          "name": "Wurf",
+          "wert": null,
+          "schaden": "5W10"
+        }
+      ],
+      "eigenschaften": [
+        "Werfbar"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Kampfstab",
+      "kategorie": "nahkampf",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "3W10"
+        }
+      ],
+      "eigenschaften": [
+        "Zweihändig",
+        "Schützend"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Kleine Armbrust",
+      "kategorie": "armbrust",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "4W10"
+        }
+      ],
+      "eigenschaften": [
+        "Nachladen"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Kurzbogen",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "5W10"
+        }
+      ],
+      "eigenschaften": [
+        "Zweihändig"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Schleuder",
+      "kategorie": "schleuder",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "3W10"
+        }
+      ],
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Steinschlosspistole",
+      "kategorie": "schuss",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "6W10"
+        }
+      ],
+      "eigenschaften": [
+        "Nachladen",
+        "Durchdringend"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Wurfmesser",
+      "kategorie": "fernkampf",
+      "angriffe": [
+        {
+          "name": "",
+          "wert": null,
+          "schaden": "2W10"
+        }
+      ],
+      "eigenschaften": [],
+      "hinweis": ""
+    }
+  ]
+}

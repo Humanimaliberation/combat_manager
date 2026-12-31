@@ -54,7 +54,8 @@ Angriff:
 
 Verteidigung:
 - Schutzwert (SW) = Rüstungswert (RW) + Handeln
-- Schutzprobe: Probe auf SW, auch bei Bewusstlosigkeit
+- Schutzprobe: Probe auf SW, bei jedem Angriff und beliebig oft pro Runde
+- Wer kampf- oder handlungsunfähig ist, würfelt nur auf RW (ohne Handeln).
 - Ein krit. Erfolg beim Angriff macht doppelten Schaden. Eine erfolgreiche Verteidigung
   senkt ihn auf einen regulären Erfolg (einfacher Schaden).
 
@@ -100,6 +101,19 @@ ohne Vakuum nicht möglich.
 
 ## Gegenstands-Modifikatoren
 
+Entwurf, noch nicht abgestimmt:
+
 ### Waffeneigenschaften
 
+- **Zweihändig**: Braucht beide Hände, ein Schild ist nicht möglich.
+- **Lange Reichweite**: Trifft im Nahkampf auch Ziele in 2 m Entfernung.
+- **Schützend**: 1x pro Runde darf die Schutzprobe für eine benachbarte Person gewürfelt werden.
+- **Durchdringend**: Der RW des Ziels zählt bei der Schutzprobe nur zur Hälfte.
+- **Nachladen**: Nach jedem Schuss kostet das Nachladen eine Aktion.
+- **Werfbar**: Kann auch geworfen werden, dafür gilt ein eigener AW.
+
 ### Rüstungseigenschaften
+
+- **Laut**: -10 auf Proben, um unbemerkt zu bleiben.
+- **Wärmend**: Schützt vor Kälte.
+- **Hinderlich**: -10 auf Klettern, Schwimmen und Springen.

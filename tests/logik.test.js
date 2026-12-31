@@ -16,7 +16,7 @@ test('Züge laufen nach Ini und beginnen die Runde automatisch', () => {
   assert.deepEqual(folge, [[1, w.id], [1, m.id], [1, s.id], [2, w.id]]);
   L.zugZurueck(k); assert.deepEqual([k.runde, k.amZug], [1, s.id]);
 });
-test('Bewusstlose werden übersprungen, Ereignisse nur in ihrer Runde aufgerufen', () => {
+test('Tote werden übersprungen, Ereignisse nur in ihrer Runde aufgerufen', () => {
   const { k, w, m, s } = kampf();
   m.tp = 0;
   k.kaempfer.push(L.normKaempfer({ name: 'Decke stürzt ein', art: 'ereignis', ini: 11, nurRunde: 2 }));
@@ -29,9 +29,8 @@ test('Alle ausgeschaltet: kein Endlosdurchlauf', () => {
 });
 test('TP-Skala zählt verlorene TP', () => {
   assert.equal(L.zustandTp({ tp: 76, tpMax: 125 }), 'leicht verletzt');
-  assert.equal(L.zustandTp({ tp: 0, tpMax: 125 }), 'bewusstlos');
-  assert.equal(L.zustandTp({ tp: -9, tpMax: 125 }), 'bewusstlos');
-  assert.equal(L.zustandTp({ tp: -10, tpMax: 125 }), 'tot');
+  assert.equal(L.zustandTp({ tp: 1, tpMax: 125 }), 'dem Tode nahe');
+  assert.equal(L.zustandTp({ tp: 0, tpMax: 125 }), 'tot');
   assert.equal(L.zustandTp({ tp: null, tpMax: 125 }), null);
 });
 test('Effektdauer: Marta wirkt in R1 Hast (3 R), Ende zu Beginn ihres Zugs in R4', () => {
@@ -110,8 +109,8 @@ test('Rüstungsfelder normalisieren Legacy-Schlüssel und erhalten 0', () => {
 test('Unscharfe Suche', () => { assert.ok(L.passt('wchmn', 'Wachmann')); assert.ok(!L.passt('dieb', 'Wachmann')); });
 test('Beispiel-Datenbank ist gültig, eingebettete Kurzregeln sind aktuell', () => {
   const fs = require('fs'), p = require('path'), w = p.join(__dirname, '..');
-  assert.equal(L.normDb(JSON.parse(fs.readFileSync(p.join(w, 'beispiele/db_beispiel.json'), 'utf8'))).chars.length, 4);
-  assert.ok(fs.readFileSync(p.join(w, 'docs/js/kurzregeln.js'), 'utf8').includes(JSON.stringify(fs.readFileSync(p.join(w, 'kurzregeln.md'), 'utf8'))), 'node werkzeuge/kurzregeln-einbetten.js ausführen');
+  assert.equal(L.normDb(JSON.parse(fs.readFileSync(p.join(w, 'docs/data/char-db.json'), 'utf8'))).chars.length, 5);
+  assert.ok(fs.readFileSync(p.join(w, 'docs/js/kurzregeln.js'), 'utf8').includes(JSON.stringify(fs.readFileSync(p.join(w, 'kurzregeln.md'), 'utf8'))), 'node werkzeuge/einbetten.js ausführen');
 });
 
 /* So arbeitet die SL-Ansicht: Lage merken, ändern, automatisch protokollieren */
@@ -121,14 +120,14 @@ const texte = (k, spieler) => k.log.map(l => L.logText(k, l, spieler));
 test('Automatisches Log: Beitritt, TP, Ausfall. Spieler:innen sehen nur die Differenz', () => {
   const { k, w } = kampf();
   mit(k, () => (w.tp = 76)); mit(k, () => (w.tp = 0)); mit(k, () => (w.tp = 10)); mit(k, () => L.inKampf(k, { name: 'Wolf', tpMax: 40 }, 1, 5));
-  assert.deepEqual(texte(k), ['Wachmann: TP 125 → 76 (-49)', 'Wachmann: TP 76 → 0 (-76)', 'Wachmann ist bewusstlos', 'Wachmann: TP 0 → 10 (+10)', 'Wachmann ist wieder kampffähig', 'Wolf betritt den Kampf']);
+  assert.deepEqual(texte(k), ['Wachmann: TP 125 → 76 (-49)', 'Wachmann: TP 76 → 0 (-76)', 'Wachmann ist tot', 'Wachmann: TP 0 → 10 (+10)', 'Wachmann ist wieder kampffähig', 'Wolf betritt den Kampf']);
   assert.equal(L.spielerSicht(k).log[0].text, 'Wachmann: -49 TP');
   w.zeige.zustand = false; assert.deepEqual(L.spielerSicht(k).log.map(l => l.text), ['Wolf betritt den Kampf']);
 });
 test('Schaden aus einer Aktion wird nicht doppelt protokolliert, der Ausfall schon', () => {
   const { k, w, m } = kampf();
   mit(k, () => L.aktion(k, { wer: m.id, was: 'Schwert', ziele: [w.id], wert: 125, wertArt: 'tp-' }), { ohnePunkte: true });
-  assert.deepEqual(texte(k), ['Marta: Schwert → Wachmann (125 Schaden)', 'Wachmann ist bewusstlos']);
+  assert.deepEqual(texte(k), ['Marta: Schwert → Wachmann (125 Schaden)', 'Wachmann ist tot']);
 });
 test('Effektende wird einmal geloggt und verschwindet beim Zurückspringen', () => {
   const { k, w, m } = kampf();
@@ -146,18 +145,18 @@ test('Geheimer Effekt: auch sein Ende bleibt geheim und wird gemeinsam aufgedeck
   assert.equal(k.log.length, 2); assert.ok(!sicht(k).includes('Fluch'));
   L.setzeGeheim(k, k.effekte[0].id, false); assert.equal(L.spielerSicht(k).log.length, 2);
 });
-test('Rüstungsteile: Malus je Teil, Summe erst am Ende gerundet, unabhängig vom Gesamtwert', () => {
+test('Rüstungsteile: Malus je Teil, Summe erst am Ende gerundet, Grundwert kommt dazu', () => {
   const c = L.normChar({ ruestungswert: 99, ruestung: [{ name: 'Helm', rw: 5 }, { name: 'Harnisch', rw: 5 }, { name: 'Schienen', rw: '5' }, { name: 'Schild', rw: 6, meisterhaft: true }, { name: 'Umhang' }] });
   assert.deepEqual(L.ruestungSumme(c), { rw: 21, rm: 6 }); assert.equal(c.ruestungswert, 99);
-  assert.equal(L.schutzwert({ ruestungswert: 21, handeln: 40 }), 61);
-  assert.equal(L.schutzwert({ ruestungswert: null, handeln: 40 }), null);
+  const g = L.gesamtRuestung(c); assert.deepEqual([g.rw, g.rm], [120, 6]);
   assert.equal(L.ruestungSumme(L.normChar({ ruestung: [{ name: 'Umhang' }] })), null);
 });
 test('Gegner zeigen Waffen und Rüstung ohne Zahlen, Fertigkeiten nicht', () => {
   const k = L.neuerKampf(), v = { waffen: [{ name: 'Axt', wert: 61, schaden: '5W10' }], ruestung: [{ name: 'Helm', rw: 17 }], faehigkeiten: [{ name: 'Lauern', wert: 62 }] };
   L.inKampf(k, { ...v, name: 'Ork' }, 1, 5); L.inKampf(k, { ...v, name: 'Freund', gruppe: 'verbuendet' }, 1, 4);
   const [o, f] = L.spielerSicht(k).kaempfer;
-  assert.deepEqual(o.stats, { werte: null, waffen: [{ name: 'Axt' }], ruestung: [{ name: 'Helm' }], faehigkeiten: [] });
+  assert.deepEqual(o.stats, { werte: null, waffen: [{ name: 'Axt', kategorie: null }], ruestung: [{ name: 'Helm', slot: null }], faehigkeiten: [] });
+  assert.deepEqual(o.ausruestung, { waffen: [], klasse: 'mittel' }); assert.equal(f.stats.werte.sw, null);
   assert.equal(f.stats.faehigkeiten[0].wert, 62); assert.equal(f.stats.ruestung[0].rw, 17);
 });
 test('Dateien aus Version 1 lassen sich laden und verraten keine Gegnerwaffen', () => {
@@ -176,4 +175,53 @@ test('Spieler:innen dürfen nur für den angezeigten SC oder Verbündeten eintra
   assert.equal(L.spielerSicht(k).log[1].text, 'Marta: sucht Schattenmagier ' + s.id, 'Raten eines Namens wird nicht bestätigt');
   s.sichtbarkeit = 'sichtbar'; assert.equal(L.spielerSicht(k).darf, false, 'Gegner dran');
   k.amZug = m.id; k.spielerEintraege = false; assert.equal(ein().ok, false);
+});
+test('Schutzwert: immer RW + Handeln, bei Kampf- oder Handlungsunfähigkeit nur RW', () => {
+  const c = o => L.normKaempfer({ handeln: 40, ruestung: [{ rw: 21 }], tp: 50, gp: 50, ...o });
+  assert.equal(L.schutzwert(c()), 61); assert.equal(L.schutzwert(c({ gp: 0 })), 21); assert.equal(L.schutzwert(c({ handlungsunfaehig: true })), 21);
+  assert.equal(L.schutzwert(c({ ruestung: [] })), null); assert.equal(L.schutzwert(c({ handeln: null })), null);
+});
+test('Rüstungsklassen', () => {
+  assert.deepEqual([null, 0, 1, 10, 11, 20, 21].map(rw => L.ruestungsklasse(L.normChar({ ruestungswert: rw }))), [null, null, 'leicht', 'leicht', 'mittel', 'mittel', 'schwer']);
+});
+test('Würfelangaben', () => {
+  for (let i = 0; i < 300; i++) {
+    const a = L.wuerfelwert('5W10+3'), b = L.wuerfelwert('2w6 x2'), c = L.rechne(100, '-1W6', 100);
+    assert.ok(a.wert >= 8 && a.wert <= 53 && a.wurf === '5W10+3'); assert.ok(b.wert >= 4 && b.wert <= 24 && b.wert % 2 === 0); assert.ok(c >= 94 && c <= 99);
+  }
+  assert.deepEqual(L.wuerfelwert('16'), { wert: 16, wurf: '' }); for (const x of ['', 'viel', '0W6', '5W1', '999W10', '5W10x0']) assert.equal(L.wuerfelwert(x), null, x);
+  const { k, w, m } = kampf(); L.aktion(k, { wer: m.id, was: 'Schwert', ziele: [w.id], wert: '5W10', wertArt: 'tp-' });
+  assert.match(L.logText(k, k.log[0]), new RegExp('\\(5W10 = ' + (125 - w.tp) + ' Schaden\\)'));
+});
+test('Waffen: alte Dateien und mehrere Angriffe', () => {
+  assert.deepEqual(L.normWaffe({ name: 'Bogen', wert: '55', schaden: '5W10' }).angriffe, [{ name: '', wert: 55, schaden: '5W10' }]);
+  const w = L.normWaffe({ name: 'Wurfspeer', kategorie: 'hybrid', angriffe: [{ name: 'Stoß', wert: 50 }, { name: 'Wurf', wert: 40, schaden: '3W10' }, {}] });
+  assert.equal(w.angriffe.length, 2); assert.equal(L.normWaffe({ kategorie: 'quatsch' }).kategorie, null);
+});
+test('Token: aus altem Typ, Nummern beim Hinzufügen eindeutig', () => {
+  assert.deepEqual(L.normChar({ typen: ['magie', 'boss'] }).token, { symbol: 'krone', nummer: null });
+  const k = L.neuerKampf(), v = { name: 'Wolf', token: { symbol: 'totenkopf', nummer: 1 } };
+  L.inKampf(k, v, 2, 5); L.inKampf(k, v, 1, 5); L.inKampf(k, { name: 'Held', gruppe: 'sc' }, 1, 5);
+  assert.deepEqual(k.kaempfer.map(c => c.token && c.token.nummer), [1, 2, 3, null]);
+});
+test('Ereignis löst seinen Effekt einmal je Runde aus', () => {
+  const { k, w } = kampf();
+  k.kaempfer.push(L.normKaempfer({ name: 'Nebel', art: 'ereignis', ini: 11, nurRunde: 1, sichtbarkeit: 'unsichtbar', effekt: { name: 'Sicht -20', dauer: 2, flaeche: true } }));
+  L.zugVor(k); assert.equal(k.effekte.length, 0); L.zugVor(k); assert.equal(k.effekte.length, 1); assert.equal(k.effekte[0].geheim, true);
+  L.zugZurueck(k); L.zugVor(k); assert.equal(k.effekte.length, 1); assert.equal(w.id, L.ordnung(k)[0].id);
+});
+test('Vorgaben in docs/data sind gültig und passen zur eingebetteten Fassung', () => {
+  const fs = require('fs'), p = require('path'), d = p.join(__dirname, '../docs'), lies = n => JSON.parse(fs.readFileSync(p.join(d, 'data', n), 'utf8'));
+  const waffen = L.normAusruestungDb(lies('waffen-db.json'), 'waffen-db').waffen, ruestung = L.normAusruestungDb(lies('ruestung-db.json'), 'ruestung-db').ruestung;
+  assert.ok(waffen.every(w => w.kategorie && w.angriffe.length)); assert.ok(ruestung.every(t => t.slot)); L.normKampf(lies('sessions/beispiel.json'));
+  const md = fs.readFileSync(p.join(d, '../kurzregeln.md'), 'utf8');
+  for (const e of [...waffen, ...ruestung].flatMap(x => x.eigenschaften)) assert.ok(md.includes('- **' + e + '**'), 'Eigenschaft fehlt in kurzregeln.md: ' + e);
+  const g = {}; new Function('window', fs.readFileSync(p.join(d, 'js/vorgaben.js'), 'utf8'))(g);
+  assert.deepEqual(g.VORGABEN, { chars: lies('char-db.json'), waffen: lies('waffen-db.json'), ruestung: lies('ruestung-db.json'), beispiel: lies('sessions/beispiel.json') }, 'node werkzeuge/einbetten.js ausführen');
+});
+test('Alte Dateien: Gesamtwert, der den Teilen entspricht, zählt nicht doppelt', () => {
+  const alt = { name: 'A', ruestungsbonus: 10, ruestungsmalus: 3, ruestung: [{ name: 'Helm', rb: 10 }] };
+  assert.equal(L.gesamtRuestung(L.normDb({ schemaVersion: 2, chars: [alt] }).chars[0]).rw, 10);
+  assert.equal(L.gesamtRuestung(L.normKampf({ schemaVersion: 2, kaempfer: [alt] }).kaempfer[0]).rw, 10);
+  assert.equal(L.gesamtRuestung(L.normDb({ schemaVersion: 3, chars: [alt] }).chars[0]).rw, 20);
 });

@@ -2,10 +2,13 @@
 (function (wurzel) {
 'use strict';
 
-const SCHEMA = 2; // 2: Rüstungsteile, eigene Farbe, getrennte Sichtbarkeit, automatische Logeinträge
+const SCHEMA = 3; // 3: Token statt Typ, Waffen mit Kategorie und mehreren Angriffen, Rüstungsslots
 const GRUPPEN = ['sc', 'verbuendet', 'gegner'];
 const SICHTBARKEITEN = ['sichtbar', 'anonym', 'unsichtbar'];
-const TYPEN = ['nahkampf', 'fernkampf', 'magie', 'heilung', 'heimlich', 'boss'];
+// zuerst die nummerierten Gegner-Tokens, dann die Klassen-Tokens der SC (Dummies)
+const TOKEN = ['schwerter', 'pfeile', 'speere', 'totenkopf', 'schild', 'bogen', 'stern', 'krone'];
+const WAFFENKATEGORIEN = ['klingen', 'aexte', 'stangen', 'hybrid', 'nahkampf', 'armbrust', 'bogen', 'schleuder', 'schuss', 'fernkampf'];
+const SLOTS = ['kopf', 'rumpf', 'arme', 'beine', 'mantel', 'schild'];
 const STANDARDFARBEN = { sc: '#3f7fe0', verbuendet: '#a5dbff', gegner: '#f0862a' };
 const LOGARTEN = ['aktion', 'beitritt', 'punkte', 'zustand', 'beginn', 'ende'];
 const ZEIGE = ['zustand', 'werte', 'waffen', 'ruestung', 'faehigkeiten'];
@@ -24,6 +27,26 @@ const liste = w => (Array.isArray(w) ? w : []);
 const farbe = w => (/^#[0-9a-f]{6}$/i.test(w) ? w : null);
 const mitLegacy = (o, neu, alt) => Object.prototype.hasOwnProperty.call(o, neu) ? o[neu] : o[alt];
 
+/* Bis Version 2 gab es statt des Tokens einen Typ */
+const TOKEN_AUS_TYP = [['boss', 'krone'], ['fernkampf', 'bogen'], ['magie', 'stern'], ['nahkampf', 'schwerter']];
+function normToken(c) {
+  if (c.token === undefined) { const t = TOKEN_AUS_TYP.find(([typ]) => liste(c.typen).includes(typ)); return t ? { symbol: t[1] === 'bogen' && c.gruppe !== 'sc' && c.gruppe !== 'verbuendet' ? 'pfeile' : t[1], nummer: null } : null; }
+  if (!c.token || !TOKEN.includes(c.token.symbol)) return null;
+  const n = zahl(c.token.nummer);
+  return { symbol: c.token.symbol, nummer: n !== null && n >= 0 && n <= 99 ? Math.round(n) : null };
+}
+const namen = w => [...new Set(liste(w).map(e => text(e, 40).trim()).filter(Boolean))];
+function normWaffe(w) {
+  w = w && typeof w === 'object' ? w : {};
+  // bis Version 2 standen AW und Schaden direkt an der Waffe
+  const angriffe = (Array.isArray(w.angriffe) ? w.angriffe : [{ wert: w.wert, schaden: w.schaden }]).map(a => ({ name: text(a && a.name, 40), wert: zahl(a && a.wert), schaden: text(a && a.schaden, 40) }));
+  return { name: text(w.name, 80), kategorie: ausListe(w.kategorie, WAFFENKATEGORIEN, null), angriffe: angriffe.filter(a => a.name || a.wert !== null || a.schaden), eigenschaften: namen(w.eigenschaften), hinweis: text(w.hinweis, 200) };
+}
+function normRuestung(t) {
+  t = t && typeof t === 'object' ? t : {};
+  return { name: text(t.name, 80), slot: ausListe(t.slot, SLOTS, null), rw: zahl(mitLegacy(t, 'rw', 'rb')), meisterhaft: !!t.meisterhaft, eigenschaften: namen(t.eigenschaften), hinweis: text(t.hinweis, 200) };
+}
+
 /* ---------- Daten prüfen und vereinheitlichen (auch für importierte Dateien) ---------- */
 
 function normChar(c) {
@@ -34,10 +57,10 @@ function normChar(c) {
     name: text(c.name, 80) || 'Unbenannt',
     gruppe,
     kategorien: liste(c.kategorien).map(k => text(k, 40)),
-    typen: liste(c.typen).filter(t => TYPEN.includes(t)),
-    waffen: liste(c.waffen).map(w => ({ name: text(w && w.name, 80), wert: zahl(w && w.wert), schaden: text(w && w.schaden, 40), hinweis: text(w && w.hinweis, 200) })),
+    token: normToken(c),
+    waffen: liste(c.waffen).map(normWaffe),
     faehigkeiten: liste(c.faehigkeiten).map(f => ({ name: text(f && f.name, 80), wert: zahl(f && f.wert), hinweis: text(f && f.hinweis, 200) })),
-    ruestung: liste(c.ruestung).map(t => ({ name: text(t && t.name, 80), rw: zahl(t && mitLegacy(t, 'rw', 'rb')), meisterhaft: !!(t && t.meisterhaft) })),
+    ruestung: liste(c.ruestung).map(normRuestung),
     farbe: farbe(c.farbe),
     notiz: text(c.notiz),
   };
@@ -53,6 +76,10 @@ function normKaempfer(c) {
   n.art = c && c.art === 'ereignis' ? 'ereignis' : 'char';
   n.ini = zahl(c && c.ini) ?? 0;
   n.nurRunde = zahl(c && c.nurRunde);
+  n.handlungsunfaehig = !!(c && c.handlungsunfaehig);
+  const e = n.art === 'ereignis' && c.effekt && text(c.effekt.name, 80).trim() ? c.effekt : null;
+  n.effekt = e ? { name: text(e.name, 80).trim(), dauer: zahl(e.dauer), ziele: liste(e.ziele).map(z => text(z, 40)), flaeche: !!e.flaeche, kommentar: text(e.kommentar, 500) } : null;
+  n.ausgeloest = zahl(c && c.ausgeloest); // Runde, in der der Effekt zuletzt ausgelöst wurde
   n.sichtbarkeit = ausListe(c && c.sichtbarkeit, SICHTBARKEITEN, 'sichtbar');
   n.zeige = standardZeige(n.gruppe);
   if (c && c.zeige && typeof c.zeige === 'object') { for (const z of ZEIGE) if (typeof c.zeige[z] === 'boolean') n.zeige[z] = c.zeige[z]; }
@@ -74,7 +101,7 @@ function normKampf(k) {
     amZug: null,
     farben: { ...STANDARDFARBEN },
     spielerEintraege: k.spielerEintraege !== false,
-    kaempfer: k.kaempfer.map(normKaempfer),
+    kaempfer: k.kaempfer.map(c => ohneDoppelt(normKaempfer(c), k.schemaVersion)),
     effekte: liste(k.effekte).map(e => ({
       id: text(e.id, 40) || neueId(), name: text(e.name, 80), quelle: e.quelle ? text(e.quelle, 40) : null,
       ziele: liste(e.ziele).map(z => text(z, 40)), flaeche: !!e.flaeche,
@@ -97,11 +124,23 @@ function normKampf(k) {
 
 const neuerKampf = () => normKampf({ kaempfer: [] });
 
+/* Bis Version 2 standen Gesamtwert und Teile unabhängig nebeneinander. Gleiche Summen nicht doppelt zählen. */
+function ohneDoppelt(c, version) {
+  const t = (zahl(version) ?? 1) < 3 && ruestungSumme(c);
+  if (t && c.ruestungswert === t.rw) { c.ruestungswert = null; if (c.ruestungsmalus === t.rm) c.ruestungsmalus = null; }
+  return c;
+}
 function normDb(d) {
   const chars = Array.isArray(d) ? d : d && d.chars;
   if (!Array.isArray(chars)) throw new Error('Das ist keine Char-Datenbank.');
   if (zahl(d.schemaVersion) > SCHEMA) throw new Error('Die Datei stammt aus einer neueren Version des Combat Managers.');
-  return { schemaVersion: SCHEMA, art: 'char-db', chars: chars.map(normChar) };
+  return { schemaVersion: SCHEMA, art: 'char-db', chars: chars.map(c => ohneDoppelt(normChar(c), d.schemaVersion)) };
+}
+function normAusruestungDb(d, art) {
+  const feld = art === 'waffen-db' ? 'waffen' : 'ruestung', e = Array.isArray(d) ? d : d && d[feld];
+  if (!Array.isArray(e)) throw new Error(art === 'waffen-db' ? 'Das ist keine Waffen-Datenbank.' : 'Das ist keine Rüstungs-Datenbank.');
+  if (zahl(d.schemaVersion) > SCHEMA) throw new Error('Die Datei stammt aus einer neueren Version des Combat Managers.');
+  return { schemaVersion: SCHEMA, art, [feld]: e.map(art === 'waffen-db' ? normWaffe : normRuestung).filter(x => x.name) };
 }
 
 /* ---------- Reihenfolge und Züge ---------- */
@@ -117,8 +156,14 @@ function zugVor(k) {
   let i = o.findIndex(c => c.id === k.amZug), r = k.runde;
   for (let n = 0; n <= o.length; n++) {
     if (++i >= o.length) { i = 0; r++; }
-    if (!setztAus(o[i], r)) { k.amZug = o[i].id; k.runde = r; return; }
+    if (!setztAus(o[i], r)) { k.amZug = o[i].id; k.runde = r; loeseAus(k, o[i]); return; }
   }
+}
+/* Ist ein Ereignis mit Effekt an der Reihe, beginnt der Effekt. Je Runde nur einmal, auch nach „Vorheriger Zug“. */
+function loeseAus(k, c) {
+  if (c.art !== 'ereignis' || !c.effekt || c.ausgeloest === k.runde) return;
+  c.ausgeloest = k.runde;
+  aktion(k, { wer: c.id, ziele: c.effekt.ziele, flaeche: c.effekt.flaeche, effekt: c.effekt });
 }
 
 function zugZurueck(k) {
@@ -155,8 +200,7 @@ function entferne(k, id) {
 
 function zustandTp(c) {
   if (c.tp === null) return null;
-  if (c.tp <= -10) return 'tot';
-  if (c.tp <= 0) return 'bewusstlos';
+  if (c.tp <= 0) return 'tot';
   if (!c.tpMax || c.tpMax <= 0) return null;
   const verlust = (c.tpMax - c.tp) / c.tpMax * 100;
   return verlust <= 25 ? 'quasi unversehrt' : verlust <= 50 ? 'leicht verletzt' : verlust <= 75 ? 'verletzt' : verlust <= 90 ? 'schwer verletzt' : 'dem Tode nahe';
@@ -169,15 +213,31 @@ function zustandGp(c) {
   return verlust <= 25 ? null : verlust <= 50 ? 'leicht entmutigt' : verlust <= 75 ? 'entmutigt' : verlust <= 90 ? 'schwer entmutigt' : 'der Verzweiflung nahe';
 }
 const besiegt = c => c.art === 'char' && ((c.tp !== null && c.tp <= 0) || (c.gp !== null && c.gp <= 0));
-/* Bewusstlos, tot oder kampfunfähig, sonst null */
-const ausfall = c => (c.art !== 'char' ? null : c.tp !== null && c.tp <= 0 ? zustandTp(c) : c.gp !== null && c.gp <= 0 ? 'kampfunfähig' : null);
+/* Tot, kampf- oder handlungsunfähig, sonst null */
+const ausfall = c => (c.art !== 'char' ? null : c.tp !== null && c.tp <= 0 ? 'tot' : c.gp !== null && c.gp <= 0 ? 'kampfunfähig' : c.handlungsunfaehig ? 'handlungsunfähig' : null);
+const zustand = c => [zustandTp(c), zustandGp(c), ausfall(c) === 'handlungsunfähig' && 'handlungsunfähig'].filter(Boolean).join(', ');
 /* Rüstungsmalus eines Teils (RW/3, meisterhaft RW/6). Gerundet wird erst die Summe, kaufmännisch. */
 const teilMalus = t => (t.rw === null ? null : t.rw / (t.meisterhaft ? 6 : 3));
 function ruestungSumme(c) {
   const teile = c.ruestung.filter(t => t.rw !== null);
   return teile.length ? { rw: teile.reduce((a, t) => a + t.rw, 0), rm: Math.round(teile.reduce((a, t) => a + teilMalus(t), 0) + 1e-9) } : null;
 }
-const schutzwert = c => (c.ruestungswert !== null && c.handeln !== null ? c.ruestungswert + c.handeln : null);
+/* Grundwert und Rüstungsteile werden zusammengerechnet */
+function gesamtRuestung(c) {
+  const t = ruestungSumme(c), plus = (a, b) => (a === null && b === null ? null : (a || 0) + (b || 0));
+  return { rw: plus(c.ruestungswert, t && t.rw), rm: plus(c.ruestungsmalus, t && t.rm), grund: c.ruestungswert, teile: t && t.rw };
+}
+/* Schutzwert = Rüstungswert + Handeln, ohne Handeln bei Kampf- oder Handlungsunfähigkeit */
+function schutzwert(c) {
+  const { rw } = gesamtRuestung(c);
+  return ausfall(c) ? rw : rw === null || c.handeln === null ? null : rw + c.handeln;
+}
+function kampfwerte(c) {
+  const g = gesamtRuestung(c);
+  return { handeln: c.handeln, ruestungswert: g.rw, ruestungsmalus: g.rm, sw: schutzwert(c), grund: g.grund, teile: g.teile, ohneHandeln: !!ausfall(c) };
+}
+const ruestungsklasse = c => { const { rw } = gesamtRuestung(c); return rw === null || rw < 1 ? null : rw <= 10 ? 'leicht' : rw <= 20 ? 'mittel' : 'schwer'; };
+const waffenarten = c => [...new Set(c.waffen.map(w => w.kategorie).filter(Boolean))];
 
 /* ---------- Effekte: Ende = Beginn des x-ten folgenden Zugs der Quelle ---------- */
 
@@ -206,12 +266,28 @@ function parseDauer(t) {
   return Number(m[1]) * (e.startsWith('r') ? 1 : e.startsWith('m') ? 10 : 600);
 }
 
-/* Eingaben in TP/GP-Feldern: "76" setzt, "-16"/"+5" rechnet an, "=-5" setzt negativ. */
+const wuerfle = seiten => 1 + Math.floor(Math.random() * seiten);
+/* „16“, „5W10“, „5W10+3“ oder „5W10x2“ (kritischer Treffer). Liefert { wert, wurf } oder null. */
+function wuerfelwert(t) {
+  t = String(t ?? '').trim();
+  const n = zahl(t);
+  if (n !== null) return { wert: n, wurf: '' };
+  const m = t.match(/^(\d{0,3})\s*[wd]\s*(\d{1,4})\s*([+-]\s*\d{1,4})?\s*(?:[x*]\s*(\d))?$/i);
+  if (!m) return null;
+  const anzahl = m[1] === '' ? 1 : Number(m[1]), seiten = Number(m[2]), plus = m[3] ? Number(m[3].replace(/\s/g, '')) : 0, mal = m[4] ? Number(m[4]) : 1;
+  if (anzahl < 1 || anzahl > 100 || seiten < 2 || mal < 1) return null;
+  let summe = plus;
+  for (let i = 0; i < anzahl; i++) summe += wuerfle(seiten);
+  const wurf = anzahl + 'W' + seiten + (plus ? (plus > 0 ? '+' : '') + plus : '');
+  return { wert: Math.max(0, summe) * mal, wurf: mal > 1 ? '(' + wurf + ')x' + mal : wurf };
+}
+
+/* Eingaben in TP/GP-Feldern: "76" setzt, "-16"/"+5" rechnet an, "=-5" setzt negativ, "-5W10" würfelt. */
 function rechne(alt, eingabe, max) {
   const t = String(eingabe).trim().replace(',', '.');
   if (t === '') return null;
   if (t[0] === '=') { const w = zahl(t.slice(1).trim()); return w === null ? alt : w; }
-  const n = zahl(t);
+  const w = /^[+-]\s*\d*\s*[wd]/i.test(t) ? wuerfelwert(t.slice(1)) : null, n = w ? (t[0] === '-' ? -w.wert : w.wert) : zahl(t);
   if (n === null) return alt;
   if (t[0] !== '+' && t[0] !== '-') return n;
   if (alt === null) return alt;
@@ -266,12 +342,12 @@ function aktion(k, a) {
   const ziele = liste(a.ziele).filter(id => finde(k, id));
   const geheim = typeof a.geheim === 'boolean' ? a.geheim : !!wer && wer.sichtbarkeit === 'unsichtbar';
   const fuerRunde = Math.max(1, zahl(a.fuerRunde) ?? k.runde);
-  const wert = zahl(a.wert), ergebnis = [];
+  const gewuerfelt = wuerfelwert(a.wert), wert = gewuerfelt && gewuerfelt.wert, ergebnis = [];
   const verweise = (t, max) => mitVerweisen(k, text(t, max), !!a.von);
   if (a.ergebnis) ergebnis.push(verweise(a.ergebnis, 300));
   if (wert !== null && wert > 0) {
     const feld = a.wertArt === 'gp-' || a.wertArt === 'gp+' ? 'gp' : 'tp', plus = a.wertArt === 'tp+' || a.wertArt === 'gp+';
-    ergebnis.push(wert + ' ' + (plus ? 'Heilung' : 'Schaden') + (feld === 'gp' ? ' GP' : ''));
+    ergebnis.push((gewuerfelt.wurf ? gewuerfelt.wurf + ' = ' : '') + wert + ' ' + (plus ? 'Heilung' : 'Schaden') + (feld === 'gp' ? ' GP' : ''));
     if (!ziele.length) hinweise.push('Kein Ziel gewählt, es wurden keine ' + feld.toUpperCase() + ' geändert.');
     for (const id of ziele) {
       const z = finde(k, id);
@@ -359,21 +435,22 @@ function spielerSicht(k) {
     // richtet sich nach dem angezeigten Char, damit ein geheimer Zug nicht am gesperrten Feld auffällt
     darf: k.spielerEintraege && !!dran && dran.art === 'char' && dran.sichtbarkeit === 'sichtbar' && dran.gruppe !== 'gegner',
     kaempfer: o.filter(c => sichtbar(c) && !(c.art === 'ereignis' && setztAus(c, k.runde))).map(c => {
-      const s = { id: c.id, ini: c.ini, art: 'char', name: '???', gruppe: null, farbe: null, typen: [], effekte: offen.filter(e => e.ziele.includes(c.id)).map(effekt) };
+      const s = { id: c.id, ini: c.ini, art: 'char', name: '???', gruppe: null, farbe: null, token: null, ausruestung: null, effekte: offen.filter(e => e.ziele.includes(c.id)).map(effekt) };
       if (c.sichtbarkeit === 'anonym') return s;
-      Object.assign(s, { art: c.art, name: c.name, gruppe: c.art === 'char' ? c.gruppe : null, farbe: c.farbe, typen: c.typen });
+      Object.assign(s, { art: c.art, name: c.name, gruppe: c.art === 'char' ? c.gruppe : null, farbe: c.farbe, token: c.token });
       if (c.art === 'char' && c.zeige.zustand) {
-        s.zustand = [zustandTp(c), zustandGp(c)].filter(Boolean).join(', ');
-        s.besiegt = besiegt(c);
+        s.zustand = zustand(c);
+        s.besiegt = besiegt(c); s.tot = ausfall(c) === 'tot';
       }
       if (c.art === 'char') {
         const z = c.zeige, w = z.werte; // ohne „Werte“ gehen von Waffen, Rüstung und Fertigkeiten nur die Namen hinaus
         const stats = {
-          werte: w ? { handeln: c.handeln, ruestungswert: c.ruestungswert, ruestungsmalus: c.ruestungsmalus } : null,
-          waffen: z.waffen ? c.waffen.map(x => (w ? x : { name: x.name })) : [],
-          ruestung: z.ruestung ? c.ruestung.map(x => (w ? x : { name: x.name })) : [],
+          werte: w ? kampfwerte(c) : null,
+          waffen: z.waffen ? c.waffen.map(x => (w ? x : { name: x.name, kategorie: x.kategorie })) : [],
+          ruestung: z.ruestung ? c.ruestung.map(x => (w ? x : { name: x.name, slot: x.slot })) : [],
           faehigkeiten: z.faehigkeiten ? c.faehigkeiten.map(x => (w ? x : { name: x.name })) : [],
         };
+        s.ausruestung = { waffen: z.waffen ? waffenarten(c) : [], klasse: z.ruestung ? ruestungsklasse(c) : null };
         if (w || stats.waffen.length || stats.ruestung.length || stats.faehigkeiten.length) s.stats = stats;
       }
       return s;
@@ -393,14 +470,14 @@ function spielerAktion(k, roh, von) {
   if (!v.darf) return nein('Gerade ist kein SC oder Verbündeter dran.');
   if (roh.wer !== v.amZug) return nein('Der Zug ist schon weiter.');
   const t = (w, max) => text(w, max).replace(/[{}]/g, '').trim(), sichtbare = v.kaempfer.filter(c => c.art === 'char').map(c => c.id);
-  const wert = zahl(roh.wert), dauer = parseDauer(t(roh.dauer, 20)), was = t(roh.was, 200), name = t(roh.effekt, 80);
-  if (roh.wert !== '' && roh.wert !== null && roh.wert !== undefined && !(wert > 0 && wert <= 9999)) return nein('Der Wert muss eine positive Zahl sein.');
+  const wert = wuerfelwert(t(roh.wert, 20)), dauer = parseDauer(t(roh.dauer, 20)), was = t(roh.was, 200), name = t(roh.effekt, 80);
+  if (roh.wert !== '' && roh.wert !== null && roh.wert !== undefined && !(wert && (wert.wurf || (wert.wert > 0 && wert.wert <= 9999)))) return nein('Der Wert muss eine positive Zahl oder ein Wurf wie „5W10+3“ sein.');
   if (dauer === undefined) return nein('Dauer bitte als „3“, „10 min“ oder „1 h“ angeben.');
   if (!was && !name && !wert) return nein('Bitte Aktion, Wert oder Effekt eintragen.');
   const ziele = [...new Set(liste(roh.ziele))].filter(z => sichtbare.includes(z));
   if (wert && !ziele.length) return nein('Bitte ein Ziel wählen.');
   aktion(k, {
-    wer: v.amZug, was, ziele, flaeche: !!roh.flaeche, ergebnis: t(roh.ergebnis, 200), wert, geheim: false, von: t(von, 40) || 'Ohne Namen',
+    wer: v.amZug, was, ziele, flaeche: !!roh.flaeche, ergebnis: t(roh.ergebnis, 200), wert: t(roh.wert, 20), geheim: false, von: t(von, 40) || 'Ohne Namen',
     wertArt: ausListe(roh.wertArt, ['tp-', 'tp+', 'gp-', 'gp+'], 'tp-'), effekt: name ? { name, dauer } : null,
   });
   return { ok: true, text: 'Eingetragen.' };
@@ -408,7 +485,9 @@ function spielerAktion(k, roh, von) {
 
 /* ---------- Char-DB und Kampf ---------- */
 
-const wuerfle = seiten => 1 + Math.floor(Math.random() * seiten);
+const gleich = (a, b) => !!a && !!b && a.symbol === b.symbol && a.nummer === b.nummer;
+function freieNummer(k, symbol) { let n = 1; while (n < 99 && k.kaempfer.some(c => c.token && c.token.symbol === symbol && c.token.nummer === n)) n++; return n; }
+
 function inKampf(k, vorlage, anzahl = 1, ini = null) {
   const basis = normChar(vorlage).name, neu = [];
   for (let n = 0; n < anzahl; n++) {
@@ -417,7 +496,10 @@ function inKampf(k, vorlage, anzahl = 1, ini = null) {
     const c = normKaempfer({ ...JSON.parse(JSON.stringify(vorlage)), id: neueId(), name });
     if (c.tp === null) c.tp = c.tpMax;
     if (c.gp === null) c.gp = c.gpMax;
-    c.ini = ini ?? wuerfle(10) + (c.handeln ?? 0) - (c.ruestungsmalus ?? 0);
+    if (!c.token && c.gruppe === 'gegner') c.token = { symbol: 'schwerter', nummer: null };
+    // Klassen-Tokens der SC tragen keine Nummer
+    if (c.token && TOKEN.indexOf(c.token.symbol) < 4 && (c.token.nummer === null || k.kaempfer.some(x => gleich(x.token, c.token)))) c.token.nummer = freieNummer(k, c.token.symbol);
+    c.ini = ini ?? wuerfle(10) + (c.handeln ?? 0) - (gesamtRuestung(c).rm ?? 0);
     k.kaempfer.push(c); neu.push(c);
   }
   return neu;
@@ -433,7 +515,7 @@ function passt(suche, ziel) {
 }
 
 const Logik = {
-  SCHEMA, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, TYPEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
+  SCHEMA, ohneDoppelt, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
   zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, schutzwert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
   logText, logKopf, logNummern, iniText, aktion, setzeGeheim, deckeAllesAuf, spielerSicht, inKampf, passt,
 };

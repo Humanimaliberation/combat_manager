@@ -31,7 +31,7 @@ function plane() { if (!geplant) { geplant = true; setTimeout(() => { geplant = 
 function eingabe(id, k1, wert, setze, attr = {}) {
   return h('input', { value: wert ?? '', 'data-f': id + '.' + k1, onfocus: e => e.target.select(), onkeydown: e => { if (e.key === 'Enter') e.target.blur(); }, onchange: e => setze(e.target.value), ...attr });
 }
-const zahlTipp = 'Zahl setzt den Wert, „-16“ oder „+5“ rechnet an, „=-5“ setzt einen negativen Wert';
+const zahlTipp = 'Zahl setzt den Wert, „-16“ oder „+5“ rechnet an, „-5W10“ würfelt';
 
 function zeile(c) {
   const aend = tat => aendere(() => { const x = L.finde(k, c.id); if (x) tat(x); });
@@ -40,18 +40,24 @@ function zeile(c) {
   const menue = h('details', { class: 'menue' }, h('summary', { 'aria-label': 'Aktionen für ' + c.name }, '⋮'), h('div', {},
     knopf('Bearbeiten', () => bearbeite(c)),
     !ereignis && knopf('In Char-DB speichern', () => CharDb.speichereChar(c)),
+    !ereignis && knopf(c.handlungsunfaehig ? 'Wieder handlungsfähig' : 'Handlungsunfähig', () => aend(x => { x.handlungsunfaehig = !x.handlungsunfaehig; }), { title: 'Dann zählt beim SW nur der Rüstungswert.' }),
     knopf('Alles Geheime aufdecken', () => aendere(() => L.deckeAllesAuf(k, c.id))),
     knopf('Entfernen', () => { if (gewaehlt === c.id) gewaehlt = null; aendere(() => L.entferne(k, c.id)); })));
   const li = h('li', {
-    class: ['zeile', ereignis ? 'ereignis' : c.gruppe, c.id === k.amZug && 'aktuell', c.id === gewaehlt && 'gewaehlt', L.besiegt(c) && 'besiegt', c.sichtbarkeit !== 'sichtbar' && 'verborgen'].filter(Boolean).join(' '),
+    class: ['zeile', ereignis ? 'ereignis' : c.gruppe, c.id === k.amZug && 'aktuell', c.id === gewaehlt && 'gewaehlt', L.besiegt(c) && 'besiegt', L.ausfall(c) === 'tot' && 'tot', c.sichtbarkeit !== 'sichtbar' && 'verborgen'].filter(Boolean).join(' '),
     'aria-current': c.id === k.amZug ? 'true' : null,
     onclick: e => { if (UI.tippGemeint(e) || e.target.closest('input,select,button,details')) return; gewaehlt = gewaehlt === c.id ? null : c.id; plane(); },
   },
-    UI.streifen(ereignis ? null : c.gruppe), eingabe(c.id, 'ini', L.iniText(c.ini), w => aend(x => { const n = L.zahl(w); if (n !== null) x.ini = n; }), { class: 'iniwert', title: F.ini.tipp, 'aria-label': 'Ini ' + c.name }),
-    h('span', { class: 'name' }, ereignis && '⏱ ', eingabe(c.id, 'name', c.name, w => aend(x => { if (w.trim()) x.name = w.trim(); }), { 'aria-label': 'Name', size: Math.max(6, c.name.length) }), UI.typZeichen(c.typen), ereignis && c.nurRunde !== null && h('small', {}, ' R' + c.nurRunde)),
-    h('span', { class: 'lp' }, !ereignis && punkte('tp')), h('span', { class: 'lp' }, !ereignis && c.gpMax !== null && punkte('gp')),
-    UI.zustand(ereignis ? '' : [L.zustandTp(c), L.zustandGp(c)].filter(Boolean).join(', ')),
-    auswahl(L.SICHTBARKEITEN.map(s => [s, Codebuch.sichtbarkeit[s].lang]), c.sichtbarkeit, { class: 'sicht', 'data-f': c.id + '.sicht', title: Codebuch.sichtbarkeit[c.sichtbarkeit].tipp, 'aria-label': 'Sichtbarkeit ' + c.name, onchange: e => { const s = e.target.value; aend(x => { x.sichtbarkeit = s; }); } }),
+    UI.streifen(ereignis ? null : c.gruppe),
+    el.spalten.ordne({
+      token: ereignis ? h('span', { class: 'token leer' }, '⏱') : UI.token(c.token),
+      name: h('span', { class: 'name' }, eingabe(c.id, 'name', c.name, w => aend(x => { if (w.trim()) x.name = w.trim(); }), { 'aria-label': 'Name', size: Math.max(6, c.name.length) }), ereignis && c.nurRunde !== null && h('small', { class: 'lp' }, ' R' + c.nurRunde)),
+      tp: h('span', { class: 'lp' }, !ereignis && punkte('tp')), gp: h('span', { class: 'lp' }, !ereignis && c.gpMax !== null && punkte('gp')),
+      zustand: UI.zustand(ereignis ? '' : L.zustand(c)),
+      ausruestung: ereignis ? h('small', {}, c.effekt && '→ ' + c.effekt.name) : UI.ausruestung({ waffen: L.waffenarten(c), klasse: L.ruestungsklasse(c) }),
+      ini: eingabe(c.id, 'ini', L.iniText(c.ini), w => aend(x => { const n = L.zahl(w); if (n !== null) x.ini = n; }), { class: 'iniwert', title: F.ini.tipp, 'aria-label': 'Ini ' + c.name }),
+      sicht: auswahl(L.SICHTBARKEITEN.map(s => [s, Codebuch.sichtbarkeit[s].lang]), c.sichtbarkeit, { class: 'sicht', 'data-f': c.id + '.sicht', title: Codebuch.sichtbarkeit[c.sichtbarkeit].tipp, 'aria-label': 'Sichtbarkeit ' + c.name, onchange: e => { const s = e.target.value; aend(x => { x.sichtbarkeit = s; }); } }),
+    }),
     menue,
     aktiveEffekte.length > 0 && h('span', { class: 'marken' }, aktiveEffekte.map(e => h('button', { type: 'button', class: 'marke' + (e.geheim ? ' geheim' : ''), title: e.kommentar || null, onclick: () => bearbeiteEffekt(e) }, e.geheim && '🔒 ', e.name, h('small', {}, ' ' + L.effektStatus(k, e).text)))));
   if (c.farbe) li.style.setProperty('--farbe', c.farbe);
@@ -63,15 +69,21 @@ function bearbeite(c) {
   CharDb.formular(c, { imKampf: true, titel: 'Char bearbeiten', fertig: n => { aendere(() => { const i = k.kaempfer.findIndex(x => x.id === c.id); if (i >= 0) k.kaempfer[i] = n; }); } });
 }
 function neuerChar() {
-  CharDb.formular(L.normKaempfer({}), { imKampf: true, titel: 'Neuer Char im Kampf', fertig: n => { aendere(() => { if (n.tp === null) n.tp = n.tpMax; if (n.gp === null) n.gp = n.gpMax; k.kaempfer.push(n); }); } });
+  CharDb.formular(L.normKaempfer({}), { imKampf: true, titel: 'Neuer Char im Kampf', fertig: n => { aendere(() => { if (n.tp === null) n.tp = n.tpMax; if (n.gp === null) n.gp = n.gpMax; if (n.token && n.token.nummer === null && n.gruppe === 'gegner') n.token.nummer = L.freieNummer(k, n.token.symbol); k.kaempfer.push(n); }); } });
 }
 function ereignisDialog(c) {
   const name = h('input', { value: c ? c.name : '', required: true, maxlength: 80, placeholder: 'Die Decke stürzt ein' });
   const ini = h('input', { value: c ? c.ini : 10, class: 'kurz' }), r = h('input', { value: c ? c.nurRunde ?? '' : k.runde + 1, class: 'kurz' });
-  dialog(c ? 'Ereignis bearbeiten' : 'Ereignis in der Ini-Reihenfolge', [feld('Was passiert?', name), h('div', { class: 'reihe' }, feld('Ini', ini), feld('Nur in Runde (leer = jede)', r)), !c && h('p', { class: 'hinweis' }, 'Neue Ereignisse sind für Spieler:innen zunächst unsichtbar.')], () => {
+  const alt = (c && c.effekt) || { name: '', dauer: null, ziele: [], flaeche: false, kommentar: '' };
+  const eName = h('input', { value: alt.name, maxlength: 80, placeholder: 'z.B. Schlechte Sicht' }), eDauer = h('input', { value: alt.dauer ?? '', placeholder: 'unbegrenzt', class: 'kurz' }), eKommentar = h('input', { value: alt.kommentar }), eFlaeche = h('input', { type: 'checkbox', checked: alt.flaeche });
+  const eZiele = L.ordnung(k).filter(x => x.art === 'char').map(x => h('label', { class: 'haken' }, h('input', { type: 'checkbox', value: x.id, checked: alt.ziele.includes(x.id) }), x.name));
+  dialog(c ? 'Ereignis bearbeiten' : 'Ereignis in der Ini-Reihenfolge', [feld('Was passiert?', name), h('div', { class: 'reihe' }, feld('Ini', ini), feld('Nur in Runde (leer = jede)', r)),
+    h('fieldset', {}, h('legend', {}, 'Effekt, der dann beginnt (optional)'), h('div', { class: 'reihe' }, feld('Effekt', eName), feld('Dauer (3, 10 min, 1 h)', eDauer), feld('Kommentar (nur SL)', eKommentar)), h('div', {}, eZiele, h('label', { class: 'haken' }, eFlaeche, 'Fläche'))), !c && h('p', { class: 'hinweis' }, 'Neue Ereignisse sind für Spieler:innen zunächst unsichtbar.')], () => {
     if (L.zahl(ini.value) === null || (r.value.trim() && L.zahl(r.value) === null)) { melde('Ini und Runde müssen Zahlen sein.', 'fehler'); return false; }
+    const d = L.parseDauer(eDauer.value);
+    if (d === undefined) { melde('Dauer bitte als „3“, „10 min“ oder „1 h“ angeben.', 'fehler'); return false; }
     aendere(() => {
-      const werte = { name: name.value.trim(), ini: L.zahl(ini.value), nurRunde: L.zahl(r.value) };
+      const werte = { name: name.value.trim(), ini: L.zahl(ini.value), nurRunde: L.zahl(r.value), effekt: eName.value.trim() ? { name: eName.value.trim(), dauer: d, kommentar: eKommentar.value.trim(), flaeche: eFlaeche.checked, ziele: eZiele.map(l => l.firstChild).filter(i => i.checked).map(i => i.value) } : null };
       if (c) Object.assign(L.finde(k, c.id) || {}, werte); else k.kaempfer.push(L.normKaempfer({ ...werte, art: 'ereignis', sichtbarkeit: 'unsichtbar' }));
     });
   });
@@ -105,7 +117,7 @@ function aktionsformular() {
   f.wer = h('strong', {});
   f.was = h('input', { placeholder: 'Aktion, z.B. Kurzbogen', 'aria-label': 'Aktion', class: 'breitfeld' });
   f.ergebnis = h('input', { placeholder: 'Ergebnis, z.B. Treffer (optional)', 'aria-label': 'Ergebnis' });
-  f.wert = h('input', { placeholder: 'Wert (optional)', 'aria-label': 'Schaden oder Heilung', class: 'mittel', inputmode: 'numeric' });
+  f.wert = h('input', { placeholder: '16 oder 5W10', 'aria-label': 'Schaden oder Heilung', class: 'mittel', title: Codebuch.wertTipp });
   f.art = auswahl(Codebuch.wertarten, 'tp-', { 'aria-label': 'Art' });
   f.effekt = h('input', { placeholder: 'Effekt (optional)', 'aria-label': 'Effekt' });
   f.dauer = h('input', { placeholder: 'Dauer (optional)', 'aria-label': 'Dauer des Effekts', class: 'mittel', title: Codebuch.dauerTipp });
@@ -116,7 +128,7 @@ function aktionsformular() {
     e.preventDefault();
     const c = aktiver(), dauer = L.parseDauer(f.dauer.value), wert = f.wert.value.trim(), r = f.runde.value.trim();
     if (dauer === undefined) return melde('Dauer bitte als „3“, „10 min“ oder „1 h“ angeben.', 'fehler');
-    if (wert && !(L.zahl(wert) > 0)) return melde('Der Wert muss eine positive Zahl sein.', 'fehler');
+    if (wert && !(L.zahl(wert) > 0) && !(L.zahl(wert) === null && L.wuerfelwert(wert))) return melde('Der Wert muss eine positive Zahl oder ein Wurf wie „5W10+3“ sein.', 'fehler');
     if (r && !(L.zahl(r) >= 1)) return melde('Die Runde muss eine Zahl ab 1 sein.', 'fehler');
     if (!f.was.value.trim() && !f.effekt.value.trim() && !wert) return melde('Bitte Aktion, Wert oder Effekt eintragen.', 'fehler');
     const flaeche = f.ziele.has('flaeche');
@@ -143,11 +155,11 @@ function zeichneAktion() {
 function statsInhalt() {
   const c = aktiver();
   if (!c) return h('p', { class: 'leer' }, 'Kein Char ausgewählt.');
-  if (c.art === 'ereignis') return [h('h3', {}, c.name), c.notiz];
+  if (c.art === 'ereignis') return [h('h3', {}, c.name), c.effekt && h('p', {}, 'Löst aus: ', h('b', {}, c.effekt.name), ' (Dauer ' + (c.effekt.dauer === null ? 'unbegrenzt' : c.effekt.dauer + ' R') + ')'), c.notiz];
   const paar = f => c[f] !== null && h('span', { title: F[f].tipp }, F[f].kurz + ' ', h('b', {}, c[f] + '/' + (c[f + 'Max'] ?? '–')));
-  return [h('h3', {}, c.name, ' ', UI.typZeichen(c.typen), ' ', knopf('Bearbeiten', () => bearbeite(c), { class: 'klein' })),
-    h('p', { class: 'zustand', title: Codebuch.zustandsTipp }, [Codebuch.gruppen[c.gruppe], L.zustandTp(c), L.zustandGp(c)].filter(Boolean).join(' · ')),
-    UI.stats({ werte: c, waffen: c.waffen, ruestung: c.ruestung, faehigkeiten: c.faehigkeiten }, { paare: [paar('tp'), paar('gp')], uebernehmen: n => { form.was.value = n; form.ergebnis.focus(); } }),
+  return [h('h3', {}, c.name, ' ', UI.token(c.token), ' ', knopf('Bearbeiten', () => bearbeite(c), { class: 'klein' })),
+    h('p', { class: 'zustand', title: Codebuch.zustandsTipp }, [Codebuch.gruppen[c.gruppe], L.zustand(c)].filter(Boolean).join(' · ')),
+    UI.stats({ werte: L.kampfwerte(c), waffen: c.waffen, ruestung: c.ruestung, faehigkeiten: c.faehigkeiten }, { paare: [paar('tp'), paar('gp')], uebernehmen: (n, schaden) => { form.was.value = n; if (schaden) { form.wert.value = L.wuerfelwert(schaden) ? schaden : ''; form.art.value = 'tp-'; } form.ergebnis.focus(); } }),
     c.notiz && [h('h4', {}, 'Notiz (nur SL)'), h('p', { class: 'notiz' }, c.notiz)]];
 }
 function zeichneLog() {
@@ -167,7 +179,7 @@ function effekteInhalt() {
   const an = alle.filter(x => x[1].aktiv).sort((a, b) => (a[1].rest ?? 1e9) - (b[1].rest ?? 1e9)), aus = alle.filter(x => !x[1].aktiv);
   const ereignisse = k.kaempfer.filter(c => c.art === 'ereignis').sort((a, b) => (a.nurRunde ?? 0) - (b.nurRunde ?? 0) || b.ini - a.ini);
   const zeileR = c => h('li', { class: [c.sichtbarkeit === 'unsichtbar' && 'geheim', c.nurRunde !== null && c.nurRunde < k.runde && 'vorbei'].filter(Boolean).join(' ') || null },
-    h('span', {}, '⏱ ', h('b', {}, c.name), ' ' + (c.nurRunde === null ? 'jede Runde' : 'R' + c.nurRunde) + ', Ini ' + L.iniText(c.ini), c.sichtbarkeit !== 'sichtbar' && h('small', {}, ' ' + Codebuch.sichtbarkeit[c.sichtbarkeit].lang)),
+    h('span', {}, '⏱ ', h('b', {}, c.name), ' ' + (c.nurRunde === null ? 'jede Runde' : 'R' + c.nurRunde) + ', Ini ' + L.iniText(c.ini), c.effekt && ' → ' + c.effekt.name, c.sichtbarkeit !== 'sichtbar' && h('small', {}, ' ' + Codebuch.sichtbarkeit[c.sichtbarkeit].lang)),
     h('span', { class: 'rand' }, knopf('✎', () => ereignisDialog(c), { class: 'klein', 'aria-label': 'Ereignis bearbeiten' }), knopf('✕', () => aendere(() => L.entferne(k, c.id)), { class: 'klein', 'aria-label': 'Ereignis löschen' })));
   return [h('h4', {}, 'Effekte'), an.length ? h('ul', { class: 'log' }, an.map(zeileE)) : h('p', { class: 'leer' }, 'Keine aktiven Effekte.'), aus.length > 0 && h('details', { class: 'alt' }, h('summary', {}, 'Inaktiv (' + aus.length + ')'), h('ul', { class: 'log' }, aus.map(zeileE))),
     h('h4', {}, 'Ereignisse'), ereignisse.length ? h('ul', { class: 'log' }, ereignisse.map(zeileR)) : h('p', { class: 'leer' }, 'Keine Ereignisse.')];
@@ -236,7 +248,7 @@ function sitzungDialog() {
 }
 
 /* ---------- Kampf speichern, laden, Einstellungen ---------- */
-const laden = () => UI.dateiWaehlen(d => { const neu = L.normKampf(d); aendere(() => { k = neu; }, false); gewaehlt = null; melde('Kampf geladen. Undo holt den vorherigen zurück.'); });
+const laden = () => Ablage.lade(d => { const neu = L.normKampf(d); aendere(() => { k = neu; }, false); gewaehlt = null; melde('Kampf geladen. Undo holt den vorherigen zurück.'); });
 const neu = () => frage('Neuen Kampf beginnen?', 'Der aktuelle Kampf wird geleert. Undo holt ihn zurück, solange der Tab offen ist.', () => { aendere(() => { k = { ...L.neuerKampf(), farben: k.farben, spielerEintraege: k.spielerEintraege }; }, false); gewaehlt = null; }, 'Neuer Kampf');
 function einstellungen() {
   const name = h('input', { value: k.name, maxlength: 80 }), farben = L.GRUPPEN.map(g => [g, h('input', { type: 'color', value: k.farben[g] })]);
@@ -249,6 +261,7 @@ const runde = d => aendere(() => { k.runde = Math.max(1, k.runde + d); });
 function zeichne() {
   const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null, rollt = el.ini.scrollTop;
   UI.farbenSetzen(k.farben);
+  el.ini.style.setProperty('--spalten', el.spalten.breite()); el.spalten.el.style.setProperty('--spalten', el.spalten.breite());
   el.ini.replaceChildren(...L.ordnung(k).filter(c => L.findetStatt(c, k.runde)).map(zeile), k.kaempfer.length ? '' : h('li', { class: 'leer' }, 'Noch keine Chars. Füge oben einen Char hinzu.'));
   el.ini.scrollTop = rollt;
   for (const f in INHALT) { const b = el.felder[f].inhalt, s = b.scrollTop; b.replaceChildren(...[INHALT[f]()].flat(9).filter(Boolean)); b.scrollTop = s; }
@@ -264,14 +277,15 @@ function zeichne() {
 function oeffne(ziel) {
   app = ziel;
   try { const roh = speicher.lies('kampf'); if (roh) k = L.normKampf(roh); } catch (e) { melde(e.message, 'fehler'); }
+  el.spalten = UI.spalten('sl', { token: '2.9rem', name: 'minmax(7.5rem,1.6fr)', tp: '6.3rem', gp: '6.1rem', zustand: 'minmax(4.6rem,1fr)', ausruestung: 'minmax(4.8rem,.8fr)', ini: '3.6rem', sicht: '6.6rem' }, '1.6rem', () => plane());
   el.ini = h('ol', { class: 'ini' }); el.runde = h('strong', {}); el.dran = h('span', { class: 'dran' }); el.netz = knopf('', sitzungDialog, { class: 'netz' });
   el.undo = knopf('Undo', undo, { title: 'Strg+Z' }); el.redo = knopf('Redo', redo, { title: 'Strg+Y oder Strg+Umschalt+Z' });
   const trenner = h('div', { class: 'griff laengs', title: 'Breite ändern' });
   ziehen(trenner, () => m => { const r = el.raster.getBoundingClientRect(); layout.links = Math.min(80, Math.max(30, (m.clientX - r.left) / r.width * 100)); layoutAnwenden(); });
-  el.raster = h('div', { class: 'raster' }, h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (gewaehlt && !e.target.closest('.zeile') && e.target.isConnected) { gewaehlt = null; plane(); } } }, el.ini), aktionsformular()), trenner, h('div', { class: 'rechts' }, felderBauen()));
+  el.raster = h('div', { class: 'raster' }, h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (gewaehlt && !e.target.closest('.zeile,.legende') && e.target.isConnected) { gewaehlt = null; plane(); } } }, el.spalten.el, el.ini), aktionsformular()), trenner, h('div', { class: 'rechts' }, felderBauen()));
   app.replaceChildren(h('div', { class: 'sl' },
     h('header', { class: 'kopf' }, knopf('+ Char', neuerChar), knopf('Char-DB', () => CharDb.oeffne((v, n, ini) => { const c = aendere(() => L.inKampf(k, v, n, ini)); melde(c.map(x => x.name + ' (Ini ' + x.ini + ')').join(', ') + ' hinzugefügt.'); })), knopf('+ Ereignis', () => ereignisDialog(null)),
-      h('span', { class: 'gruppe' }, knopf('Speichern', () => UI.herunterladen('kampf_' + UI.dateiname(k.name || 'ebeaea') + '.json', k), { title: 'Kampf als JSON-Datei herunterladen' }), knopf('Laden', laden), knopf('Neu', neu)), h('span', { class: 'gruppe' }, el.undo, el.redo),
+      h('span', { class: 'gruppe' }, knopf('Speichern', () => Ablage.speichere(k), { title: 'Kampf als Datei sichern: im Session-Ordner, sonst als Download' }), knopf('Laden', laden), knopf('Neu', neu)), h('span', { class: 'gruppe' }, el.undo, el.redo),
       h('span', { class: 'gruppe rundenwahl' }, knopf('-1', () => runde(-1), { 'aria-label': 'Runde zurück' }), el.runde, knopf('+1', () => runde(1), { 'aria-label': 'Runde vor' })),
       h('span', { class: 'gruppe' }, el.netz, knopf('Spielerfenster', () => window.open(location.href.split('#')[0] + '#tisch', 'cm-tisch', 'width=1100,height=750'), { title: 'Für den zweiten Bildschirm' }), knopf('⚙', einstellungen, { 'aria-label': 'Einstellungen' }))),
     el.raster, h('footer', { class: 'fuss' }, knopf('‹ Vorheriger Zug', voriger, { title: 'Taste V' }), el.dran, knopf('Nächster Zug ›', naechster, { class: 'haupt', title: 'Taste N' }))));

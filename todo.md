@@ -41,25 +41,25 @@ Verbindung, Bug:
 
 # ToDos 31.12.2026, Feedback Engelhard (Chris)
 
-- [ ] Tokens neben Namen für Verbindung zwischen Eintrag und Token auf Battlemap (Foto, KI, SVG generieren); Tokenauswahl + Zahlauswahl
+- [x] Tokens neben Namen für Verbindung zwischen Eintrag und Token auf Battlemap (Foto, KI, SVG generieren); Tokenauswahl + Zahlauswahl
 	+ Tokensymbole: Gekreuzte Schwerter, Gekreuzte Speere, Totenköpfe
-- [ ] Legende für Ini-Reihenfolge Einträge
-- [ ] Reihenfolge Einträge: änderbar in der Legende (Ini default weiter hinten); Token default am Anfang, danach Name
-- [ ] Typ weg, wird ersetzt durch Token
+- [x] Legende für Ini-Reihenfolge Einträge
+- [x] Reihenfolge Einträge: änderbar in der Legende (Ini default weiter hinten); Token default am Anfang, danach Name
+- [x] Typ weg, wird ersetzt durch Token
 - [x] Rüstungsbezeichnungen vereinheitlicht: Schutzwert = Handeln + Rüstungswert.
-- [ ] Änderung: SW gilt immer, wenn kampffähig (nicht limitiert auf ersten Angriff pro Runde. Der Handelnwert wird immer reingerechnet, außer ein Char ist handlungsunfähig.)
-- [ ] 0 TP = tot, bewusstlos streichen
-- [ ] Rüstung: Slot: Kopf, Rumpf, Arme, Beine, Mantel, Schild (Slot kann angezeigt werden auch ohne sichtbare "Werte")
-- [ ] Langfristig: DB mit Drop-Down zum hinzufügen (für Rüstungen und Waffen)
-- [ ] Waffen: wie bei Rüstungen, Kategorien: Schwerter, Äxte, Hämmer, Stäbe, Bögen, Armbrüste, Schleudern, Schusswaffen, Sonstiges
-- [ ] Waffen- und Rüstungseigenschaften in Kurzregeln ergänzen und im Combat Manager auswählbar machen sowie Tooltips erstellen
-- [ ] Waffen: Kombioption mehrere AW und Schäden
-- [ ] Tot besser visuell erkennbar machen (hintergrundfarbe der Zeile durchsichtig)
-- [ ] Ereignisse sollen auchEffekte
-- [ ] Würfelangaben statt Zahlenwerte z.B. bei TP Schaden
-- Ini-Übersicht: Waffen-Emoji, Rüstung-leicht/mittel/schwer (RW: 1 bis 10 leicht; 11 bis 20 mittel; 21+ schwer )
+- [x] Änderung: SW gilt immer, wenn kampffähig (nicht limitiert auf ersten Angriff pro Runde. Der Handelnwert wird immer reingerechnet, außer ein Char ist handlungsunfähig.)
+- [x] 0 TP = tot, bewusstlos streichen
+- [x] Rüstung: Slot: Kopf, Rumpf, Arme, Beine, Mantel, Schild (Slot kann angezeigt werden auch ohne sichtbare "Werte")
+- [x] Langfristig: DB mit Drop-Down zum hinzufügen (für Rüstungen und Waffen)
+- [x] Waffen: wie bei Rüstungen, Kategorien: Schwerter, Äxte, Hämmer, Stäbe, Bögen, Armbrüste, Schleudern, Schusswaffen, Sonstiges
+- [x] Waffen- und Rüstungseigenschaften in Kurzregeln ergänzen und im Combat Manager auswählbar machen sowie Tooltips erstellen
+- [x] Waffen: Kombioption mehrere AW und Schäden
+- [x] Tot besser visuell erkennbar machen (hintergrundfarbe der Zeile durchsichtig)
+- [x] Ereignisse sollen auch Effekte (Nachtrag: umgesetzt als "können einen Effekt auslösen")
+- [x] Würfelangaben statt Zahlenwerte z.B. bei TP Schaden
+- [x] Ini-Übersicht: Waffen-Emoji, Rüstung-leicht/mittel/schwer (RW: 1 bis 10 leicht; 11 bis 20 mittel; 21+ schwer )
 
-- Waffentypen einführen, "Typ" sollte bei Waffen im Combat Manager dran kommen. Die Waffenkategorien sind:
+- [x] Waffentypen einführen, "Typ" sollte bei Waffen im Combat Manager dran kommen. Die Waffenkategorien sind:
 	+ Dolche & Schwerter
 	+ Äxte und Hämmer
 	+ Stangenwaffen
@@ -71,11 +71,7 @@ Verbindung, Bug:
 	+ Schusswaffen
 	+ Sonstiges, Fernkampf
 
-
-
-
-
-
-
-
-
+Offen aus der Umsetzung:
+- [ ] Tokens: Platzhalter durch Zeichnungen nach dem Referenzbild (Holz-Tokens) ersetzen
+- [ ] Waffen- und Rüstungseigenschaften in `kurzregeln.md` sind ein Entwurf und müssen abgestimmt werden
+- [ ] Werte in `docs/data/waffen-db.json` und `ruestung-db.json` sind Beispielwerte

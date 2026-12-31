@@ -79,7 +79,9 @@ function markdown(md) {
   return aus;
 }
 function farbenSetzen(f) { for (const g of Logik.GRUPPEN) if (f && /^#[0-9a-f]{6}$/i.test(f[g])) document.documentElement.style.setProperty('--' + g, f[g]); }
-const typZeichen = typen => typen.map(t => Codebuch.typen[t] && h('span', { class: 'typ', role: 'img', title: Codebuch.typen[t].lang, 'aria-label': Codebuch.typen[t].lang }, Codebuch.typen[t].zeichen));
+/* Waffen-Emojis und Rüstungsklasse für die Ini-Reihenfolge */
+const zeichen = k => { const w = Codebuch.waffenkategorien[k]; return w && h('span', { role: 'img', title: w.lang, 'aria-label': w.lang }, w.zeichen); };
+const ausruestung = a => h('span', { class: 'ausruestung' }, a && a.waffen.map(zeichen), a && a.klasse && h('small', { title: 'Rüstung ' + a.klasse + ' (' + Codebuch.ruestungsklassen[a.klasse] + ')' }, '🛡️\u202f' + a.klasse));
 
 /* Farbstreifen am linken Rand, mit Gruppe als Tooltip */
 const streifen = gruppe => h('span', { class: 'streifen', role: 'img', title: Codebuch.gruppen[gruppe] || 'unbekannt', 'aria-label': Codebuch.gruppen[gruppe] || 'unbekannt' });
@@ -101,5 +103,5 @@ const tippGemeint = e => !!e.pointerType && e.pointerType !== 'mouse' && !!e.tar
 // Tooltips gibt es auf Touchscreens nicht, dort zeigt Antippen den Text
 document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { const t = e.target.closest('[data-tipp]'); if (t) melde(t.dataset.tipp); } });
 
-window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, typZeichen, streifen, zustand, logFuellen, logHaften, tippGemeint };
+window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, zeichen, ausruestung, streifen, zustand, logFuellen, logHaften, tippGemeint };
 })();

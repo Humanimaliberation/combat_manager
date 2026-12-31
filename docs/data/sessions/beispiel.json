@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 3,
+  "art": "kampf",
+  "name": "Beispielkampf",
+  "runde": 1,
+  "amZug": "x9508b06550c4",
+  "farben": {
+    "sc": "#3f7fe0",
+    "verbuendet": "#a5dbff",
+    "gegner": "#f0862a"
+  },
+  "spielerEintraege": true,
+  "kaempfer": [
+    {
+      "id": "x74f7bbbaf4a3",
+      "name": "Magierin",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Magiewirker"
+      ],
+      "token": {
+        "symbol": "stern",
+        "nummer": null
+      },
+      "waffen": [
+        {
+          "name": "Kampfstab",
+          "kategorie": "nahkampf",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 40,
+              "schaden": "3W10"
+            }
+          ],
+          "eigenschaften": [
+            "Zweihändig",
+            "Schützend"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Solmarrs",
+          "wert": 60,
+          "hinweis": ""
+        },
+        {
+          "name": "Magierrüstung",
+          "wert": null,
+          "hinweis": "10 R"
+        }
+      ],
+      "ruestung": [
+        {
+          "name": "Reisemantel",
+          "slot": "mantel",
+          "rw": 1,
+          "meisterhaft": false,
+          "eigenschaften": [
+            "Wärmend"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "farbe": null,
+      "notiz": "Beispielwerte",
+      "tp": 100,
+      "tpMax": 100,
+      "gp": 100,
+      "gpMax": 100,
+      "handeln": 35,
+      "ruestungswert": null,
+      "ruestungsmalus": null,
+      "art": "char",
+      "ini": 42,
+      "nurRunde": null,
+      "handlungsunfaehig": false,
+      "effekt": null,
+      "ausgeloest": null,
+      "sichtbarkeit": "sichtbar",
+      "zeige": {
+        "zustand": true,
+        "werte": true,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": true
+      }
+    },
+    {
+      "id": "xa107ddc48d70",
+      "name": "Speerträgerin",
+      "gruppe": "verbuendet",
+      "kategorien": [
+        "NSC",
+        "Kämpfer:innen (Nah)"
+      ],
+      "token": {
+        "symbol": "speere",
+        "nummer": 1
+      },
+      "waffen": [
+        {
+          "name": "Wurfspeer",
+          "kategorie": "hybrid",
+          "angriffe": [
+            {
+              "name": "Stoß",
+              "wert": 60,
+              "schaden": "4W10"
+            },
+            {
+              "name": "Wurf",
+              "wert": 50,
+              "schaden": "5W10"
+            }
+          ],
+          "eigenschaften": [
+            "Werfbar"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Einschüchtern",
+          "wert": 40,
+          "hinweis": ""
+        }
+      ],
+      "ruestung": [
+        {
+          "name": "Lederkappe",
+          "slot": "kopf",
+          "rw": 2,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Lederwams",
+          "slot": "rumpf",
+          "rw": 5,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Rundschild",
+          "slot": "schild",
+          "rw": 6,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "farbe": null,
+      "notiz": "Beispielwerte",
+      "tp": 110,
+      "tpMax": 110,
+      "gp": 80,
+      "gpMax": 80,
+      "handeln": 45,
+      "ruestungswert": null,
+      "ruestungsmalus": null,
+      "art": "char",
+      "ini": 47,
+      "nurRunde": null,
+      "handlungsunfaehig": false,
+      "effekt": null,
+      "ausgeloest": null,
+      "sichtbarkeit": "sichtbar",
+      "zeige": {
+        "zustand": true,
+        "werte": true,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": true
+      }
+    },
+    {
+      "id": "xd73d4946e085",
+      "name": "Wachmann 1",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Kämpfer:innen (Fern)"
+      ],
+      "token": {
+        "symbol": "pfeile",
+        "nummer": 1
+      },
+      "waffen": [
+        {
+          "name": "Kurzbogen",
+          "kategorie": "bogen",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 55,
+              "schaden": "5W10"
+            }
+          ],
+          "eigenschaften": [
+            "Zweihändig"
+          ],
+          "hinweis": ""
+        },
+        {
+          "name": "Dolch",
+          "kategorie": "klingen",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 45,
+              "schaden": "3W10"
+            }
+          ],
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [],
+      "ruestung": [
+        {
+          "name": "Eisenhelm",
+          "slot": "kopf",
+          "rw": 4,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Kettenhemd",
+          "slot": "rumpf",
+          "rw": 9,
+          "meisterhaft": false,
+          "eigenschaften": [
+            "Laut"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "farbe": null,
+      "notiz": "Beispielwerte",
+      "tp": 125,
+      "tpMax": 125,
+      "gp": null,
+      "gpMax": null,
+      "handeln": 40,
+      "ruestungswert": null,
+      "ruestungsmalus": null,
+      "art": "char",
+      "ini": 38,
+      "nurRunde": null,
+      "handlungsunfaehig": false,
+      "effekt": null,
+      "ausgeloest": null,
+      "sichtbarkeit": "sichtbar",
+      "zeige": {
+        "zustand": true,
+        "werte": false,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": false
+      }
+    },
+    {
+      "id": "x684bd04abe95",
+      "name": "Wachmann 2",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Kämpfer:innen (Fern)"
+      ],
+      "token": {
+        "symbol": "pfeile",
+        "nummer": 2
+      },
+      "waffen": [
+        {
+          "name": "Kurzbogen",
+          "kategorie": "bogen",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 55,
+              "schaden": "5W10"
+            }
+          ],
+          "eigenschaften": [
+            "Zweihändig"
+          ],
+          "hinweis": ""
+        },
+        {
+          "name": "Dolch",
+          "kategorie": "klingen",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 45,
+              "schaden": "3W10"
+            }
+          ],
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [],
+      "ruestung": [
+        {
+          "name": "Eisenhelm",
+          "slot": "kopf",
+          "rw": 4,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Kettenhemd",
+          "slot": "rumpf",
+          "rw": 9,
+          "meisterhaft": false,
+          "eigenschaften": [
+            "Laut"
+          ],
+          "hinweis": ""
+        }
+      ],
+      "farbe": null,
+      "notiz": "Beispielwerte",
+      "tp": 125,
+      "tpMax": 125,
+      "gp": null,
+      "gpMax": null,
+      "handeln": 40,
+      "ruestungswert": null,
+      "ruestungsmalus": null,
+      "art": "char",
+      "ini": 36,
+      "nurRunde": null,
+      "handlungsunfaehig": false,
+      "effekt": null,
+      "ausgeloest": null,
+      "sichtbarkeit": "sichtbar",
+      "zeige": {
+        "zustand": true,
+        "werte": false,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": false
+      }
+    },
+    {
+      "id": "x9508b06550c4",
+      "name": "Schattenwesen",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Mystische Kreaturen"
+      ],
+      "token": {
+        "symbol": "totenkopf",
+        "nummer": 1
+      },
+      "waffen": [],
+      "faehigkeiten": [
+        {
+          "name": "Dunkelheit",
+          "wert": 60,
+          "hinweis": "4 R, Fläche"
+        }
+      ],
+      "ruestung": [],
+      "farbe": null,
+      "notiz": "Beispielwerte",
+      "tp": 80,
+      "tpMax": 80,
+      "gp": null,
+      "gpMax": null,
+      "handeln": 45,
+      "ruestungswert": null,
+      "ruestungsmalus": null,
+      "art": "char",
+      "ini": 50,
+      "nurRunde": null,
+      "handlungsunfaehig": false,
+      "effekt": null,
+      "ausgeloest": null,
+      "sichtbarkeit": "anonym",
+      "zeige": {
+        "zustand": true,
+        "werte": false,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": false
+      }
+    },
+    {
+      "id": "x6c614248b214",
+      "name": "Nebel zieht auf",
+      "gruppe": "gegner",
+      "kategorien": [],
+      "token": null,
+      "waffen": [],
+      "faehigkeiten": [],
+      "ruestung": [],
+      "farbe": null,
+      "notiz": "",
+      "tp": null,
+      "tpMax": null,
+      "gp": null,
+      "gpMax": null,
+      "handeln": null,
+      "ruestungswert": null,
+      "ruestungsmalus": null,
+      "art": "ereignis",
+      "ini": 40,
+      "nurRunde": 2,
+      "handlungsunfaehig": false,
+      "effekt": {
+        "name": "Schlechte Sicht",
+        "dauer": 3,
+        "ziele": [],
+        "flaeche": true,
+        "kommentar": ""
+      },
+      "ausgeloest": null,
+      "sichtbarkeit": "unsichtbar",
+      "zeige": {
+        "zustand": true,
+        "werte": false,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": false
+      }
+    }
+  ],
+  "effekte": [],
+  "log": []
+}

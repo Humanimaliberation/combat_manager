@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const { h, knopf, feld, auswahl, dialog, melde } = UI, F = Codebuch.felder;
-let db = Logik.normDb({ chars: [] });
+let db = Logik.normDb(VORGABEN.chars); // gilt, bis im Browser eine eigene Char-DB liegt
 try { const roh = UI.speicher.lies('db'); if (roh) db = Logik.normDb(roh); } catch (e) { melde(e.message, 'fehler'); }
 const sichere = () => UI.speicher.schreib('db', db);
 
@@ -27,11 +27,15 @@ function formular(c, { imKampf = false, titel, fertig }) {
   ein.gruppe = auswahl(Object.entries(Codebuch.gruppen), c.gruppe);
   ein.notiz = h('textarea', { rows: 3 }); ein.notiz.value = c.notiz;
   const haken = (optionen, gewaehlt) => { const el = optionen.map(([w, t]) => h('label', { class: 'haken' }, h('input', { type: 'checkbox', value: w, checked: gewaehlt.includes(w) }), t)); return { el, lies: () => el.map(l => l.firstChild).filter(i => i.checked).map(i => i.value) }; };
-  const typen = haken(Object.entries(Codebuch.typen).map(([k, t]) => [k, t.zeichen + ' ' + t.lang]), c.typen);
+  const token = UI.tokenwahl(c.token);
   const kategorien = haken([...new Set([...Codebuch.kategorien, ...c.kategorien])].map(k => [k, k]), c.kategorien);
-  const waffen = listeneditor('Waffen', c.waffen, [['name', 'Name'], ['wert', 'AW', 'kurz'], ['schaden', 'Schaden', 'kurz'], ['hinweis', 'Anmerkung']]);
+  const waffen = Ausruestung.editor('waffen', c.waffen), ruestung = Ausruestung.editor('ruestung', c.ruestung, { titel: 'Rüstung (RM wird berechnet: RW/3, meisterhaft RW/6)' });
   const faehigkeiten = listeneditor('Fertigkeiten und Zauber', c.faehigkeiten, [['name', 'Name'], ['wert', 'FW', 'kurz'], ['hinweis', 'Anmerkung']]);
-  const ruestung = listeneditor('Rüstung (RM wird berechnet: RW/3, meisterhaft RW/6)', c.ruestung, [['name', 'Rüstungsteil'], ['rw', 'RW', 'kurz'], ['meisterhaft', 'meisterhaft', 'haken']]);
+  const unfaehig = h('input', { type: 'checkbox', checked: !!c.handlungsunfaehig }), summe = h('p', { class: 'hinweis' });
+  const rechne = () => {
+    const w = Logik.kampfwerte(Logik.normKaempfer({ ...c, handlungsunfaehig: unfaehig.checked, ruestung: ruestung.lies(), ...Object.fromEntries(['tp', 'gp', 'handeln', 'ruestungswert', 'ruestungsmalus'].map(k => [k, ein[k].value])) }));
+    summe.textContent = 'Zusammen mit den Rüstungsteilen: RW ' + (w.ruestungswert ?? '–') + ', RM ' + (w.ruestungsmalus ?? '–') + ', SW ' + (w.sw ?? '–') + '. Leere Felder gelten als unbekannt, nicht als 0.';
+  };
   const eigene = h('input', { type: 'checkbox', checked: !!c.farbe }), farbe = h('input', { type: 'color', value: c.farbe || Logik.STANDARDFARBEN[c.gruppe], 'aria-label': 'Farbe', oninput: () => { eigene.checked = true; } });
   const zeige = {}, beruehrt = new Set();
   if (imKampf) for (const z of Logik.ZEIGE) zeige[z] = h('input', { type: 'checkbox', checked: c.zeige[z], onchange: () => beruehrt.add(z) });
@@ -40,15 +44,16 @@ function formular(c, { imKampf = false, titel, fertig }) {
     const s = Logik.standardZeige(ein.gruppe.value);
     if (imKampf) for (const z of Logik.ZEIGE) if (!beruehrt.has(z)) zeige[z].checked = s[z];
   });
-  dialog(titel, [
+  const d = dialog(titel, [
     h('div', { class: 'reihe' }, feld('Name', ein.name), feld('Gruppe', ein.gruppe), h('label', { class: 'haken' }, eigene, 'Eigene Farbe ', farbe), imKampf && zahlfeld('ini')),
     h('div', { class: 'reihe' }, ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungswert', 'ruestungsmalus'].map(zahlfeld)),
-    h('p', { class: 'hinweis' }, 'Leere Felder gelten als unbekannt, nicht als 0.'),
-    h('fieldset', {}, h('legend', {}, 'Typ'), typen.el), waffen.el, ruestung.el, faehigkeiten.el,
+    summe, imKampf && h('label', { class: 'haken', title: 'Dann zählt beim SW nur der Rüstungswert.' }, unfaehig, 'handlungsunfähig (z.B. gefesselt)'), token.el, waffen.el, ruestung.el, faehigkeiten.el,
     imKampf && h('fieldset', {}, h('legend', {}, 'Für Spieler:innen sichtbar'), Logik.ZEIGE.map(z => h('label', { class: 'haken' }, zeige[z], Codebuch.zeige[z])), h('p', { class: 'hinweis' }, 'Ohne „Werte und Zahlen“ sehen Spieler:innen von Waffen, Rüstung und Fertigkeiten nur die Namen.')),
     h('fieldset', {}, h('legend', {}, 'Kategorien'), kategorien.el), feld(F.notiz.lang, ein.notiz),
   ], () => {
-    const n = { ...c, name: ein.name.value.trim(), gruppe: ein.gruppe.value, notiz: ein.notiz.value, typen: typen.lies(), kategorien: kategorien.lies(), waffen: waffen.lies(), faehigkeiten: faehigkeiten.lies(), ruestung: ruestung.lies(), farbe: eigene.checked ? farbe.value : null };
+    const t0 = token.lies();
+    if (t0 === undefined) return false;
+    const n = { ...c, name: ein.name.value.trim(), gruppe: ein.gruppe.value, notiz: ein.notiz.value, token: t0, handlungsunfaehig: unfaehig.checked, kategorien: kategorien.lies(), waffen: waffen.lies(), faehigkeiten: faehigkeiten.lies(), ruestung: ruestung.lies(), farbe: eigene.checked ? farbe.value : null };
     for (const k of ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungswert', 'ruestungsmalus', ...(imKampf ? ['ini'] : [])]) {
       const t = ein[k].value.trim();
       if (t && Logik.zahl(t) === null) { melde(F[k].kurz + ' muss eine Zahl sein.', 'fehler'); ein[k].focus(); return false; }
@@ -57,6 +62,9 @@ function formular(c, { imKampf = false, titel, fertig }) {
     if (imKampf) n.zeige = Object.fromEntries(Logik.ZEIGE.map(z => [z, zeige[z].checked]));
     return fertig(imKampf ? Logik.normKaempfer(n) : Logik.normChar(n));
   });
+  d.classList.add('breit');
+  for (const x of ['input', 'click', 'change']) d.addEventListener(x, () => { if (d.isConnected) rechne(); });
+  rechne();
 }
 
 function speichereChar(c) {
@@ -76,7 +84,7 @@ function oeffne(inDenKampf) {
     listeEl.replaceChildren(...treffer.map(c => {
       const anzahl = h('input', { type: 'number', min: 1, max: 30, value: 1, class: 'kurz', 'aria-label': 'Anzahl ' + c.name });
       const ini = h('input', { class: 'kurz', placeholder: 'würfeln', 'aria-label': 'Ini ' + c.name, title: 'Leer lassen, um 1W10 + Handeln - RM zu würfeln' });
-      return h('li', { class: 'zeile ' + c.gruppe }, h('span', { class: 'name' }, c.name, ' ', UI.typZeichen(c.typen), h('small', {}, ' ' + c.kategorien.join(', '))),
+      return h('li', { class: 'zeile ' + c.gruppe }, h('span', { class: 'name' }, UI.token(c.token), c.name, ' ', UI.ausruestung({ waffen: Logik.waffenarten(c), klasse: Logik.ruestungsklasse(c) }), h('small', {}, ' ' + c.kategorien.join(', '))),
         h('span', { class: 'reihe' }, h('label', {}, 'Anzahl ', anzahl), h('label', {}, 'Ini ', ini),
           knopf('In den Kampf', () => {
             if (ini.value.trim() && Logik.zahl(ini.value) === null) { melde('Ini muss eine Zahl sein.', 'fehler'); return; }
@@ -90,13 +98,15 @@ function oeffne(inDenKampf) {
   }
   const importiere = d => {
     const einzeln = d && !Array.isArray(d) && !d.chars && typeof d.name === 'string' && !d.kaempfer;
-    const neu = einzeln ? [Logik.normChar(d)] : Logik.normDb(d).chars;
+    const neu = einzeln ? [Logik.ohneDoppelt(Logik.normChar(d), d.schemaVersion)] : Logik.normDb(d).chars;
     for (const c of neu) { const i = db.chars.findIndex(x => x.id === c.id); if (i >= 0) db.chars[i] = c; else db.chars.push(c); }
     sichere(); zeichne(); melde(neu.length + (neu.length === 1 ? ' Char' : ' Chars') + ' importiert. Einträge mit gleicher ID wurden ersetzt.');
   };
   dialog('Char-Datenbank', [
     h('div', { class: 'reihe' }, suche, knopf('+ Neuer Char', () => formular(Logik.normChar({}), { titel: 'Neuer Char', fertig: n => { db.chars.push(n); sichere(); zeichne(); } }), { class: 'haupt' }),
-      knopf('Importieren', () => UI.dateiWaehlen(importiere)), knopf('DB exportieren', () => UI.herunterladen('db_chars.json', db))),
+      knopf('Importieren', () => UI.dateiWaehlen(importiere)), knopf('DB exportieren', () => UI.herunterladen('db_chars.json', db)),
+      knopf('Beispiele laden', () => importiere(VORGABEN.chars), { title: 'Beispiel-Chars ergänzen, eigene bleiben erhalten' }),
+      h('span', { class: 'gruppe' }, knopf('Waffen-DB', () => Ausruestung.oeffne('waffen')), knopf('Rüstungs-DB', () => Ausruestung.oeffne('ruestung')))),
     filterEl, listeEl, h('p', { class: 'hinweis' }, 'Die Char-DB liegt nur in diesem Browser. Exportiere sie regelmäßig als Datei.')]).classList.add('breit');
   zeichne();
 }

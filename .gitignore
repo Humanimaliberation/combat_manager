@@ -2,6 +2,8 @@
 kampf_*.json
 char_*.json
 db_*.json
-!beispiele/*.json
+# Session-Ordner: nur das Beispiel gehört ins Repo
+docs/data/sessions/*
+!docs/data/sessions/beispiel.json
 # patches ignorieren
 patches/

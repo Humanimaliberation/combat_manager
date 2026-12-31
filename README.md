@@ -17,9 +17,9 @@ Es kann eine Online-Variante und eine Offline-Variante genutzt werden.
 2. Als **SL** eine Session via "_Kampf leiten (SL)_" starten. 
   + a) **Am Tisch**: Mit "_Spielerfenster_" eine zweite Ansicht für **Spieler:innen** öffnen. (Rein Offline!)
   + b) **Remote** (vgl. Abschnitt [Verbindung](#verbindung)): als **SL** eine "_Session öffnen_", als **Spieler:in** der geöffneten online Session beitreten (mit Raum und Passwort). (Online!)
-3. **Ausprobieren**: Beispiele (Session, Char-DB, Einzelcharaktere) laden. Herumexperimentieren.
+3. **Ausprobieren**: Die Char-DB ist mit Beispielen vorgeladen, einen Beispielkampf gibt es unter "_Laden_". Herumexperimentieren.
 
-Feedback und Anregngen bitte als Issues und Request Anfragen via Github. Danke.
+Feedback und Anregungen bitte als Issues und Request Anfragen via Github. Danke.
 
 ### Verbindung
 
@@ -47,9 +47,19 @@ Kampf und Char-DB liegen nur im Browser der SL. Mit "Speichern" und "DB exportie
 als JSON-Datei gesichert. Diese Dateien gehören nicht in das öffentliche Repository
 (`.gitignore` schließt `kampf_*.json`, `char_*.json` und `db_*.json` aus).
 
+Der Ordner `docs/data/` enthält die Vorgaben. Er liegt in `docs/`, weil GitHub Pages nur diesen Ordner ausliefert:
+
+- `char-db.json`, `waffen-db.json`, `ruestung-db.json`: werden beim ersten Start geladen.
+  Eigene Änderungen im Browser haben danach Vorrang und werden nicht überschrieben.
+- `sessions/`: Vorschlag für den Session-Ordner. Im Repository liegt dort nur `beispiel.json`,
+  alles andere schließt `.gitignore` aus.
+
+In Chrome und Edge (am Computer) lässt sich unter "Laden" einmal ein Session-Ordner wählen. "Speichern" schreibt dann
+direkt hinein und "Laden" listet seine Dateien auf. Andere Browser speichern per Download.
+
 Für die Entwicklung:
 - Tests: `node --test`
-- Nach Änderungen an `kurzregeln.md`: `node werkzeuge/kurzregeln-einbetten.js`
+- Nach Änderungen an `kurzregeln.md` oder `docs/data/`: `node werkzeuge/einbetten.js`
 - `docs/js/logik.js` enthält die Regeln, `docs/js/netz.js` und `docs/js/mqtt.js` die Verbindung, `docs/js/codebuch.js` Begriffe und Tooltips.
 
 ## Abkürzungen
@@ -102,7 +112,7 @@ nach Anzeigefeldern:
 - Die SL kann Informationen verbergen, z.B. so, dass Spieler:innen nur sehen, dass bei
   diesem Ini-Wert ein Char dran ist, aber nicht, wer das ist oder welche Eigenschaften er hat.
 - Sichtbarkeit je Char: "sichtbar", "anonym" ("???" mit Ini) oder "ganz unsichtbar".
-- Log und Effekte veSWeisen auf den Char. Wird er von "anonym" auf "sichtbar" gestellt,
+- Log und Effekte verweisen auf den Char. Wird er von "anonym" auf "sichtbar" gestellt,
   erscheint sein Name auch in älteren Einträgen.
 
 ### Effekte
@@ -117,7 +127,12 @@ Farben sind wählbar. Die Voreinstellung vermeidet Rot gegen Grün:
 - Verbündete: hellblau
 - Gegner: orange, später optional abgestuft nach Schwierigkeitsgrad
 
-Der Typ (Nahkampf, Fernkampf, Magie, Heilung, Heimlich, Boss, ...) wird als Symbol angezeigt.
+### Tokens und Spalten
+
+Jeder Eintrag kann ein Token (Symbol und Nummer) passend zur Figur auf der Battle Map haben. Gegner bekommen
+nummerierte Standard-Tokens, deren große Ansicht (Maus darauf oder antippen) zusätzlich einen Totenkopf zeigt.
+Die Zeichnungen in `docs/js/token.js` sind Platzhalter.
+Die Kopfzeile der Ini-Reihenfolge benennt die Spalten. Sie lassen sich ziehen oder mit den Pfeiltasten verschieben.
 
 ### Ideen für später
 

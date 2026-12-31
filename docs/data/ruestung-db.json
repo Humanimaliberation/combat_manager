@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 3,
+  "art": "ruestung-db",
+  "ruestung": [
+    {
+      "name": "Lederkappe",
+      "slot": "kopf",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Eisenhelm",
+      "slot": "kopf",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Lederwams",
+      "slot": "rumpf",
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Kettenhemd",
+      "slot": "rumpf",
+      "rw": 9,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Laut"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Plattenharnisch",
+      "slot": "rumpf",
+      "rw": 14,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Laut",
+        "Hinderlich"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Meisterhafter Harnisch",
+      "slot": "rumpf",
+      "rw": 14,
+      "meisterhaft": true,
+      "eigenschaften": [
+        "Laut"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Armschienen",
+      "slot": "arme",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Beinschienen",
+      "slot": "beine",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Reisemantel",
+      "slot": "mantel",
+      "rw": 1,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Wärmend"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Rundschild",
+      "slot": "schild",
+      "rw": 6,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Turmschild",
+      "slot": "schild",
+      "rw": 10,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Hinderlich"
+      ],
+      "hinweis": ""
+    }
+  ]
+}
