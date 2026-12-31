@@ -61,8 +61,7 @@ Verteidigung:
 Typischer Schaden: 5W10
 
 Zustände bei niedrigen TP/GP:
-- 0 TP oder weniger: bewusstlos
-- -10 TP oder weniger: tot
+- 0 TP oder weniger: tot
 - 0 GP: kampfunfähig (z.B. Flucht oder Schockstarre, SL entscheidet)
 
 Dauer von Effekten: 

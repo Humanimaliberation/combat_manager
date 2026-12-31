@@ -1,5 +1,9 @@
 # combat_manager
 
+## Demo
+
+Interaktive Demo über Github Pages: [Demo-Link](https://humanimaliberation.github.io/combat_manager)
+
 ## Prototyp benutzen
 
 Der Combat Manager ist eine statische Seite in `docs/`. Niemand muss etwas installieren.
