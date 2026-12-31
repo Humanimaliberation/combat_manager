@@ -31,7 +31,7 @@ function formular(c, { imKampf = false, titel, fertig }) {
   const kategorien = haken([...new Set([...Codebuch.kategorien, ...c.kategorien])].map(k => [k, k]), c.kategorien);
   const waffen = listeneditor('Waffen', c.waffen, [['name', 'Name'], ['wert', 'AW', 'kurz'], ['schaden', 'Schaden', 'kurz'], ['hinweis', 'Anmerkung']]);
   const faehigkeiten = listeneditor('Fertigkeiten und Zauber', c.faehigkeiten, [['name', 'Name'], ['wert', 'FW', 'kurz'], ['hinweis', 'Anmerkung']]);
-  const ruestung = listeneditor('Rüstung (RM wird berechnet: RB/3, meisterhaft RB/6)', c.ruestung, [['name', 'Rüstungsteil'], ['rb', 'RB', 'kurz'], ['meisterhaft', 'meisterhaft', 'haken']]);
+  const ruestung = listeneditor('Rüstung (RM wird berechnet: RW/3, meisterhaft RW/6)', c.ruestung, [['name', 'Rüstungsteil'], ['rw', 'RW', 'kurz'], ['meisterhaft', 'meisterhaft', 'haken']]);
   const eigene = h('input', { type: 'checkbox', checked: !!c.farbe }), farbe = h('input', { type: 'color', value: c.farbe || Logik.STANDARDFARBEN[c.gruppe], 'aria-label': 'Farbe', oninput: () => { eigene.checked = true; } });
   const zeige = {}, beruehrt = new Set();
   if (imKampf) for (const z of Logik.ZEIGE) zeige[z] = h('input', { type: 'checkbox', checked: c.zeige[z], onchange: () => beruehrt.add(z) });
@@ -42,14 +42,14 @@ function formular(c, { imKampf = false, titel, fertig }) {
   });
   dialog(titel, [
     h('div', { class: 'reihe' }, feld('Name', ein.name), feld('Gruppe', ein.gruppe), h('label', { class: 'haken' }, eigene, 'Eigene Farbe ', farbe), imKampf && zahlfeld('ini')),
-    h('div', { class: 'reihe' }, ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungsbonus', 'ruestungsmalus'].map(zahlfeld)),
+    h('div', { class: 'reihe' }, ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungswert', 'ruestungsmalus'].map(zahlfeld)),
     h('p', { class: 'hinweis' }, 'Leere Felder gelten als unbekannt, nicht als 0.'),
     h('fieldset', {}, h('legend', {}, 'Typ'), typen.el), waffen.el, ruestung.el, faehigkeiten.el,
     imKampf && h('fieldset', {}, h('legend', {}, 'Für Spieler:innen sichtbar'), Logik.ZEIGE.map(z => h('label', { class: 'haken' }, zeige[z], Codebuch.zeige[z])), h('p', { class: 'hinweis' }, 'Ohne „Werte und Zahlen“ sehen Spieler:innen von Waffen, Rüstung und Fertigkeiten nur die Namen.')),
     h('fieldset', {}, h('legend', {}, 'Kategorien'), kategorien.el), feld(F.notiz.lang, ein.notiz),
   ], () => {
     const n = { ...c, name: ein.name.value.trim(), gruppe: ein.gruppe.value, notiz: ein.notiz.value, typen: typen.lies(), kategorien: kategorien.lies(), waffen: waffen.lies(), faehigkeiten: faehigkeiten.lies(), ruestung: ruestung.lies(), farbe: eigene.checked ? farbe.value : null };
-    for (const k of ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungsbonus', 'ruestungsmalus', ...(imKampf ? ['ini'] : [])]) {
+    for (const k of ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungswert', 'ruestungsmalus', ...(imKampf ? ['ini'] : [])]) {
       const t = ein[k].value.trim();
       if (t && Logik.zahl(t) === null) { melde(F[k].kurz + ' muss eine Zahl sein.', 'fehler'); ein[k].focus(); return false; }
       n[k] = Logik.zahl(t);

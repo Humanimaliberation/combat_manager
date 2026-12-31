@@ -9,7 +9,7 @@ const TYPEN = ['nahkampf', 'fernkampf', 'magie', 'heilung', 'heimlich', 'boss'];
 const STANDARDFARBEN = { sc: '#3f7fe0', verbuendet: '#a5dbff', gegner: '#f0862a' };
 const LOGARTEN = ['aktion', 'beitritt', 'punkte', 'zustand', 'beginn', 'ende'];
 const ZEIGE = ['zustand', 'werte', 'waffen', 'ruestung', 'faehigkeiten'];
-const ZAHLFELDER = ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungsbonus', 'ruestungsmalus'];
+const ZAHLFELDER = ['tp', 'tpMax', 'gp', 'gpMax', 'handeln', 'ruestungswert', 'ruestungsmalus'];
 
 const neueId = () => 'x' + Array.from(globalThis.crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
 const zahl = w => {
@@ -22,6 +22,7 @@ const text = (w, max = 2000) => (w === null || w === undefined ? '' : String(w))
 const ausListe = (w, liste, sonst) => (liste.includes(w) ? w : sonst);
 const liste = w => (Array.isArray(w) ? w : []);
 const farbe = w => (/^#[0-9a-f]{6}$/i.test(w) ? w : null);
+const mitLegacy = (o, neu, alt) => Object.prototype.hasOwnProperty.call(o, neu) ? o[neu] : o[alt];
 
 /* ---------- Daten prüfen und vereinheitlichen (auch für importierte Dateien) ---------- */
 
@@ -36,11 +37,11 @@ function normChar(c) {
     typen: liste(c.typen).filter(t => TYPEN.includes(t)),
     waffen: liste(c.waffen).map(w => ({ name: text(w && w.name, 80), wert: zahl(w && w.wert), schaden: text(w && w.schaden, 40), hinweis: text(w && w.hinweis, 200) })),
     faehigkeiten: liste(c.faehigkeiten).map(f => ({ name: text(f && f.name, 80), wert: zahl(f && f.wert), hinweis: text(f && f.hinweis, 200) })),
-    ruestung: liste(c.ruestung).map(t => ({ name: text(t && t.name, 80), rb: zahl(t && t.rb), meisterhaft: !!(t && t.meisterhaft) })),
+    ruestung: liste(c.ruestung).map(t => ({ name: text(t && t.name, 80), rw: zahl(t && mitLegacy(t, 'rw', 'rb')), meisterhaft: !!(t && t.meisterhaft) })),
     farbe: farbe(c.farbe),
     notiz: text(c.notiz),
   };
-  for (const f of ZAHLFELDER) n[f] = zahl(c[f]);
+  for (const f of ZAHLFELDER) n[f] = zahl(f === 'ruestungswert' ? mitLegacy(c, 'ruestungswert', 'ruestungsbonus') : c[f]);
   return n;
 }
 
@@ -170,13 +171,13 @@ function zustandGp(c) {
 const besiegt = c => c.art === 'char' && ((c.tp !== null && c.tp <= 0) || (c.gp !== null && c.gp <= 0));
 /* Bewusstlos, tot oder kampfunfähig, sonst null */
 const ausfall = c => (c.art !== 'char' ? null : c.tp !== null && c.tp <= 0 ? zustandTp(c) : c.gp !== null && c.gp <= 0 ? 'kampfunfähig' : null);
-/* Rüstungsmalus eines Teils (RB/3, meisterhaft RB/6). Gerundet wird erst die Summe, kaufmännisch. */
-const teilMalus = t => (t.rb === null ? null : t.rb / (t.meisterhaft ? 6 : 3));
+/* Rüstungsmalus eines Teils (RW/3, meisterhaft RW/6). Gerundet wird erst die Summe, kaufmännisch. */
+const teilMalus = t => (t.rw === null ? null : t.rw / (t.meisterhaft ? 6 : 3));
 function ruestungSumme(c) {
-  const teile = c.ruestung.filter(t => t.rb !== null);
-  return teile.length ? { rb: teile.reduce((a, t) => a + t.rb, 0), rm: Math.round(teile.reduce((a, t) => a + teilMalus(t), 0) + 1e-9) } : null;
+  const teile = c.ruestung.filter(t => t.rw !== null);
+  return teile.length ? { rw: teile.reduce((a, t) => a + t.rw, 0), rm: Math.round(teile.reduce((a, t) => a + teilMalus(t), 0) + 1e-9) } : null;
 }
-const ruestungswert = c => (c.ruestungsbonus !== null && c.handeln !== null ? c.ruestungsbonus + c.handeln : null);
+const schutzwert = c => (c.ruestungswert !== null && c.handeln !== null ? c.ruestungswert + c.handeln : null);
 
 /* ---------- Effekte: Ende = Beginn des x-ten folgenden Zugs der Quelle ---------- */
 
@@ -368,7 +369,7 @@ function spielerSicht(k) {
       if (c.art === 'char') {
         const z = c.zeige, w = z.werte; // ohne „Werte“ gehen von Waffen, Rüstung und Fertigkeiten nur die Namen hinaus
         const stats = {
-          werte: w ? { handeln: c.handeln, ruestungsbonus: c.ruestungsbonus, ruestungsmalus: c.ruestungsmalus } : null,
+          werte: w ? { handeln: c.handeln, ruestungswert: c.ruestungswert, ruestungsmalus: c.ruestungsmalus } : null,
           waffen: z.waffen ? c.waffen.map(x => (w ? x : { name: x.name })) : [],
           ruestung: z.ruestung ? c.ruestung.map(x => (w ? x : { name: x.name })) : [],
           faehigkeiten: z.faehigkeiten ? c.faehigkeiten.map(x => (w ? x : { name: x.name })) : [],
@@ -433,7 +434,7 @@ function passt(suche, ziel) {
 
 const Logik = {
   SCHEMA, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, TYPEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
-  zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, ruestungswert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
+  zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, schutzwert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
   logText, logKopf, logNummern, iniText, aktion, setzeGeheim, deckeAllesAuf, spielerSicht, inKampf, passt,
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = Logik; else wurzel.Logik = Logik;

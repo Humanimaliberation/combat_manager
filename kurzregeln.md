@@ -7,9 +7,9 @@ Basierend auf How-to-be-a-hero.
 - FW: Fertigkeitswert
 - GP: Geistige Lebenspunkte
 - Ini: Initiative
-- RB: Rüstungsbonus
 - RM: Rüstungsmalus
 - RW: Rüstungswert
+- SW: Schutzwert
 - TP: Trefferpunkte
 
 ## Allgemein
@@ -39,8 +39,8 @@ Falls keine passende Fertigkeit trainiert ist, wird mit dem passenden FW der FW-
 
 **Achtung**: Handeln-Malus durch Rüstung (RM):
 
-- _normale_ Rüstungsteile machen RB/3 Malus auf Handeln-Würfe (außer RW-Proben)
-- _meisterhafte_ Rüstungsteile machen RB/6 Malus auf Handeln-Würfe
+- _normale_ Rüstungsteile machen RW/3 Malus auf Handeln-Würfe (außer SW-Proben)
+- _meisterhafte_ Rüstungsteile machen RW/6 Malus auf Handeln-Würfe
 
 ## Kampf
 
@@ -50,11 +50,11 @@ Initiative:
 
 Angriff: 
 - Waffen-FW Probe (sonst Handeln-FW Probe), bei Erfolg Treffer.
-- RW-Probe kann Treffer abwenden, bei Misserfolg wird Schaden gewürfelt
+- SW-Probe kann Treffer abwenden, bei Misserfolg wird Schaden gewürfelt
 
 Verteidigung:
-- 1x pro Runde aktiv: Probe auf RW = RB + Handeln
-- sonst beliebig oft passiv: Probe nur auf RB
+- Schutzwert (SW) = Rüstungswert (RW) + Handeln
+- Schutzprobe: Probe auf SW, auch bei Bewusstlosigkeit
 - Ein krit. Erfolg beim Angriff macht doppelten Schaden. Eine erfolgreiche Verteidigung
   senkt ihn auf einen regulären Erfolg (einfacher Schaden).
 

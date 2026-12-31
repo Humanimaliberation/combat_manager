@@ -1,8 +1,8 @@
 # ToDos:
 
 Ini-Liste:
-- [ ] Ausgewählten Char abwählen bei Klick "ins Leere" unterhalb der Einträge von Chars/Ereignissen in der Ini-Liste zum leichter Abwählen.
-- [ ] Frage (zu evaluieren): Macht es Sinn bei der Spieler:innen Ansicht kenntlich zu machen, ob sich Stats anzeigen lassen oder nicht? Es irritiert etwas, dass manche Chars anklickbar sind, andere jedoch nicht. Default sollte sein, dass Verbündete und SC anklickbar sind und defaultmäßig deren Stats für Spieler:innen sichtbar sind.
+- [x] Ausgewählten Char abwählen bei Klick "ins Leere" unterhalb der Einträge von Chars/Ereignissen in der Ini-Liste zum leichter Abwählen.
+- [x] Frage (zu evaluieren): Macht es Sinn bei der Spieler:innen Ansicht kenntlich zu machen, ob sich Stats anzeigen lassen oder nicht? Es irritiert etwas, dass manche Chars anklickbar sind, andere jedoch nicht. Default sollte sein, dass Verbündete und SC anklickbar sind und defaultmäßig deren Stats für Spieler:innen sichtbar sind. (Nachtrag: Ja, wurde auch hinzugefügt als Info-"i"-Symbol.)
 
 Spieler:innen Ansicht:
 - [a] [Nachtrag: ausgesetzt! Erstmal kein ToDo] Feld für Aktionen (und Effekte) zum Eintragen sichtbar und nutzbar machen, jedoch Ausgrauen, wenn kein Char/Verbündeter dran ist. 
@@ -12,7 +12,7 @@ Spieler:innen Ansicht:
 
 Allgemein
 - [x] Farben einzelner Chars änderbar
-- [ ] Feld für Effekte sollte für Effekte und für Ereignisse gelten, Ereignisse (in SL-Ansicht) nur in der Ini Reihenfolge anzeigen, wenn sie in der aktuellen Runde passieren
+- [x] Feld für Effekte sollte für Effekte und für Ereignisse gelten, Ereignisse (in SL-Ansicht) nur in der Ini Reihenfolge anzeigen, wenn sie in der aktuellen Runde passieren
 
 ToolTips:
 - [x] Short Keys z.B. STRG+Z für Undu und STRG+Y für Redo
@@ -20,24 +20,24 @@ ToolTips:
 - [x] Bei TP-Angaben wie "schwer verletzt" Tooltip mit Skala aller Einstufungen in Prozent der Lebenspunkte
 	
 Kampflog, zu loggende Ereignisse:
-- [ ] Hinzufügen von Charakteren
-- [ ] Eintritt/Aufheben von Kampfunfähigkeit von Chars
-- [ ] Eintritt/Ende von Effekten
-- [ ] Änderung von TP oder GP
+- [x] Hinzufügen von Charakteren
+- [x] Eintritt/Aufheben von Kampfunfähigkeit von Chars
+- [x] Eintritt/Ende von Effekten
+- [x] Änderung von TP oder GP
 
 Kampflog, allgemin: 
-- [ ] Reihenfolge chronologisch von oben nach unten, automatisch ganz herunter scrollen, wenn der zuvor letzte Eintrag sichtbar war. (Nicht automatisch scrollen, wenn der zeitlich letzte Eintrag nicht sichtbar war.)
+- [x] Reihenfolge chronologisch von oben nach unten, automatisch ganz herunter scrollen, wenn der zuvor letzte Eintrag sichtbar war. (Nicht automatisch scrollen, wenn der zeitlich letzte Eintrag nicht sichtbar war.)
 
 Stats:
-- [ ] Rüstung als Feld ähnlich wie Waffe hinzufügen (wird in Stats nur angezeigt, wenn ausgefüllt), Felder: 
+- [x] Rüstung als Feld ähnlich wie Waffe hinzufügen (wird in Stats nur angezeigt, wenn ausgefüllt), Felder: 
 	+ Rüstungsteil, 
-	+ RB, 
+	+ RW,
 	+ meisterhaft (boolean); 
-	+ RM (wird berechnet aus RB und Eigenschaft ob meisterhaft oder nicht)
-	+ Gesamt RB und RM aus Rüstungsteilen wird hier gesondert angegeben, zusätzlich und unabhängig(!) zu der allgemeinen Gesamtangabe des RB bzw. RM, welche nur zum Eintragen sind und nicht berechnet werden.
+	+ RM (wird berechnet aus RW und Eigenschaft ob meisterhaft oder nicht)
+	+ Gesamt-RW und RM aus Rüstungsteilen wird hier gesondert angegeben, zusätzlich und unabhängig(!) zu der allgemeinen Gesamtangabe von RW bzw. RM, welche nur zum Eintragen sind und nicht berechnet werden. (Nachtrag: Revision: Besser zusammenrechnen.)
 
 Verbindung, Bug:
-- Von einem Zweitgerät lässt es sich aktuell nicht in eine laufende SL-Session einloggen, lediglich vom selben Gerät, von dem auch die SL-Session läuft, z.B. in einem anderen Browser. Beide Geräte befanden sich im gleichen WLAN. 
+- [x] Von einem Zweitgerät lässt es sich aktuell nicht in eine laufende SL-Session einloggen, lediglich vom selben Gerät, von dem auch die SL-Session läuft, z.B. in einem anderen Browser. Beide Geräte befanden sich im gleichen WLAN. (Nachtrag: MQTT als Backup Lösung integriert.)
 
 # ToDos 31.12.2026, Feedback Engelhard (Chris)
 
@@ -46,7 +46,7 @@ Verbindung, Bug:
 - [ ] Legende für Ini-Reihenfolge Einträge
 - [ ] Reihenfolge Einträge: änderbar in der Legende (Ini default weiter hinten); Token default am Anfang, danach Name
 - [ ] Typ weg, wird ersetzt durch Token
-- [ ] Umbenennung: RW wird zu SW (Schutzwert); und RB wird zu RW. Schutzwert = Handeln + Rüstungswert (Kurzregeln, Tooltip, überall sonst ändern); 
+- [x] Rüstungsbezeichnungen vereinheitlicht: Schutzwert = Handeln + Rüstungswert.
 - [ ] Änderung: SW gilt immer, wenn kampffähig (nicht limitiert auf ersten Angriff pro Runde. Der Handelnwert wird immer reingerechnet, außer ein Char ist handlungsunfähig.)
 - [ ] 0 TP = tot, bewusstlos streichen
 - [ ] Rüstung: Slot: Kopf, Rumpf, Arme, Beine, Mantel, Schild (Slot kann angezeigt werden auch ohne sichtbare "Werte")

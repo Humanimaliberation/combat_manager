@@ -99,7 +99,14 @@ test('Speichern und Laden ergibt denselben Kampf, Falsches wird abgelehnt', () =
   assert.deepEqual(L.normKampf(JSON.parse(JSON.stringify(k))), k);
   assert.throws(() => L.normKampf({ chars: [] })); assert.throws(() => L.normKampf({ kaempfer: [], schemaVersion: 99 })); assert.throws(() => L.normDb({ kaempfer: [] }));
 });
-test('Leer ist nicht null', () => { assert.equal(L.normChar({ ruestungsbonus: '' }).ruestungsbonus, null); assert.equal(L.normChar({ ruestungsbonus: 0 }).ruestungsbonus, 0); });
+test('Rüstungsfelder normalisieren Legacy-Schlüssel und erhalten 0', () => {
+  const legacy = L.normChar({ ruestungsbonus: 15, ruestung: [{ name: 'Helm', rb: 5 }] });
+  assert.equal(legacy.ruestungswert, 15); assert.equal(legacy.ruestung[0].rw, 5);
+  assert.equal('ruestungsbonus' in legacy, false); assert.equal('rb' in legacy.ruestung[0], false);
+  const kanonisch = L.normChar({ ruestungswert: 0, ruestungsbonus: 15, ruestung: [{ rw: 0, rb: 5 }] });
+  assert.equal(kanonisch.ruestungswert, 0); assert.equal(kanonisch.ruestung[0].rw, 0);
+  assert.equal(L.normChar({ ruestungswert: '' }).ruestungswert, null);
+});
 test('Unscharfe Suche', () => { assert.ok(L.passt('wchmn', 'Wachmann')); assert.ok(!L.passt('dieb', 'Wachmann')); });
 test('Beispiel-Datenbank ist gültig, eingebettete Kurzregeln sind aktuell', () => {
   const fs = require('fs'), p = require('path'), w = p.join(__dirname, '..');
@@ -140,16 +147,18 @@ test('Geheimer Effekt: auch sein Ende bleibt geheim und wird gemeinsam aufgedeck
   L.setzeGeheim(k, k.effekte[0].id, false); assert.equal(L.spielerSicht(k).log.length, 2);
 });
 test('Rüstungsteile: Malus je Teil, Summe erst am Ende gerundet, unabhängig vom Gesamtwert', () => {
-  const c = L.normChar({ ruestungsbonus: 99, ruestung: [{ name: 'Helm', rb: 5 }, { name: 'Harnisch', rb: 5 }, { name: 'Schienen', rb: '5' }, { name: 'Schild', rb: 6, meisterhaft: true }, { name: 'Umhang' }] });
-  assert.deepEqual(L.ruestungSumme(c), { rb: 21, rm: 6 }); assert.equal(c.ruestungsbonus, 99);
+  const c = L.normChar({ ruestungswert: 99, ruestung: [{ name: 'Helm', rw: 5 }, { name: 'Harnisch', rw: 5 }, { name: 'Schienen', rw: '5' }, { name: 'Schild', rw: 6, meisterhaft: true }, { name: 'Umhang' }] });
+  assert.deepEqual(L.ruestungSumme(c), { rw: 21, rm: 6 }); assert.equal(c.ruestungswert, 99);
+  assert.equal(L.schutzwert({ ruestungswert: 21, handeln: 40 }), 61);
+  assert.equal(L.schutzwert({ ruestungswert: null, handeln: 40 }), null);
   assert.equal(L.ruestungSumme(L.normChar({ ruestung: [{ name: 'Umhang' }] })), null);
 });
 test('Gegner zeigen Waffen und Rüstung ohne Zahlen, Fertigkeiten nicht', () => {
-  const k = L.neuerKampf(), v = { waffen: [{ name: 'Axt', wert: 61, schaden: '5W10' }], ruestung: [{ name: 'Helm', rb: 17 }], faehigkeiten: [{ name: 'Lauern', wert: 62 }] };
+  const k = L.neuerKampf(), v = { waffen: [{ name: 'Axt', wert: 61, schaden: '5W10' }], ruestung: [{ name: 'Helm', rw: 17 }], faehigkeiten: [{ name: 'Lauern', wert: 62 }] };
   L.inKampf(k, { ...v, name: 'Ork' }, 1, 5); L.inKampf(k, { ...v, name: 'Freund', gruppe: 'verbuendet' }, 1, 4);
   const [o, f] = L.spielerSicht(k).kaempfer;
   assert.deepEqual(o.stats, { werte: null, waffen: [{ name: 'Axt' }], ruestung: [{ name: 'Helm' }], faehigkeiten: [] });
-  assert.equal(f.stats.faehigkeiten[0].wert, 62); assert.equal(f.stats.ruestung[0].rb, 17);
+  assert.equal(f.stats.faehigkeiten[0].wert, 62); assert.equal(f.stats.ruestung[0].rw, 17);
 });
 test('Dateien aus Version 1 lassen sich laden und verraten keine Gegnerwaffen', () => {
   const k = L.normKampf({ schemaVersion: 1, kaempfer: [{ name: 'Ork', gruppe: 'gegner', zeigeStats: false, waffen: [{ name: 'Axt' }] }, { name: 'M', gruppe: 'sc', zeigeStats: true }] });

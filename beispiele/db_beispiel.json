@@ -14,7 +14,7 @@
       ],
       "tpMax": 125,
       "handeln": 40,
-      "ruestungsbonus": 15,
+      "ruestungswert": 15,
       "ruestungsmalus": 5,
       "waffen": [
         {
@@ -40,7 +40,7 @@
       ],
       "tpMax": 90,
       "handeln": 50,
-      "ruestungsbonus": 0,
+      "ruestungswert": 0,
       "ruestungsmalus": 0,
       "waffen": [
         {
@@ -95,7 +95,7 @@
       "tpMax": 100,
       "gpMax": 100,
       "handeln": 35,
-      "ruestungsbonus": 0,
+      "ruestungswert": 0,
       "ruestungsmalus": 0,
       "waffen": [],
       "faehigkeiten": [

@@ -60,11 +60,11 @@ Für die Entwicklung:
 - GP: Geistige Lebenspunkte (äquivalent zu TP)
 - Ini: Initiative
 - NSC: Nicht-Spiel-Charakter (vgl. Char u. SC)
-- RW: Rüstungswert
 - RM: Rüstungsmalus
-- SW: Schutzwert
+- RW: Rüstungswert
 - SC: Spiel-Charakter (vgl. Char u. NSC)
 - SL: Spielleitung (Gamemaster)
+- SW: Schutzwert
 - TP: Trefferpunkte (äquivalent zu GP, quasi körperliche Lebenspunkte)
 
 ## Grundidee
