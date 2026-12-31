@@ -3,3 +3,5 @@ kampf_*.json
 char_*.json
 db_*.json
 !beispiele/*.json
+# patches ignorieren
+patches/

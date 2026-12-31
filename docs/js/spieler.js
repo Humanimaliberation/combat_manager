@@ -83,12 +83,17 @@ function ansicht(ziel, sende) {
   };
 }
 
-function beitreten(ziel, raum) {
+function beitreten(ziel, raum, verbindung = 'beide') {
   const letzte = UI.speicher.lies('beitritt') || {};
   const r = h('input', { value: raum || letzte.raum || '', required: true, autocomplete: 'off', autocapitalize: 'none' });
   const n = h('input', { value: letzte.name || '', required: true, maxlength: 40, autocomplete: 'nickname' });
   const p = h('input', { type: 'password', required: true, autocomplete: 'off' });
   const hinweis = h('p', { class: 'fehlertext', role: 'alert' });
+  const verbindungsInfo = {
+    peer: 'PeerJS nutzt 0.peerjs.com zur Signalisierung und kann Google STUN sowie PeerJS TURN kontaktieren. Teilnehmende können gegenseitig ihre IP-Adressen erkennen.',
+    mqtt: 'Die Verbindung läuft über den öffentlichen Broker broker.emqx.io. Die Nutzdaten sind verschlüsselt; der Broker sieht Verbindungs- und Verkehrsdaten.',
+    beide: 'PeerJS nutzt 0.peerjs.com zur Signalisierung und kann Google STUN sowie PeerJS TURN kontaktieren. MQTT über broker.emqx.io startet nach sechs Sekunden als Backup; dessen Broker sieht Verbindungs- und Verkehrsdaten, nicht die verschlüsselten Nutzdaten. Teilnehmende können gegenseitig ihre IP-Adressen erkennen.',
+  }[verbindung] || 'PeerJS und MQTT über Drittanbieter werden als Verbindungswege genutzt.';
   ziel.replaceChildren(h('form', { class: 'karte', onsubmit: e => {
     e.preventDefault();
     if (!window.crypto?.subtle) { hinweis.textContent = 'Bitte die Seite über https:// öffnen.'; return; }
@@ -97,9 +102,11 @@ function beitreten(ziel, raum) {
     let netz = null;
     const a = ansicht(ziel, d => netz.aktion(d));
     netz = Netz.treteBei({ ...daten, passwort: p.value, stand: a.stand, melde: m => {
-      if (m.ende) { beitreten(ziel, daten.raum); ziel.querySelector('.fehlertext').textContent = m.text; } else a.status(m.offen ? 'Verbunden (' + m.weg + ')' : m.text, m.offen, m.details);
-    } });
-  } }, h('h1', {}, 'Sitzung beitreten'), h('p', {}, 'Raum und Passwort bekommst du von der SL.'), feld('Dein Name', n), feld('Raum', r), feld('Passwort', p), hinweis, h('div', { class: 'reihe' }, h('button', { type: 'submit', class: 'haupt' }, 'Beitreten'), h('a', { href: '#' }, 'Zurück'))));
+      if (m.ende) { beitreten(ziel, daten.raum, verbindung); ziel.querySelector('.fehlertext').textContent = m.text; } else a.status(m.offen ? 'Verbunden (' + m.weg + ')' : m.text, m.offen, m.details);
+    }, verbindung });
+  } }, h('h1', {}, 'Sitzung beitreten'), h('p', {}, 'Raum und Passwort bekommst du von der SL.'),
+    h('p', { class: 'hinweis' }, 'Verbindungsweg: ' + ({ peer: 'nur PeerJS/WebRTC', mqtt: 'nur MQTT', beide: 'PeerJS zuerst, MQTT als Backup' }[verbindung] || 'PeerJS zuerst, MQTT als Backup') + '. ' + verbindungsInfo),
+    feld('Dein Name', n), feld('Raum', r), feld('Passwort', p), hinweis, h('div', { class: 'reihe' }, h('button', { type: 'submit', class: 'haupt' }, 'Beitreten'), h('a', { href: '#' }, 'Zurück'))));
   (r.value ? (n.value ? p : n) : r).focus();
 }
 window.Spieler = { beitreten, tisch(ziel) { const a = ansicht(ziel, null); a.status('Warte auf die SL-Ansicht im anderen Fenster …'); Netz.tischEmpfaenger(s => { a.status(''); a.stand(s); }); } };

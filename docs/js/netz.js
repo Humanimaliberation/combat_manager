@@ -40,16 +40,19 @@ const FEHLER = {
 };
 
 /* SL: Raum öffnen. hole() liefert den bereits gefilterten Stand, aktion(name, daten) prüft und übernimmt Einträge. */
-function oeffneRaum({ raum, passwort, hole, aktion, melde }) {
-  let peer, zu = false, timer, falsch = 0, sch = null, broker = null, direktOk = false, direktText = 'Verbinde …', nr = 0;
+function oeffneRaum({ raum, passwort, verbindung = 'beide', hole, aktion, melde }) {
+  const nutztPeer = verbindung !== 'mqtt', nutztMqtt = verbindung !== 'peer';
+  let peer, zu = false, timer, ersatzTimer, falsch = 0, sch = null, broker = null, direktOk = false, direktText = 'Verbinde …', nr = 0;
   const epoche = Date.now(), drin = new Map(), fern = new Map(), erledigt = new Map();
   const stand = () => { nr++; return { art: 'stand', epoche, nr, stand: hole() }; };
   const personen = () => { const p = new Map(); for (const x of fern.values()) p.set(x.id, { name: x.name, weg: 'vermittelt' }); for (const x of drin.values()) p.set(x.id, { name: x.name, weg: 'direkt' }); return [...p.values()]; };
   const sag = () => {
     if (zu) return;
     const vermittelt = !!broker && broker.offen;
-    melde({ offen: direktOk || vermittelt, text: direktOk || vermittelt ? 'Sitzung ist offen' : direktText, personen: personen(),
-      wege: ['Direktverbindung: ' + (direktOk ? 'bereit' : direktText), 'Ersatzweg: ' + (!Konfig.vermittler ? 'ausgeschaltet' : vermittelt ? 'bereit' : 'nicht erreichbar')] });
+    const offen = nutztPeer && direktOk || nutztMqtt && vermittelt;
+    const text = offen ? 'Sitzung ist offen' : nutztPeer ? direktText : !Konfig.vermittler ? 'MQTT-Broker ist nicht konfiguriert' : 'Verbinde mit MQTT-Broker …';
+    melde({ offen, text, personen: personen(),
+      wege: ['PeerJS/WebRTC: ' + (!nutztPeer ? 'ausgeschaltet' : direktOk ? 'bereit' : direktText), 'MQTT: ' + (!nutztMqtt ? 'ausgeschaltet' : !Konfig.vermittler ? 'ausgeschaltet' : vermittelt ? 'bereit' : verbindung === 'beide' ? 'Backup wartet' : 'nicht erreichbar')] });
   };
   const direktStand = (ok, t) => { direktOk = ok; direktText = t || 'bereit'; sag(); };
   const funk = async d => { if (broker && sch) { const b = await sch.zu('sl', d); if (broker) broker.sende(sch.thema + '/alle', b); } };
@@ -101,7 +104,7 @@ function oeffneRaum({ raum, passwort, hole, aktion, melde }) {
     });
   }
   function ersatzweg() {
-    if (!Konfig.vermittler) return;
+    if (!nutztMqtt || broker || !Konfig.vermittler) return;
     broker = verbindeMqtt({
       url: Konfig.vermittler, thema: sch.thema + '/sl', bereit: sag, getrennt: sag,
       nachricht: async b => {
@@ -117,6 +120,7 @@ function oeffneRaum({ raum, passwort, hole, aktion, melde }) {
         if (d.art === 'aktion') funk({ ...bearbeite(name, d.aktion || {}), an: id });
       },
     });
+    sag();
   }
   const puls = setInterval(() => {
     direkt({ art: 'puls' });
@@ -126,22 +130,29 @@ function oeffneRaum({ raum, passwort, hole, aktion, melde }) {
     if (fern.size) funk({ art: 'puls', epoche, nr });
   }, 5000);
   let sammel = null;
-  schluessel(passwort, raum).then(s => { if (!zu) { sch = s; start(); ersatzweg(); } });
+  schluessel(passwort, raum).then(s => {
+    if (zu) return;
+    sch = s;
+    if (nutztPeer) start();
+    if (verbindung === 'mqtt') ersatzweg();
+    else if (verbindung === 'beide') ersatzTimer = setTimeout(ersatzweg, ERSATZ_NACH);
+  });
   return {
     aktualisiere() { clearTimeout(sammel); sammel = setTimeout(() => { if (zu || !sch) return; const s = stand(); direkt(s); if (fern.size) funk(s); }, 60); },
     schliesse() {
       direkt({ art: 'ende' }); if (fern.size) funk({ art: 'ende', epoche });
-      zu = true; clearInterval(puls); clearTimeout(timer); clearTimeout(sammel);
+      zu = true; clearInterval(puls); clearTimeout(timer); clearTimeout(ersatzTimer); clearTimeout(sammel);
       const p = peer, b = broker; setTimeout(() => { if (p) p.destroy(); if (b) b.schliesse(); }, 500);
     },
   };
 }
 
 /* Spieler:in: beitreten und bei Abbruch selbst neu verbinden */
-function treteBei({ raum, passwort, name, stand, melde }) {
+function treteBei({ raum, passwort, name, verbindung = 'beide', stand, melde }) {
   const id = zufall(16), offen = new Map(), kandidaten = new Set();
   let sch = null, peer = null, conn = null, broker = null, zu = false, weg = null, zuletzt = Date.now(), timer, ersatz, letzte = { epoche: 0, nr: 0 }, eis = '', grund = '', seit = Date.now(), fragt;
-  const details = () => ['Weg: ' + (weg || 'noch keiner'), 'Direktverbindung: ' + (eis || grund || 'nicht versucht'), 'Eigene Adressen: ' + ([...kandidaten].join(', ') || 'keine'), 'Ersatzweg: ' + (!Konfig.vermittler ? 'ausgeschaltet' : !broker ? 'nicht benutzt' : broker.offen ? 'erreichbar' : 'nicht erreichbar')].join('\n');
+  const nutztPeer = verbindung !== 'mqtt', nutztMqtt = verbindung !== 'peer';
+  const details = () => ['Weg: ' + (weg || 'noch keiner'), 'PeerJS/WebRTC: ' + (!nutztPeer ? 'ausgeschaltet' : eis || grund || 'nicht versucht'), 'Eigene Adressen: ' + ([...kandidaten].join(', ') || 'keine'), 'MQTT: ' + (!nutztMqtt ? 'ausgeschaltet' : !Konfig.vermittler ? 'ausgeschaltet' : !broker ? 'nicht benutzt' : broker.offen ? 'erreichbar' : 'nicht erreichbar')].join('\n');
   const sag = (text, mehr = {}) => melde({ text, details: details(), ...mehr });
   const funk = async d => { if (broker && sch) { const b = await sch.zu('spieler', { ...d, id, name }); if (broker) broker.sende(sch.thema + '/sl', b); } };
   const direktWeg = () => { const p = peer; peer = conn = null; if (p) p.destroy(); };
@@ -160,7 +171,7 @@ function treteBei({ raum, passwort, name, stand, melde }) {
     else if (d.art === 'ende' && (ueber === 'direkt' || d.epoche === letzte.epoche)) ende('Die SL hat die Sitzung geschlossen.');
   }
   function direktVersuch() {
-    if (zu || weg) return;
+    if (zu || weg || !nutztPeer) return;
     direktWeg();
     eis = '';
     const dieser = peer = new Peer(Konfig.peer);
@@ -183,7 +194,7 @@ function treteBei({ raum, passwort, name, stand, melde }) {
     });
   }
   function ersatzStart() {
-    if (zu || weg || broker || !Konfig.vermittler) return;
+    if (zu || weg || broker || !nutztMqtt || !Konfig.vermittler) return;
     sag('Direktverbindung klappt nicht, versuche den Ersatzweg …');
     broker = verbindeMqtt({
       url: Konfig.vermittler, thema: sch.thema + '/alle', bereit: () => funk({ art: 'hallo' }), getrennt: () => {},
@@ -191,7 +202,11 @@ function treteBei({ raum, passwort, name, stand, melde }) {
     });
     fragt = setInterval(() => funk({ art: weg ? 'puls' : 'hallo' }), 8000);
   }
-  function neuStart() { seit = zuletzt = Date.now(); sag('Verbinde …'); direktVersuch(); clearTimeout(ersatz); ersatz = setTimeout(ersatzStart, ERSATZ_NACH); }
+  function neuStart() {
+    seit = zuletzt = Date.now(); sag('Verbinde …'); clearTimeout(ersatz);
+    if (!nutztPeer) ersatzStart();
+    else { direktVersuch(); if (nutztMqtt) ersatz = setTimeout(ersatzStart, ERSATZ_NACH); }
+  }
   const wache = setInterval(() => {
     if (zu) return;
     if (weg && Date.now() - zuletzt > 25000) { weg = null; direktWeg(); ersatzWeg(); neuStart(); }

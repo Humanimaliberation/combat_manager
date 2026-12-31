@@ -6,23 +6,37 @@ Interaktive Demo über Github Pages: [Demo-Link](https://humanimaliberation.gith
 
 ## Prototyp benutzen
 
-Der Combat Manager ist eine statische Seite in `docs/`. Niemand muss etwas installieren.
+Der Combat Manager ist eine statische Seite in `docs/`. Es müssen keine Dependencies installiert werden.
+Es kann eine Online-Variante und eine Offline-Variante genutzt werden.
 
-- **Veröffentlichen:** Auf GitHub unter Settings > Pages "Deploy from a branch" wählen, dann `main` und `/docs`.
-- **SL:** Seite öffnen, "Kampf leiten (SL)", dann "Sitzung öffnen". Link und Passwort an die Gruppe schicken.
-- **Spieler:innen:** Link öffnen, Namen und Passwort eingeben.
-- **Am Tisch:** "Spielerfenster" öffnet die Ansicht für den zweiten Bildschirm.
-- **Ausprobieren:** Unter "Char-DB" die Datei `beispiele/db_beispiel.json` importieren.
+1. Combat Manager starten:
+  + a) **Online**: [Github Pages Link](https://humanimaliberation.github.io/combat_manager) öffnen, ODER
+  + b) **Offline**: 
+    1. Repository klonen: `git clone https://github.com/humanimaliberation/combat_manager` (Oder über die GUI herunterladen.)
+    2. im Browser `docs/index.html` öffnen.
+2. Als **SL** eine Session via "_Kampf leiten (SL)_" starten. 
+  + a) **Am Tisch**: Mit "_Spielerfenster_" eine zweite Ansicht für **Spieler:innen** öffnen. (Rein Offline!)
+  + b) **Remote** (vgl. Abschnitt [Verbindung](#verbindung)): als **SL** eine "_Session öffnen_", als **Spieler:in** der geöffneten online Session beitreten (mit Raum und Passwort). (Online!)
+3. **Ausprobieren**: Beispiele (Session, Char-DB, Einzelcharaktere) laden. Herumexperimentieren.
+
+Feedback und Anregngen bitte als Issues und Request Anfragen via Github. Danke.
 
 ### Verbindung
 
 GitHub Pages liefert nur das Programm aus. Der Browser der SL hält den Kampf und schickt den anderen nur,
-was sie sehen dürfen. Dafür gibt es zwei Wege:
+was sie sehen dürfen. Beim Öffnen einer Sitzung kann die SL den Verbindungsweg wählen:
 
-1. **Direkt (WebRTC):** Der kostenlose Dienst PeerJS macht die Browser miteinander bekannt, danach reden sie direkt.
-2. **Vermittelt (Ersatzweg):** Steht die Direktverbindung nach 6 Sekunden nicht, laufen die Daten über den
-   öffentlichen MQTT-Broker `broker.emqx.io`. Sie sind mit einem Schlüssel aus Raum und Passwort Ende-zu-Ende
-   verschlüsselt. Der Broker ist ein Testdienst ohne Garantie, das Passwort sollte nicht zu erraten sein.
+1. **Nur PeerJS/WebRTC:** PeerJS vermittelt den Verbindungsaufbau über den PeerServer `0.peerjs.com`.
+  Für WebRTC können außerdem Google STUN (`stun.l.google.com`) und PeerJS TURN-Server
+  (`eu-0.turn.peerjs.com` / `us-0.turn.peerjs.com`) kontaktiert werden. Diese Drittanbieter verarbeiten
+  Signalisierungs- und Verbindungsdaten. Bei der anschließenden Direktverbindung können die
+  Teilnehmenden gegenseitig ihre IP-Adressen erkennen.
+2. **Nur MQTT:** Die Verbindung läuft über den öffentlichen Broker `broker.emqx.io`. Die übertragenen
+  Inhalte sind mit einem Schlüssel aus Raum und Passwort Ende-zu-Ende verschlüsselt; der Broker kann
+  weiterhin Verbindungs- und Verkehrsdaten sehen. Der Broker ist ein Testdienst ohne Garantie, das
+  Passwort sollte nicht zu erraten sein.
+3. **Beide (Voreinstellung):** PeerJS wird zuerst versucht. Nach sechs Sekunden wird MQTT als Backup
+  gestartet. Der Einladungslink enthält die gewählte Variante, damit Spieler:innen denselben Weg nutzen.
 
 Der Knopf "Verbunden (...)" bei den Spieler:innen zeigt den benutzten Weg und Details zur Fehlersuche.
 Beide Dienste lassen sich in `docs/js/konfig.js` austauschen (dann auch die Content-Security-Policy in `docs/index.html`).
@@ -46,9 +60,9 @@ Für die Entwicklung:
 - GP: Geistige Lebenspunkte (äquivalent zu TP)
 - Ini: Initiative
 - NSC: Nicht-Spiel-Charakter (vgl. Char u. SC)
-- RB: Rüstungsbonus
-- RM: Rüstungsmalus
 - RW: Rüstungswert
+- RM: Rüstungsmalus
+- SW: Schutzwert
 - SC: Spiel-Charakter (vgl. Char u. NSC)
 - SL: Spielleitung (Gamemaster)
 - TP: Trefferpunkte (äquivalent zu GP, quasi körperliche Lebenspunkte)
@@ -88,7 +102,7 @@ nach Anzeigefeldern:
 - Die SL kann Informationen verbergen, z.B. so, dass Spieler:innen nur sehen, dass bei
   diesem Ini-Wert ein Char dran ist, aber nicht, wer das ist oder welche Eigenschaften er hat.
 - Sichtbarkeit je Char: "sichtbar", "anonym" ("???" mit Ini) oder "ganz unsichtbar".
-- Log und Effekte verweisen auf den Char. Wird er von "anonym" auf "sichtbar" gestellt,
+- Log und Effekte veSWeisen auf den Char. Wird er von "anonym" auf "sichtbar" gestellt,
   erscheint sein Name auch in älteren Einträgen.
 
 ### Effekte
@@ -159,9 +173,9 @@ Beispiel Entwurf der Ini-Übersicht mit einer Zeile je Char
 Entwurf mit Buttons und Einträgen. (Runde, Chars, Beispiel Effekten, ...)
 
 ```
-R1_  INI, Name [, TP] [, GP] [, Zustände] [, RB (RW)] [, Waffe]
-  |  12.0 Wachmann, unverletzt (x/X), RB+15 (RW xx), Kurzbogen
-  |  11.1 Dieb, verletzt (x/X), RB+0 (RW xx), kleine Armbrust 
+R1_  INI, Name [, TP] [, GP] [, Zustände] [, RW (SW)] [, Waffe]
+  |  12.0 Wachmann, unverletzt (x/X), RW+15 (SW xx), Kurzbogen
+  |  11.1 Dieb, verletzt (x/X), RW+0 (SW xx), kleine Armbrust 
 Z |  11.0 ??? (verborgen)        ____/Dunkelheit 4R/
 E |  8.0 Schattenwesen
 I |  7.0 Magierin                ____/Magierrüstung 10R/
@@ -199,7 +213,7 @@ so werden die Einträge dieser Runde mit dreistelliger `<Aktion-Nr>` reformatier
 ```
 STATS: <Name> 
 TP: xx/XX	GP: xx/XX
-Rüstung: RW+xx (RB+xx, RM-xx) [, ggf. Liste an Rüstungsteile]
+Rüstung: SW+xx (RW+xx, RM-xx) [, ggf. Liste an Rüstungsteile]
 [Waffe: AW+xx (Schaden) [, xx m] [, Waffeneigenschaften] [, Munition] [, Anmerkung]]
 [Zauber: FW+xx ]
 

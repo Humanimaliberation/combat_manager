@@ -206,8 +206,9 @@ function felderBauen() {
 
 /* ---------- Sitzung ---------- */
 function sitzungOeffnen(s) {
-  sitzung = s; speicher.schreib('sitzung', { ...s, offen: true });
-  raum = Netz.oeffneRaum({ ...s, hole: () => L.spielerSicht(k), aktion: (von, daten) => { let q; aendere(() => { q = L.spielerAktion(k, daten, von); }, 'ohnePunkte'); return q; }, melde: m => { netz = m; zeichneNetz(); } });
+  sitzung = { ...s, verbindung: ['peer', 'mqtt'].includes(s.verbindung) ? s.verbindung : 'beide' };
+  speicher.schreib('sitzung', { ...sitzung, offen: true });
+  raum = Netz.oeffneRaum({ ...sitzung, hole: () => L.spielerSicht(k), aktion: (von, daten) => { let q; aendere(() => { q = L.spielerAktion(k, daten, von); }, 'ohnePunkte'); return q; }, melde: m => { netz = m; zeichneNetz(); } });
 }
 function zeichneNetz() {
   el.netz.replaceChildren(h('span', { class: 'punkt' + (netz.offen ? ' an' : '') }), raum ? (netz.offen ? 'Raum offen · ' + netz.personen.length + ' verbunden' : netz.text) : 'Sitzung öffnen');
@@ -215,7 +216,7 @@ function zeichneNetz() {
 }
 function sitzungDialog() {
   if (raum) {
-    const link = location.href.split('#')[0] + '#raum=' + sitzung.raum, kopiere = async t => { try { await navigator.clipboard.writeText(t); melde('Kopiert.'); } catch { melde('Kopieren ging nicht, bitte von Hand markieren.', 'fehler'); } };
+    const link = location.href.split('#')[0] + '#raum=' + encodeURIComponent(sitzung.raum) + '&verbindung=' + sitzung.verbindung, kopiere = async t => { try { await navigator.clipboard.writeText(t); melde('Kopiert.'); } catch { melde('Kopieren ging nicht, bitte von Hand markieren.', 'fehler'); } };
     const d = dialog('Offene Sitzung', [
       feld('Link', h('input', { value: link, readonly: true, onfocus: e => e.target.select() })), feld('Raum', h('input', { value: sitzung.raum, readonly: true })), feld('Passwort', h('input', { value: sitzung.passwort, readonly: true, onfocus: e => e.target.select() })),
       h('div', { class: 'reihe' }, knopf('Einladung kopieren', () => kopiere('Combat Manager: ' + link + '\nPasswort: ' + sitzung.passwort), { class: 'haupt' }), knopf('Sitzung schließen', () => { raum.schliesse(); raum = null; speicher.schreib('sitzung', { ...sitzung, offen: false }); d.close(); zeichneNetz(); })),
@@ -224,10 +225,13 @@ function sitzungDialog() {
   }
   if (!window.crypto?.subtle) return melde('Sitzungen brauchen https://. Bitte die veröffentlichte Seite öffnen.', 'fehler');
   const alt = speicher.lies('sitzung') || {}, r = h('input', { value: alt.raum || Netz.zufall(8), required: true }), p = h('input', { value: alt.passwort || Netz.zufall(10), required: true, minlength: 8 });
-  dialog('Sitzung öffnen', [feld('Raum', r), feld('Passwort (mindestens 8 Zeichen)', p), h('p', { class: 'hinweis' }, 'Die Direktverbindung wird über den kostenlosen Dienst PeerJS aufgebaut. SL und Spieler:innen können dabei gegenseitig ihre IP-Adressen sehen. Klappt sie nicht, laufen die Daten verschlüsselt über einen öffentlichen Vermittlungsserver. Nimm deshalb ein Passwort, das niemand erraten kann.')], () => {
+  const verbindung = auswahl([['beide', 'PeerJS zuerst, MQTT als Backup'], ['peer', 'Nur PeerJS/WebRTC'], ['mqtt', 'Nur MQTT']], alt.verbindung || 'beide');
+  dialog('Sitzung öffnen', [feld('Raum', r), feld('Passwort (mindestens 8 Zeichen)', p), feld('Verbindungsweg', verbindung),
+    h('p', { class: 'hinweis' }, 'Bei PeerJS kontaktiert dein Browser den PeerServer 0.peerjs.com zur Signalisierung. Für WebRTC können außerdem Google STUN und PeerJS TURN-Server kontaktiert werden. Dabei werden Verbindungsdaten verarbeitet; Teilnehmende können gegenseitig ihre IP-Adressen erkennen. MQTT nutzt den öffentlichen Broker broker.emqx.io. Die übertragenen Inhalte sind verschlüsselt, der Broker sieht aber Verbindungs- und Verkehrsdaten. Bei beiden Wegen startet MQTT nach sechs Sekunden als Backup. Diese Dienste werden von Drittanbietern betrieben.'),
+    h('p', { class: 'hinweis' }, 'Der Verbindungsweg wird im Einladungslink gespeichert. Verwende ein Passwort, das niemand erraten kann.')], () => {
     const raumname = Netz.raumName(r.value);
     if (raumname.length < 4) { melde('Der Raumname braucht mindestens 4 Zeichen (a-z, 0-9).', 'fehler'); return false; }
-    sitzungOeffnen({ raum: raumname, passwort: p.value.trim() });
+    sitzungOeffnen({ raum: raumname, passwort: p.value.trim(), verbindung: verbindung.value });
   }, 'Öffnen');
 }
 
@@ -277,7 +281,7 @@ function oeffne(ziel) {
   sendeTisch = Netz.tischSender(() => L.spielerSicht(k)); sendeTisch();
   zeichne(); zeichneNetz();
   const s = speicher.lies('sitzung');
-  if (s && s.offen && window.crypto?.subtle) sitzungOeffnen({ raum: s.raum, passwort: s.passwort });
+  if (s && s.offen && window.crypto?.subtle) sitzungOeffnen({ raum: s.raum, passwort: s.passwort, verbindung: s.verbindung });
   document.addEventListener('keydown', e => {
     if (e.target.closest('input,textarea,select,dialog') || document.querySelector('dialog[open]')) return;
     const t = e.key.toLowerCase();
