@@ -53,7 +53,7 @@ Angriff:
 - SW-Probe kann Treffer abwenden, bei Misserfolg wird Schaden gewürfelt
 
 Verteidigung:
-- Schutzwert (SW) = Rüstungswert (RW) + Handeln
+- Schutzwert (SW) = Rüstungswert (RW) + Handeln, höchstens 65. Situative Boni, Fähigkeiten und Zauber dürfen darüber hinausgehen.
 - Schutzprobe: Probe auf SW, bei jedem Angriff und beliebig oft pro Runde
 - Wer kampf- oder handlungsunfähig ist, würfelt nur auf RW (ohne Handeln).
 - Ein krit. Erfolg beim Angriff macht doppelten Schaden. Eine erfolgreiche Verteidigung
@@ -101,19 +101,18 @@ ohne Vakuum nicht möglich.
 
 ## Gegenstands-Modifikatoren
 
-Entwurf, noch nicht abgestimmt:
+### Waffen- und Schildeigenschaften
 
-### Waffeneigenschaften
+X ist die Stärke der Eigenschaft. Gleiche Effekte aus mehreren Quellen können sich addieren.
 
-- **Zweihändig**: Braucht beide Hände, ein Schild ist nicht möglich.
-- **Lange Reichweite**: Trifft im Nahkampf auch Ziele in 2 m Entfernung.
-- **Schützend**: 1x pro Runde darf die Schutzprobe für eine benachbarte Person gewürfelt werden.
-- **Durchdringend**: Der RW des Ziels zählt bei der Schutzprobe nur zur Hälfte.
-- **Nachladen**: Nach jedem Schuss kostet das Nachladen eine Aktion.
-- **Werfbar**: Kann auch geworfen werden, dafür gilt ein eigener AW.
+- **Flink X**: +X auf den AW.
+- **Grob X**: -X auf den AW.
+- **Exakt**: Der kritische Bereich steigt je Quelle um 10 Prozentpunkte (normal 10 % des AW, einmal Exakt 20 %, zweimal 30 %).
+- **Rüstungsbrechend X**: Der RW des Ziels zählt bei der Schutzprobe gegen diesen Angriff um X weniger (mindestens 0). Der RM bleibt gleich.
+- **Nachsetzen X**: Nach einem Treffer +X auf den nächsten Angriff mit dieser Waffe gegen dasselbe Ziel, spätestens bis zum Ende der eigenen nächsten Runde.
+- **Taumeln X**: Nach einem Treffer hat das Ziel -X auf alle Handeln-Würfe bis zum Ende seiner nächsten Runde.
+- **Umlenken X**: Nach einer erfolgreichen Schutzprobe gegen einen Nahkampfangriff +X auf den nächsten Angriff mit dieser Waffe gegen diesen Gegner, spätestens bis zum Ende der eigenen nächsten Runde.
+- **Abfangen X**: 1x pro Runde einen Angriff auf Verbündete direkt neben dir übernehmen, bevor sie selbst parieren: Schutzprobe auf den eigenen SW +X (auch über 65). Bei Misserfolg trifft der Angriff das ursprüngliche Ziel.
+- **Stoßen X**: Nach einem Treffer statt Schaden das Ziel X Felder von dir wegstoßen, soweit frei und begehbar. Bei krit. Erfolg geht es zusätzlich zu Boden. Bei sehr großen oder schweren Gegnern entscheidet die SL.
 
-### Rüstungseigenschaften
-
-- **Laut**: -10 auf Proben, um unbemerkt zu bleiben.
-- **Wärmend**: Schützt vor Kälte.
-- **Hinderlich**: -10 auf Klettern, Schwimmen und Springen.
+**Am Boden**: -20 auf alle Handeln-Würfe, Schutzproben nur auf RW (ohne Handeln). Aufstehen beendet den Zustand und verbraucht die Bewegung der nächsten Runde.

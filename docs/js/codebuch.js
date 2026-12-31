@@ -10,7 +10,7 @@ window.Codebuch = {
     handeln: { kurz: 'Handeln', lang: 'Handelnwert', tipp: 'FW der Fertigkeitengruppe Handeln.' },
     ruestungswert: { kurz: 'RW', lang: 'Rüstungswert', tipp: 'Wert aus der Rüstung. Grundwert und Rüstungsteile werden zusammengerechnet.' },
     ruestungsmalus: { kurz: 'RM', lang: 'Rüstungsmalus', tipp: 'Malus auf Handeln-Würfe und Initiative: RW/3, bei meisterhafter Rüstung RW/6.' },
-    sw: { kurz: 'SW', lang: 'Schutzwert', tipp: 'Rüstungswert + Handeln, gilt bei jedem Angriff. Bei Kampf- oder Handlungsunfähigkeit zählt nur der Rüstungswert.' },
+    sw: { kurz: 'SW', lang: 'Schutzwert', tipp: 'Rüstungswert + Handeln, höchstens 65, gilt bei jedem Angriff. Bei Kampf- oder Handlungsunfähigkeit zählt nur der Rüstungswert.' },
     notiz: { lang: 'Notiz (nur SL)' },
   },
   gruppen: { sc: 'SC', verbuendet: 'Verbündete', gegner: 'Gegner' },
@@ -38,8 +38,10 @@ window.Codebuch = {
   dauerTipp: '„3“ = 3 Runden, „10 min“, „1 h“, leer = unbegrenzt',
   kategorien: ['SC', 'Tiere', 'Mystische Kreaturen', 'Untote', 'Magiewirker', 'Kämpfer:innen (Nah)', 'Kämpfer:innen (Fern)', 'Heimliche', 'Sonstige'],
 };
-/* Waffen- und Rüstungseigenschaften stehen nur in kurzregeln.md: { Name: Beschreibung } */
-Codebuch.eigenschaften = (() => {
-  const lies = titel => Object.fromEntries([...((window.KURZREGELN || '').split('### ' + titel)[1] || '').split(/\n#/)[0].matchAll(/^- \*\*(.+?)\*\*:? *(.*)$/gm)].map(m => [m[1], m[2]]));
-  return { waffen: lies('Waffeneigenschaften'), ruestung: lies('Rüstungseigenschaften') };
-})();
+/* Waffen- und Schildeigenschaften stehen nur in kurzregeln.md. { Name: { text, x } }, x: hat eine Stärke wie „Flink 10“ */
+Codebuch.eigenschaften = Object.fromEntries([...((window.KURZREGELN || '').split('### Waffen- und Schildeigenschaften')[1] || '').split(/\n#/)[0].matchAll(/^- \*\*(.+?)( X)?\*\*:? *(.*)$/gm)].map(m => [m[1], { text: m[3], x: !!m[2] }]));
+/* „Flink 10“ → { name: 'Flink', wert: '10', text: '+10 auf den AW.' }, text ist null bei eigenen Eigenschaften */
+Codebuch.eigenschaft = e => {
+  const m = e.match(/^(.+?) (\d+)$/), mit = m && (Codebuch.eigenschaften[m[1]] || {}).x, r = Codebuch.eigenschaften[mit ? m[1] : e];
+  return { name: mit ? m[1] : e, wert: mit ? m[2] : '', text: r ? (mit ? r.text.replace(/\bX\b/g, m[2]) : r.text) : null };
+};

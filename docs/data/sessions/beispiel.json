@@ -3,7 +3,7 @@
   "art": "kampf",
   "name": "Beispielkampf",
   "runde": 1,
-  "amZug": "x9508b06550c4",
+  "amZug": "xe4c468721e5f",
   "farben": {
     "sc": "#3f7fe0",
     "verbuendet": "#a5dbff",
@@ -12,7 +12,7 @@
   "spielerEintraege": true,
   "kaempfer": [
     {
-      "id": "x74f7bbbaf4a3",
+      "id": "xd2ebb9f30a0d",
       "name": "Magierin",
       "gruppe": "sc",
       "kategorien": [
@@ -34,10 +34,7 @@
               "schaden": "3W10"
             }
           ],
-          "eigenschaften": [
-            "Zweihändig",
-            "Schützend"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -59,9 +56,7 @@
           "slot": "mantel",
           "rw": 1,
           "meisterhaft": false,
-          "eigenschaften": [
-            "Wärmend"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -90,7 +85,7 @@
       }
     },
     {
-      "id": "xa107ddc48d70",
+      "id": "xd73906536853",
       "name": "Speerträgerin",
       "gruppe": "verbuendet",
       "kategorien": [
@@ -117,9 +112,7 @@
               "schaden": "5W10"
             }
           ],
-          "eigenschaften": [
-            "Werfbar"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -181,7 +174,7 @@
       }
     },
     {
-      "id": "xd73d4946e085",
+      "id": "x916fb41a63c5",
       "name": "Wachmann 1",
       "gruppe": "gegner",
       "kategorien": [
@@ -202,9 +195,7 @@
               "schaden": "5W10"
             }
           ],
-          "eigenschaften": [
-            "Zweihändig"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         },
         {
@@ -236,9 +227,7 @@
           "slot": "rumpf",
           "rw": 9,
           "meisterhaft": false,
-          "eigenschaften": [
-            "Laut"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -267,7 +256,7 @@
       }
     },
     {
-      "id": "x684bd04abe95",
+      "id": "x4f52782967c2",
       "name": "Wachmann 2",
       "gruppe": "gegner",
       "kategorien": [
@@ -288,9 +277,7 @@
               "schaden": "5W10"
             }
           ],
-          "eigenschaften": [
-            "Zweihändig"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         },
         {
@@ -322,9 +309,7 @@
           "slot": "rumpf",
           "rw": 9,
           "meisterhaft": false,
-          "eigenschaften": [
-            "Laut"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -353,7 +338,7 @@
       }
     },
     {
-      "id": "x9508b06550c4",
+      "id": "xe4c468721e5f",
       "name": "Schattenwesen",
       "gruppe": "gegner",
       "kategorien": [
@@ -397,7 +382,7 @@
       }
     },
     {
-      "id": "x6c614248b214",
+      "id": "x896b03876829",
       "name": "Nebel zieht auf",
       "gruppe": "gegner",
       "kategorien": [],

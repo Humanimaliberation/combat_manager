@@ -26,9 +26,7 @@
               "schaden": "5W10"
             }
           ],
-          "eigenschaften": [
-            "Zweihändig"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         },
         {
@@ -59,9 +57,7 @@
           "slot": "rumpf",
           "rw": 9,
           "meisterhaft": false,
-          "eigenschaften": [
-            "Laut"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -92,9 +88,7 @@
               "schaden": "4W10"
             }
           ],
-          "eigenschaften": [
-            "Nachladen"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -167,10 +161,7 @@
               "schaden": "3W10"
             }
           ],
-          "eigenschaften": [
-            "Zweihändig",
-            "Schützend"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -180,9 +171,7 @@
           "slot": "mantel",
           "rw": 1,
           "meisterhaft": false,
-          "eigenschaften": [
-            "Wärmend"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -231,9 +220,7 @@
               "schaden": "5W10"
             }
           ],
-          "eigenschaften": [
-            "Werfbar"
-          ],
+          "eigenschaften": [],
           "hinweis": ""
         }
       ],

@@ -38,9 +38,7 @@
           "schaden": "6W10"
         }
       ],
-      "eigenschaften": [
-        "Zweihändig"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -53,9 +51,7 @@
           "schaden": "5W10"
         }
       ],
-      "eigenschaften": [
-        "Durchdringend"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -68,9 +64,7 @@
           "schaden": "5W10"
         }
       ],
-      "eigenschaften": [
-        "Lange Reichweite"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -83,11 +77,7 @@
           "schaden": "6W10"
         }
       ],
-      "eigenschaften": [
-        "Zweihändig",
-        "Lange Reichweite",
-        "Schützend"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -105,9 +95,7 @@
           "schaden": "5W10"
         }
       ],
-      "eigenschaften": [
-        "Werfbar"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -120,10 +108,7 @@
           "schaden": "3W10"
         }
       ],
-      "eigenschaften": [
-        "Zweihändig",
-        "Schützend"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -136,9 +121,7 @@
           "schaden": "4W10"
         }
       ],
-      "eigenschaften": [
-        "Nachladen"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -151,9 +134,7 @@
           "schaden": "5W10"
         }
       ],
-      "eigenschaften": [
-        "Zweihändig"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -179,10 +160,7 @@
           "schaden": "6W10"
         }
       ],
-      "eigenschaften": [
-        "Nachladen",
-        "Durchdringend"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {

@@ -73,5 +73,6 @@ Verbindung, Bug:
 
 Offen aus der Umsetzung:
 - [ ] Tokens: Platzhalter durch Zeichnungen nach dem Referenzbild (Holz-Tokens) ersetzen
-- [ ] Waffen- und Rüstungseigenschaften in `kurzregeln.md` sind ein Entwurf und müssen abgestimmt werden
+- [x] Waffen- und Schildeigenschaften in `kurzregeln.md` nach dem Regelblatt
+- [ ] Eigenschaften den Waffen und Schilden in `docs/data/` zuordnen (Kataloge)
 - [ ] Werte in `docs/data/waffen-db.json` und `ruestung-db.json` sind Beispielwerte

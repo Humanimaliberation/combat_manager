@@ -228,9 +228,10 @@ function gesamtRuestung(c) {
   return { rw: plus(c.ruestungswert, t && t.rw), rm: plus(c.ruestungsmalus, t && t.rm), grund: c.ruestungswert, teile: t && t.rw };
 }
 /* Schutzwert = Rüstungswert + Handeln, ohne Handeln bei Kampf- oder Handlungsunfähigkeit */
+const SW_MAX = 65; // nur situative Boni, Fähigkeiten und Zauber gehen darüber hinaus
 function schutzwert(c) {
   const { rw } = gesamtRuestung(c);
-  return ausfall(c) ? rw : rw === null || c.handeln === null ? null : rw + c.handeln;
+  return ausfall(c) ? rw : rw === null || c.handeln === null ? null : Math.min(SW_MAX, rw + c.handeln);
 }
 function kampfwerte(c) {
   const g = gesamtRuestung(c);

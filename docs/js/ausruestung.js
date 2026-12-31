@@ -15,19 +15,24 @@ const sichere = (was, liste) => UI.speicher.schreib(was, Logik.normAusruestungDb
 
 const eingabe = (k, t, wert, attr = {}) => h('input', { 'aria-label': t, placeholder: t, value: wert ?? '', 'data-k': k, ...attr });
 const wertVon = (el, k) => el.querySelector('[data-k=' + k + ']').value.trim();
-function eigenschaftswahl(gewaehlt, was) {
-  const alle = [...new Set([...Object.keys(Codebuch.eigenschaften[was]), ...gewaehlt])];
-  const kopf = h('summary', {}), zeichne = () => { const an = haken.filter(l => l.firstChild.checked).map(l => l.firstChild.value); kopf.textContent = 'Eigenschaften: ' + (an.join(', ') || 'keine'); };
-  const haken = alle.map(e => h('label', { class: 'haken', title: Codebuch.eigenschaften[was][e] || null }, h('input', { type: 'checkbox', value: e, checked: gewaehlt.includes(e), onchange: () => zeichne() }), e));
+function eigenschaftswahl(gewaehlt) {
+  const an = new Map(gewaehlt.map(e => { const x = Codebuch.eigenschaft(e); return [x.name, x.wert]; }));
+  const kopf = h('summary', {});
+  const zeilen = [...new Set([...Object.keys(Codebuch.eigenschaften), ...an.keys()])].map(name => {
+    const r = Codebuch.eigenschaften[name] || {}, haken = h('input', { type: 'checkbox', checked: an.has(name), onchange: () => { zeichne(); if (x && haken.checked) x.focus(); } });
+    const x = r.x && h('input', { class: 'xwert', inputmode: 'numeric', maxlength: 3, placeholder: 'X', value: an.get(name) || '', 'aria-label': name + ' X', oninput: () => { x.value = x.value.replace(/\D/g, ''); if (x.value) haken.checked = true; zeichne(); } });
+    return { el: h('span', { class: 'haken', title: r.text || null }, h('label', { class: 'haken' }, haken, name), x), wert: () => haken.checked && (x && x.value ? name + ' ' + Number(x.value) : name) };
+  });
+  const lies = () => zeilen.map(z => z.wert()).filter(Boolean), zeichne = () => { kopf.textContent = 'Eigenschaften: ' + (lies().join(', ') || 'keine'); };
   zeichne();
-  return { el: h('details', { class: 'eigenschaftswahl' }, kopf, haken), lies: () => haken.map(l => l.firstChild).filter(i => i.checked).map(i => i.value) };
+  return { el: h('details', { class: 'eigenschaftswahl' }, kopf, zeilen.map(z => z.el)), lies };
 }
 function angriffszeile(a, weg) {
   const z = h('div', { class: 'reihe angriff' }, eingabe('aname', 'Angriff, z.B. Wurf (optional)', a.name), eingabe('wert', 'AW', a.wert, { class: 'kurz', inputmode: 'numeric' }), eingabe('schaden', 'Schaden', a.schaden, { class: 'kurz', title: 'z.B. 5W10' }), knopf('✕', () => weg(z), { class: 'klein', 'aria-label': 'Angriff entfernen' }));
   return z;
 }
 function eintrag(was, e, entfernt) {
-  const a = ARTEN[was], eig = eigenschaftswahl(e.eigenschaften, was);
+  const a = ARTEN[was], eig = eigenschaftswahl(e.eigenschaften);
   const gruppe = auswahl([['', was === 'waffen' ? 'Kategorie …' : 'Slot …'], ...Object.entries(a.gruppen)], e[a.gruppe] || '', { 'aria-label': was === 'waffen' ? 'Kategorie' : 'Slot' });
   const name = eingabe('name', was === 'waffen' ? 'Waffe' : 'Rüstungsteil', e.name, { maxlength: 80 }), hinweis = eingabe('hinweis', 'Anmerkung', e.hinweis);
   const weg = knopf('✕', () => { el.remove(); entfernt(); }, { class: 'klein', 'aria-label': 'Entfernen' });
@@ -41,6 +46,9 @@ function eintrag(was, e, entfernt) {
     const rw = eingabe('rw', 'RW', e.rw, { class: 'kurz', inputmode: 'numeric' }), m = h('input', { type: 'checkbox', checked: e.meisterhaft });
     el = h('div', { class: 'gegenstand' }, h('div', { class: 'reihe' }, gruppe, name, rw, h('label', { class: 'haken' }, m, 'meisterhaft'), weg), h('div', { class: 'reihe' }, eig.el, hinweis));
     daten = () => ({ rw: rw.value.trim(), meisterhaft: m.checked });
+    // Eigenschaften gibt es nur für Schilde
+    const nurSchild = () => { eig.el.hidden = gruppe.value !== 'schild' && !eig.lies().length; };
+    gruppe.addEventListener('change', nurSchild); nurSchild();
   }
   return { el, lies: () => a.norm({ name: name.value.trim(), [a.gruppe]: gruppe.value, eigenschaften: eig.lies(), hinweis: hinweis.value.trim(), ...daten() }) };
 }

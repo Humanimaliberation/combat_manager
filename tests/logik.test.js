@@ -178,7 +178,7 @@ test('Spieler:innen dürfen nur für den angezeigten SC oder Verbündeten eintra
 });
 test('Schutzwert: immer RW + Handeln, bei Kampf- oder Handlungsunfähigkeit nur RW', () => {
   const c = o => L.normKaempfer({ handeln: 40, ruestung: [{ rw: 21 }], tp: 50, gp: 50, ...o });
-  assert.equal(L.schutzwert(c()), 61); assert.equal(L.schutzwert(c({ gp: 0 })), 21); assert.equal(L.schutzwert(c({ handlungsunfaehig: true })), 21);
+  assert.equal(L.schutzwert(c()), 61); assert.equal(L.schutzwert(c({ handeln: 50 })), 65); assert.equal(L.schutzwert(c({ gp: 0 })), 21); assert.equal(L.schutzwert(c({ handlungsunfaehig: true })), 21);
   assert.equal(L.schutzwert(c({ ruestung: [] })), null); assert.equal(L.schutzwert(c({ handeln: null })), null);
 });
 test('Rüstungsklassen', () => {
@@ -215,7 +215,11 @@ test('Vorgaben in docs/data sind gültig und passen zur eingebetteten Fassung', 
   const waffen = L.normAusruestungDb(lies('waffen-db.json'), 'waffen-db').waffen, ruestung = L.normAusruestungDb(lies('ruestung-db.json'), 'ruestung-db').ruestung;
   assert.ok(waffen.every(w => w.kategorie && w.angriffe.length)); assert.ok(ruestung.every(t => t.slot)); L.normKampf(lies('sessions/beispiel.json'));
   const md = fs.readFileSync(p.join(d, '../kurzregeln.md'), 'utf8');
-  for (const e of [...waffen, ...ruestung].flatMap(x => x.eigenschaften)) assert.ok(md.includes('- **' + e + '**'), 'Eigenschaft fehlt in kurzregeln.md: ' + e);
+  const cb = { KURZREGELN: md };
+  let C; new Function('window', 'merke', fs.readFileSync(p.join(d, 'js/codebuch.js'), 'utf8').replace('window.Codebuch =', 'const Codebuch =') + ';merke(Codebuch)')(cb, c => { C = c; });
+  assert.deepEqual(Object.keys(C.eigenschaften), ['Flink', 'Grob', 'Exakt', 'Rüstungsbrechend', 'Nachsetzen', 'Taumeln', 'Umlenken', 'Abfangen', 'Stoßen']);
+  assert.deepEqual(C.eigenschaft('Flink 10'), { name: 'Flink', wert: '10', text: '+10 auf den AW.' }); assert.equal(C.eigenschaft('Exakt').wert, ''); assert.equal(C.eigenschaft('Eigenes 5').text, null);
+  for (const e of [...waffen, ...ruestung].flatMap(x => x.eigenschaften)) assert.ok(C.eigenschaft(e).text, 'Eigenschaft fehlt in kurzregeln.md: ' + e);
   const g = {}; new Function('window', fs.readFileSync(p.join(d, 'js/vorgaben.js'), 'utf8'))(g);
   assert.deepEqual(g.VORGABEN, { chars: lies('char-db.json'), waffen: lies('waffen-db.json'), ruestung: lies('ruestung-db.json'), beispiel: lies('sessions/beispiel.json') }, 'node werkzeuge/einbetten.js ausführen');
 });

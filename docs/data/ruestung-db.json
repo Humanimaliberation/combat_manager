@@ -31,9 +31,7 @@
       "slot": "rumpf",
       "rw": 9,
       "meisterhaft": false,
-      "eigenschaften": [
-        "Laut"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -41,10 +39,7 @@
       "slot": "rumpf",
       "rw": 14,
       "meisterhaft": false,
-      "eigenschaften": [
-        "Laut",
-        "Hinderlich"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -52,9 +47,7 @@
       "slot": "rumpf",
       "rw": 14,
       "meisterhaft": true,
-      "eigenschaften": [
-        "Laut"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -78,9 +71,7 @@
       "slot": "mantel",
       "rw": 1,
       "meisterhaft": false,
-      "eigenschaften": [
-        "Wärmend"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -96,9 +87,7 @@
       "slot": "schild",
       "rw": 10,
       "meisterhaft": false,
-      "eigenschaften": [
-        "Hinderlich"
-      ],
+      "eigenschaften": [],
       "hinweis": ""
     }
   ]
