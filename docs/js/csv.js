@@ -29,14 +29,14 @@ const ja = t => /^(ja|j|x|1|true|wahr|yes)$/i.test((t || '').trim()), teile = t 
 const CHARZAHLEN = [['TP', 'tp'], ['TP max', 'tpMax'], ['GP', 'gp'], ['GP max', 'gpMax'], ['Handeln', 'handeln'], ['RW', 'ruestungswert'], ['RM', 'ruestungsmalus']];
 const LISTEN = [['Waffen (JSON)', 'waffen'], ['Rüstung (JSON)', 'ruestung'], ['Fertigkeiten (JSON)', 'faehigkeiten']];
 const KOPF = {
-  waffen: ['Name', 'Kategorie', 'Angriff', 'Schaden', 'Eigenschaften', 'Anmerkung'],
-  ruestung: ['Name', 'Slot', 'RW', 'Meisterhaft', 'Eigenschaften', 'Anmerkung'],
+  waffen: ['Name', 'Kategorie', 'Angriff', 'Schaden', 'Eigenschaften', 'Unikat', 'Anmerkung'],
+  ruestung: ['Name', 'Slot', 'RW', 'Meisterhaft', 'Eigenschaften', 'Unikat', 'Anmerkung'],
   chars: ['Name', 'Gruppe', 'Kategorien', 'Token', 'Nummer', ...CHARZAHLEN.map(z => z[0]), 'Farbe', 'Notiz', ...LISTEN.map(z => z[0]), 'ID'],
 };
 const ZEILEN = {
   // eine Zeile je Angriff, Name und Kategorie stehen in jeder Zeile, damit Sortieren im Tabellenprogramm nichts zerreißt
-  waffen: w => (w.angriffe.length ? w.angriffe : [{ name: '', schaden: '', eigenschaften: [] }]).map(a => [w.name, kategorien()[w.kategorie], a.name, a.schaden, a.eigenschaften.join(', '), w.hinweis]),
-  ruestung: t => [[t.name, slots()[t.slot], t.rw, t.meisterhaft ? 'ja' : '', t.eigenschaften.join(', '), t.hinweis]],
+  waffen: w => (w.angriffe.length ? w.angriffe : [{ name: '', schaden: '', eigenschaften: [] }]).map(a => [w.name, kategorien()[w.kategorie], a.name, a.schaden, a.eigenschaften.join(', '), w.unikat ? 'ja' : '', w.hinweis]),
+  ruestung: t => [[t.name, slots()[t.slot], t.rw, t.meisterhaft ? 'ja' : '', t.eigenschaften.join(', '), t.unikat ? 'ja' : '', t.hinweis]],
   chars: c => [[c.name, gruppen()[c.gruppe], c.kategorien.join(', '), c.token && c.token.symbol, c.token && c.token.nummer, ...CHARZAHLEN.map(z => c[z[1]]), c.farbe, c.notiz, ...LISTEN.map(z => (c[z[1]].length ? JSON.stringify(c[z[1]]) : '')), c.id]],
 };
 const alsCsv = (was, eintraege) => schreibe([KOPF[was], ...eintraege.flatMap(ZEILEN[was])]);
@@ -52,14 +52,14 @@ function ausCsv(t) {
     const aus = [];
     for (const o of objekte) {
       let w = o('Name') ? aus.find(x => x.name.toLowerCase() === o('Name').toLowerCase()) : aus[aus.length - 1];
-      if (!w) { if (!o('Name')) continue; aus.push(w = { name: o('Name'), kategorie: null, hinweis: '', angriffe: [] }); }
-      w.kategorie = w.kategorie || wahl(o, 'Kategorie', kategorien()); w.hinweis = w.hinweis || o('Anmerkung');
+      if (!w) { if (!o('Name')) continue; aus.push(w = { name: o('Name'), kategorie: null, unikat: false, hinweis: '', angriffe: [] }); }
+      w.kategorie = w.kategorie || wahl(o, 'Kategorie', kategorien()); w.hinweis = w.hinweis || o('Anmerkung'); w.unikat = w.unikat || ja(o('Unikat'));
       w.angriffe.push({ name: o('Angriff'), schaden: o('Schaden'), eigenschaften: teile(o('Eigenschaften')) });
     }
     return L.deuteImport({ art: 'waffen-db', waffen: aus });
   }
   const mitName = objekte.filter(o => o('Name'));
-  if (was === 'ruestung') return L.deuteImport({ art: 'ruestung-db', ruestung: mitName.map(o => ({ name: o('Name'), slot: wahl(o, 'Slot', slots()), rw: zahl(o, 'RW'), meisterhaft: ja(o('Meisterhaft')), eigenschaften: teile(o('Eigenschaften')), hinweis: o('Anmerkung') })) });
+  if (was === 'ruestung') return L.deuteImport({ art: 'ruestung-db', ruestung: mitName.map(o => ({ name: o('Name'), slot: wahl(o, 'Slot', slots()), rw: zahl(o, 'RW'), meisterhaft: ja(o('Meisterhaft')), eigenschaften: teile(o('Eigenschaften')), unikat: ja(o('Unikat')), hinweis: o('Anmerkung') })) });
   return L.deuteImport({ schemaVersion: L.SCHEMA, art: 'char-db', chars: mitName.map(o => {
     const c = { id: o('ID'), name: o('Name'), gruppe: wahl(o, 'Gruppe', gruppen()), kategorien: teile(o('Kategorien')), token: o('Token') ? { symbol: o('Token'), nummer: o('Nummer') } : null, farbe: o('Farbe'), notiz: o('Notiz') };
     for (const [n, f] of CHARZAHLEN) c[f] = zahl(o, n);

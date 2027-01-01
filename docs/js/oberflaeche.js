@@ -29,6 +29,34 @@ function dialog(titel, inhalt, fertig, knopftext = 'Speichern') {
       h('div', { class: 'dialogfuss' }, knopf(fertig ? 'Abbrechen' : 'Schließen', () => d.close()), fertig && h('button', { type: 'submit', class: 'haupt' }, knopftext))));
   document.body.append(d);
   d.showModal();
+  ziehbar(d);
+  return d;
+}
+/* Fenster am Rand größer und kleiner ziehen. Es bleibt mittig, deshalb zählt jede Bewegung doppelt. */
+const RAND = 11;
+function ziehbar(d) {
+  let zug = null;
+  const rand = e => {
+    if (e.target !== d || e.pointerType === 'touch') return null;
+    const r = d.getBoundingClientRect(), nah = (w, a, b) => (Math.abs(w - a) < RAND ? -1 : Math.abs(w - b) < RAND ? 1 : 0), innen = e.clientX > r.left - RAND && e.clientX < r.right + RAND && e.clientY > r.top - RAND && e.clientY < r.bottom + RAND;
+    const x = innen ? nah(e.clientX, r.left, r.right) : 0, y = innen ? nah(e.clientY, r.top, r.bottom) : 0;
+    return x || y ? { x, y, r } : null;
+  };
+  const merke = () => { if (d.dataset.fenster) speicher.schreib('fenster.' + d.dataset.fenster, [d.style.width, d.style.height]); };
+  d.addEventListener('pointermove', e => {
+    if (!zug) { const a = rand(e); d.style.cursor = !a ? '' : !a.y ? 'ew-resize' : !a.x ? 'ns-resize' : a.x === a.y ? 'nwse-resize' : 'nesw-resize'; return; }
+    if (zug.x) d.style.width = Math.round(Math.max(320, zug.r.width + 2 * zug.x * (e.clientX - zug.sx))) + 'px';
+    if (zug.y) d.style.height = Math.round(Math.max(200, zug.r.height + 2 * zug.y * (e.clientY - zug.sy))) + 'px';
+  });
+  d.addEventListener('pointerdown', e => { const a = e.button === 0 && rand(e); if (a) { zug = { ...a, sx: e.clientX, sy: e.clientY }; d.setPointerCapture(e.pointerId); e.preventDefault(); } });
+  for (const t of ['pointerup', 'pointercancel']) d.addEventListener(t, () => { if (zug) { zug = null; merke(); } });
+  d.addEventListener('dblclick', e => { if (rand(e)) { d.style.width = d.style.height = ''; merke(); } });
+}
+/* Großes Fenster über die volle Breite, merkt sich eine gezogene Größe unter dem Namen */
+function gross(d, name) {
+  const g = speicher.lies('fenster.' + name);
+  d.classList.add('breit'); d.dataset.fenster = name;
+  if (Array.isArray(g)) [d.style.width, d.style.height] = g.map(w => (/^\d+px$/.test(w) ? w : ''));
   return d;
 }
 const frage = (titel, text, ja, knopftext) => dialog(titel, h('p', {}, text), () => { ja(); }, knopftext);
@@ -114,5 +142,5 @@ const tippGemeint = e => !!e.pointerType && e.pointerType !== 'mouse' && !!e.tar
 // Tooltips gibt es auf Touchscreens nicht, dort zeigt Antippen den Text
 document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { const t = e.target.closest('[data-tipp]'); if (t) melde(t.dataset.tipp); } });
 
-window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, DESIGNS, design, setzeDesign, startwerte, markdown, farbenSetzen, streifen, logFuellen, logHaften, tippGemeint };
+window.UI = { h, knopf, melde, dialog, gross, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, DESIGNS, design, setzeDesign, startwerte, markdown, farbenSetzen, streifen, logFuellen, logHaften, tippGemeint };
 })();

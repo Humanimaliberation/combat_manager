@@ -48,7 +48,7 @@ function normWaffe(w) {
   // bis Version 2 standen AW und Schaden direkt an der Waffe, bis Version 3 auch die Eigenschaften
   const alle = namen(w.eigenschaften);
   const angriffe = (Array.isArray(w.angriffe) && (w.angriffe.length || !alle.length) ? w.angriffe : [{ wert: w.wert, schaden: w.schaden }]).map(a => { a = a || {}; return { name: text(a.name, 40), wert: zahl(a.wert), schaden: text(a.schaden, 40), eigenschaften: namen([...alle, ...liste(a.eigenschaften)]) }; });
-  return { name: text(w.name, 80), kategorie: ausListe(w.kategorie, WAFFENKATEGORIEN, null), angriffe: angriffe.filter(a => a.name || a.wert !== null || a.schaden || a.eigenschaften.length), hinweis: text(w.hinweis, 200) };
+  return { name: text(w.name, 80), kategorie: ausListe(w.kategorie, WAFFENKATEGORIEN, null), unikat: !!w.unikat, angriffe: angriffe.filter(a => a.name || a.wert !== null || a.schaden || a.eigenschaften.length), hinweis: text(w.hinweis, 200) };
 }
 /* Waffe in der Datenbank: ohne AW, der gehört zum Char */
 function ohneAw(w) {
@@ -58,7 +58,7 @@ function ohneAw(w) {
 }
 function normRuestung(t) {
   t = t && typeof t === 'object' ? t : {};
-  return { name: text(t.name, 80), slot: ausListe(t.slot, SLOTS, null), rw: zahl(mitLegacy(t, 'rw', 'rb')), meisterhaft: !!t.meisterhaft, eigenschaften: namen(t.eigenschaften), hinweis: text(t.hinweis, 200) };
+  return { name: text(t.name, 80), slot: ausListe(t.slot, SLOTS, null), unikat: !!t.unikat, rw: zahl(mitLegacy(t, 'rw', 'rb')), meisterhaft: !!t.meisterhaft, eigenschaften: namen(t.eigenschaften), hinweis: text(t.hinweis, 200) };
 }
 
 /* ---------- Daten prüfen und vereinheitlichen (auch für importierte Dateien) ---------- */

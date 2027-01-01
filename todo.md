@@ -75,9 +75,9 @@ Offen aus der Umsetzung:
 - [x] Tokens: Platzhalter durch Zeichnungen nach dem Referenzbild (Holz-Tokens) ersetzen
 - [x] Waffen- und Schildeigenschaften in `kurzregeln.md` nach dem Regelblatt
 - [x] Eigenschaften den Schilden in `docs/data/` zuordnen (nach dem Katalog der Wandelkammer: Buckler, Fechtschild, Großschild)
-- [ ] Eigenschaften den Waffen in `docs/data/` zuordnen (braucht einen Waffenkatalog, bisher nur Kampfaxt)
+- [x] Eigenschaften den Waffen in `docs/data/` zuordnen (Nachtrag: aus den vier Katalogen und der Exceltabelle)
 - [x] Werte in `docs/data/ruestung-db.json` an typische Werte anpassen (etwas unter dem Katalog der Wandelkammer)
-- [ ] Werte in `docs/data/waffen-db.json` sind Beispielwerte (braucht einen Waffenkatalog)
+- [x] Werte in `docs/data/waffen-db.json` sind Beispielwerte (Nachtrag: Werte aus Katalogen und Exceltabelle. Was dort fehlt, trägt die Anmerkung "Beispielwert".)
 
 # ToDos 01.01.2027
 
@@ -177,10 +177,16 @@ Aus der Umsetzung:
 
 # ToDos 01.01.2027, fünfte
 
-- [ ] Fenster was sich z.B. beim nutzen der Datenbank(en) öffnet nicht in der möglichen Breite maximal begrezen. Das Fenster, was sich im Vordergrund auftut sollte auch bei breiten Bildschirmen und breitem Browserfenster die volle Breite nutzen können. Praktisch wäre noch eine optionale Verstellbarkeit der Größe mit dem Mauszeiger durch klicken, gedrückt halten und ziehen, am Fensterrand. 
-- [ ] Alter, elfischer Dolch bitte korrekt aus Waffen-DB löschen.
-- [ ] Die Spaltenbreite bei der Ini-Reihenfolge variabel gestalten. Bei der Legende hinter dem "?" soll es neben dem "Reihenfolge zurücksetzen" auch einen Button geben für "Spaltenbreite zurücksetzen".
-- [ ] Beim Import von DB, wenn individuell entschieden wird, welche Version übernommen werden soll (falls Eintrge gleich heißen, aber unterschiedliche Werte haben), soll die Auswahl auch über einen klick auf die jeweilige Seite des jeweiligen Eintrags möglich sein. Nicht nur über das Dropdown Menü darüber. Die Auswahl im Dropdown Menü und das Highlighten soll sich dann entsprechend auch ändern.
-- [ ] Kennzeichnung von Unikaten bei Waffen und Rüstungen mit Sternchen, Möglichkeit zum Filtern nach Unikaten und Standardwaffen; In der Default Ansicht sollten nur die Standardwaffen gezeigt werden z.B., wenn bei Charakteren eine Waffe hinzugefügt wird. 
-- [ ] Standardwaffen aus der Excel Tabelle umsetzen
-- [ ] Hinzufügen von Waffen und Rüstungen aus DB beim Editieren von Charakteren anders gestalten: Im Idealfall öffnet sich zusätzlich ein DB-Fenster (gleiche Gestaltung des DB-Fensters wie bisher mit Tabs in dem Fall für Waffen oder Rüstungen und Möglichkeiten zum Sortieren, Textsuche, mehrere Spalten für Eigenschaften und Zeilen für Waffen wie in einem Spreadsheet. Einziger Unterschied: Mit einer Art "Ausrüsten"-Button, um den Char damit auszurüsten.) Die Möglichkeit sollte derart gestaltet sein, dass sie später erweiterbar ist, genauso wie das DB-Fenster um einen zukünftigen zusätzlichen "Zauber" Tab. Bitte evaluiere, ob dies eine gute Möglichkeit ist und ob sich diese elegan (auch code-technisch) umsetzen lässt. Falls ja, setze Sie bereits um.
+- [x] Fenster was sich z.B. beim nutzen der Datenbank(en) öffnet nicht in der möglichen Breite maximal begrezen. Das Fenster, was sich im Vordergrund auftut sollte auch bei breiten Bildschirmen und breitem Browserfenster die volle Breite nutzen können. Praktisch wäre noch eine optionale Verstellbarkeit der Größe mit dem Mauszeiger durch klicken, gedrückt halten und ziehen, am Fensterrand. (Nachtrag: am Rand oder an der Ecke ziehen, Doppelklick auf den Rand setzt zurück)
+- [x] Alter, elfischer Dolch bitte korrekt aus Waffen-DB löschen. (Nachtrag: stand noch in den erzeugten Dateien `gesamt-db.json` und `vorgaben.js`. Im eigenen Browser mit ✕ löschen.)
+- [x] Die Spaltenbreite bei der Ini-Reihenfolge variabel gestalten. Bei der Legende hinter dem "?" soll es neben dem "Reihenfolge zurücksetzen" auch einen Button geben für "Spaltenbreite zurücksetzen". (Nachtrag: in beiden Ansichten)
+- [x] Beim Import von DB, wenn individuell entschieden wird, welche Version übernommen werden soll (falls Eintrge gleich heißen, aber unterschiedliche Werte haben), soll die Auswahl auch über einen klick auf die jeweilige Seite des jeweiligen Eintrags möglich sein. Nicht nur über das Dropdown Menü darüber. Die Auswahl im Dropdown Menü und das Highlighten soll sich dann entsprechend auch ändern.
+- [x] Kennzeichnung von Unikaten bei Waffen und Rüstungen mit Sternchen, Möglichkeit zum Filtern nach Unikaten und Standardwaffen; In der Default Ansicht sollten nur die Standardwaffen gezeigt werden z.B., wenn bei Charakteren eine Waffe hinzugefügt wird. (Nachtrag: Was in der Exceltabelle steht, gilt als Standard, auch wenn es in der Krummen Kiste vorkommt.)
+- [x] Standardwaffen aus der Excel Tabelle umsetzen (Nachtrag: auch die Rüstungen. "Neun Lagen" bleibt als Unikat mit dem Katalogwert 5W10+10, die Tabelle nennt 5W10+1.)
+- [x] Hinzufügen von Waffen und Rüstungen aus DB beim Editieren von Charakteren anders gestalten: Im Idealfall öffnet sich zusätzlich ein DB-Fenster (gleiche Gestaltung des DB-Fensters wie bisher mit Tabs in dem Fall für Waffen oder Rüstungen und Möglichkeiten zum Sortieren, Textsuche, mehrere Spalten für Eigenschaften und Zeilen für Waffen wie in einem Spreadsheet. Einziger Unterschied: Mit einer Art "Ausrüsten"-Button, um den Char damit auszurüsten.) Die Möglichkeit sollte derart gestaltet sein, dass sie später erweiterbar ist, genauso wie das DB-Fenster um einen zukünftigen zusätzlichen "Zauber" Tab. Bitte evaluiere, ob dies eine gute Möglichkeit ist und ob sich diese elegan (auch code-technisch) umsetzen lässt. Falls ja, setze Sie bereits um. (Nachtrag: umgesetzt. Es ist dasselbe Fenster mit anderen Tabs und einem Knopf "Ausrüsten", ein Tab "Zauber" lässt sich später ergänzen.)
+
+Aus der Umsetzung:
+- [ ] Regelfrage: Gilt der RM auch für die Initiative? Die Exceltabelle nimmt Initiative, Parade, Lauschen und Trinken aus, das Programm rechnet Ini = 1W10 + Handeln - RM.
+- [ ] Damaskusmesser: "20 Flink" laut Tabelle noch prüfen, eingetragen als Flink 20
+- [ ] Panzerbrecher: Waffentyp offen
+- [ ] Kurzbogen: "Genau +5" ist keine Eigenschaft aus den Kurzregeln, steht nur in der Anmerkung

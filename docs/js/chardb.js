@@ -26,7 +26,8 @@ function formular(c, { imKampf = false, titel, fertig }) {
   const haken = (optionen, gewaehlt) => { const el = optionen.map(([w, t]) => h('label', { class: 'haken' }, h('input', { type: 'checkbox', value: w, checked: gewaehlt.includes(w) }), t)); return { el, lies: () => el.map(l => l.firstChild).filter(i => i.checked).map(i => i.value) }; };
   const token = UI.tokenwahl(c.token);
   const kategorien = haken([...new Set([...Codebuch.kategorien, ...c.kategorien])].map(k => [k, k]), c.kategorien);
-  const waffen = Ausruestung.editor('waffen', c.waffen, 'Waffen'), ruestung = Ausruestung.editor('ruestung', c.ruestung, 'Rüstung (RM wird berechnet: RW/3, meisterhaft RW/6)');
+  const ausDb = tab => Datenbank.oeffne({ tab, ausruesten: { name: ein.name.value.trim() || 'Char', waffen: e => { waffen.dazu(e); rechne(); }, ruestung: e => { ruestung.dazu(e); rechne(); } } });
+  const waffen = Ausruestung.editor('waffen', c.waffen, 'Waffen', ausDb), ruestung = Ausruestung.editor('ruestung', c.ruestung, 'Rüstung (RM wird berechnet: RW/3, meisterhaft RW/6)', ausDb);
   const faehigkeiten = listeneditor('Fertigkeiten und Zauber', c.faehigkeiten, [['name', 'Name'], ['wert', 'FW', 'kurz'], ['hinweis', 'Anmerkung']]);
   const unfaehig = h('input', { type: 'checkbox', checked: !!c.handlungsunfaehig }), summe = h('p', { class: 'hinweis' });
   const rechne = () => {
@@ -59,7 +60,7 @@ function formular(c, { imKampf = false, titel, fertig }) {
     if (imKampf) n.zeige = Object.fromEntries(Logik.ZEIGE.map(z => [z, zeige[z].checked]));
     return fertig(imKampf ? Logik.normKaempfer(n) : Logik.normChar(n));
   });
-  d.classList.add('breit');
+  UI.gross(d, 'char');
   for (const x of ['input', 'click', 'change']) d.addEventListener(x, () => { if (d.isConnected) rechne(); });
   rechne();
 }

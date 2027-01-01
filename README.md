@@ -78,7 +78,7 @@ Zeichen:
 ## Funktionen
 
 - **Ini-Reihenfolge:** Werte direkt in der Zeile ändern. TP und GP verstehen auch `-16`, `+5` oder `-5W10`.
-  Ein Doppelklick öffnet den ganzen Char. Spalten lassen sich verschieben.
+  Ein Doppelklick öffnet den ganzen Char. Spalten lassen sich verschieben und in der Breite ziehen.
 - **Aktionen:** Angriffe, Schaden, Heilung und Effekte in einem Formular eintragen. Der Schaden wird auf Wunsch
   gewürfelt und abgezogen, Log und Effektdauer laufen mit. Angriffs- und Schutzproben würfelt ihr selbst.
 - **Verbergen:** Jeder Char ist sichtbar, anonym ("???") oder unsichtbar. Einzelne Angaben, Logeinträge und Effekte
@@ -86,7 +86,7 @@ Zeichen:
   und Rüstung ohne Zahlen.
 - **Ereignisse:** Einträge ohne Char, z.B. "Runde 5: Die Decke stürzt ein", auf Wunsch mit Effekt.
 - **Datenbank:** Chars, Waffen und Rüstung anlegen, suchen und in den Kampf übernehmen. Beim Import lassen sich
-  gleichnamige Einträge einzeln vergleichen.
+  gleichnamige Einträge einzeln vergleichen. Unikate tragen einen Stern (★), gezeigt werden zuerst nur Standardgegenstände.
 - **Design:** dunkel oder Pergament, für die SL in den Einstellungen (⚙), für Spieler:innen über "_Design_" oben rechts.
 - **Nachschlagen:** Kurzregeln und Legende stehen in beiden Ansichten bereit.
 
@@ -131,7 +131,7 @@ Statische Seite aus HTML, CSS und JavaScript in `docs/`, ohne Build und ohne wei
 
 - Tests: `node --test`
 - Nach Änderungen an `kurzregeln.md` oder `docs/data/`: `node werkzeuge/einbetten.js`
-- `docs/data/`: Beispieldaten für den ersten Start. `gesamt-db.json` wird erzeugt, nicht von Hand ändern.
+- `docs/data/`: Beispieldaten für den ersten Start. `gesamt-db.json` und `docs/js/vorgaben.js` werden erzeugt, nicht von Hand ändern.
 - `docs/js/`: `logik.js` Regeln, `codebuch.js` Begriffe, `netz.js` und `mqtt.js` Verbindung, `konfig.js` Dienste
 
 Regeln und Spielwerte stehen in [kurzregeln.md](kurzregeln.md), offene Punkte in [todo.md](todo.md).

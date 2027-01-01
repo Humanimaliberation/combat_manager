@@ -532,6 +532,7 @@
       {
         "name": "Dolch",
         "kategorie": "klingen",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -539,11 +540,25 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Langschwert",
         "kategorie": "klingen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "5W10",
+            "eigenschaften": []
+          }
+        ],
+        "hinweis": "Beispielwert"
+      },
+      {
+        "name": "Streitaxt",
+        "kategorie": "aexte",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -554,20 +569,9 @@
         "hinweis": ""
       },
       {
-        "name": "Streitaxt",
-        "kategorie": "aexte",
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "6W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": ""
-      },
-      {
         "name": "Kampfaxt",
         "kategorie": "hybrid",
+        "unikat": false,
         "angriffe": [
           {
             "name": "Axtblatt",
@@ -589,6 +593,7 @@
       {
         "name": "Kriegshammer",
         "kategorie": "aexte",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -596,11 +601,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Speer",
         "kategorie": "stangen",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -608,11 +614,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Hellebarde",
         "kategorie": "stangen",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -620,11 +627,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Wurfspeer",
         "kategorie": "hybrid",
+        "unikat": false,
         "angriffe": [
           {
             "name": "Stoß",
@@ -637,11 +645,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Kampfstab",
         "kategorie": "stangen",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -649,11 +658,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Kleine Armbrust",
         "kategorie": "armbrust",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -661,23 +671,25 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Kurzbogen",
         "kategorie": "bogen",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
-            "schaden": "5W10",
+            "schaden": "3W10+10",
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Genau +5, Reichweite 30 m"
       },
       {
         "name": "Schleuder",
         "kategorie": "schleuder",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -685,11 +697,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Steinschlosspistole",
         "kategorie": "schuss",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -697,11 +710,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Wurfmesser",
         "kategorie": "fernkampf",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -709,11 +723,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Dassta",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -728,6 +743,7 @@
       {
         "name": "Der Widerspruch",
         "kategorie": "aexte",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -743,6 +759,7 @@
       {
         "name": "Stille Klinge",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -757,6 +774,7 @@
       {
         "name": "Bahner",
         "kategorie": "aexte",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -772,6 +790,7 @@
       {
         "name": "Nordstahlklinge",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -786,6 +805,7 @@
       {
         "name": "Grenzkrieg",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -800,6 +820,7 @@
       {
         "name": "Décision",
         "kategorie": "stangen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -814,6 +835,7 @@
       {
         "name": "„Hell“ebarde",
         "kategorie": "stangen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "Spitze",
@@ -833,6 +855,7 @@
       {
         "name": "Perle des Meisters",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -849,6 +872,7 @@
       {
         "name": "Wüstentanz",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -861,6 +885,7 @@
       {
         "name": "Nashorn",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -875,6 +900,7 @@
       {
         "name": "Metter",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -889,6 +915,7 @@
       {
         "name": "Kätzchen",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -904,6 +931,7 @@
       {
         "name": "Bogobogen",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -918,6 +946,7 @@
       {
         "name": "Dommage",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -933,6 +962,7 @@
       {
         "name": "Dve Streli",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "Pfeil 1",
@@ -952,6 +982,7 @@
       {
         "name": "<3",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -964,6 +995,7 @@
       {
         "name": "Der große Grogo",
         "kategorie": "armbrust",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -980,6 +1012,7 @@
       {
         "name": "Der Königsbogen",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -994,6 +1027,7 @@
       {
         "name": "Brückenwacht",
         "kategorie": "stangen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1009,6 +1043,7 @@
       {
         "name": "Zwillingskern",
         "kategorie": "nahkampf",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1025,6 +1060,7 @@
       {
         "name": "Wurzelhaken",
         "kategorie": "stangen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1041,6 +1077,7 @@
       {
         "name": "Flusshammer",
         "kategorie": "aexte",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1056,6 +1093,7 @@
       {
         "name": "Dreiglied",
         "kategorie": "stangen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1072,6 +1110,7 @@
       {
         "name": "Drei Wege",
         "kategorie": "stangen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "Spitze",
@@ -1103,6 +1142,7 @@
       {
         "name": "Der letzte Pfahl",
         "kategorie": "nahkampf",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1119,6 +1159,7 @@
       {
         "name": "Kronwurzel",
         "kategorie": "stangen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1135,6 +1176,7 @@
       {
         "name": "Schilfnadel",
         "kategorie": "fernkampf",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1149,6 +1191,7 @@
       {
         "name": "Stegwerfer",
         "kategorie": "schleuder",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1163,6 +1206,7 @@
       {
         "name": "Flussreiter",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1177,6 +1221,7 @@
       {
         "name": "Neun Lagen",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1192,6 +1237,7 @@
       {
         "name": "Wasserfall",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1208,6 +1254,7 @@
       {
         "name": "Der erste Jahresring",
         "kategorie": "bogen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1223,6 +1270,7 @@
       {
         "name": "Gebrauchtes Wurfmesser",
         "kategorie": "fernkampf",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1235,6 +1283,7 @@
       {
         "name": "Schwerer Knüppel",
         "kategorie": "nahkampf",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -1247,6 +1296,7 @@
       {
         "name": "Gebrauchter Speer",
         "kategorie": "stangen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1259,6 +1309,7 @@
       {
         "name": "Gebrauchtes Kurzschwert",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1271,6 +1322,7 @@
       {
         "name": "Alte Kriegsaxt",
         "kategorie": "aexte",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -1283,6 +1335,7 @@
       {
         "name": "Jagdbogen",
         "kategorie": "bogen",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -1295,6 +1348,7 @@
       {
         "name": "Armbrust",
         "kategorie": "armbrust",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -1302,11 +1356,12 @@
             "eigenschaften": []
           }
         ],
-        "hinweis": "Die Krumme Kiste, 9 Solar"
+        "hinweis": "Reichweite 25 m. Die Krumme Kiste, 9 Solar"
       },
       {
         "name": "Schwerer Jagdbogen",
         "kategorie": "bogen",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -1321,6 +1376,7 @@
       {
         "name": "Prunkvolles Söldnerschwert",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1333,20 +1389,9 @@
         "hinweis": "Die Krumme Kiste, 9 Solar"
       },
       {
-        "name": "Alter elfischer Dolch",
-        "kategorie": "klingen",
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "2W10+5",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Die Krumme Kiste, 9 Solar"
-      },
-      {
         "name": "Gebrauchter Kriegshammer",
         "kategorie": "aexte",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1361,6 +1406,7 @@
       {
         "name": "Schwere Armbrust",
         "kategorie": "armbrust",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -1375,6 +1421,7 @@
       {
         "name": "Schlichtes Duellierschwert",
         "kategorie": "klingen",
+        "unikat": true,
         "angriffe": [
           {
             "name": "",
@@ -1389,6 +1436,7 @@
       {
         "name": "Schwerer Jagdspeer",
         "kategorie": "stangen",
+        "unikat": false,
         "angriffe": [
           {
             "name": "",
@@ -1399,6 +1447,246 @@
           }
         ],
         "hinweis": "Die Krumme Kiste, 15 Solar"
+      },
+      {
+        "name": "Damaskusmesser",
+        "kategorie": "klingen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "2W10+5",
+            "eigenschaften": [
+              "Flink 20"
+            ]
+          }
+        ],
+        "hinweis": "Flink laut Tabelle noch prüfen"
+      },
+      {
+        "name": "Einfache Steinschleuder",
+        "kategorie": "schleuder",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "2W10",
+            "eigenschaften": [
+              "Flink 15"
+            ]
+          }
+        ],
+        "hinweis": "15 Felder, Schaden des Projektils kommt dazu, 2 Solar"
+      },
+      {
+        "name": "Elfisches Kurzschwert",
+        "kategorie": "klingen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "5W10",
+            "eigenschaften": [
+              "Flink 10"
+            ]
+          }
+        ],
+        "hinweis": ""
+      },
+      {
+        "name": "Elfisches Langschwert",
+        "kategorie": "klingen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "5W10+5",
+            "eigenschaften": [
+              "Flink 5"
+            ]
+          }
+        ],
+        "hinweis": ""
+      },
+      {
+        "name": "Großaxt",
+        "kategorie": "aexte",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "6W10",
+            "eigenschaften": []
+          }
+        ],
+        "hinweis": "trifft 2 Gegner nebeneinander"
+      },
+      {
+        "name": "Hochwertige Steinschleuder",
+        "kategorie": "schleuder",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "2W10",
+            "eigenschaften": [
+              "Flink 25"
+            ]
+          }
+        ],
+        "hinweis": "15 Felder, Schaden des Projektils kommt dazu, 12 Solar"
+      },
+      {
+        "name": "Holzfälleraxt",
+        "kategorie": "aexte",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "4W10+5",
+            "eigenschaften": [
+              "Grob 10"
+            ]
+          }
+        ],
+        "hinweis": ""
+      },
+      {
+        "name": "Kurzschwert",
+        "kategorie": "klingen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "4W10",
+            "eigenschaften": []
+          }
+        ],
+        "hinweis": ""
+      },
+      {
+        "name": "Langbogen",
+        "kategorie": "bogen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "5W10",
+            "eigenschaften": []
+          }
+        ],
+        "hinweis": "Reichweite 50 m"
+      },
+      {
+        "name": "Mordaxt",
+        "kategorie": "hybrid",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "Dorn",
+            "schaden": "3W10+5",
+            "eigenschaften": [
+              "Rüstungsbrechend 20"
+            ]
+          },
+          {
+            "name": "Axtblatt",
+            "schaden": "4W10+10",
+            "eigenschaften": []
+          },
+          {
+            "name": "Spitze",
+            "schaden": "5W10",
+            "eigenschaften": [
+              "Exakt"
+            ]
+          }
+        ],
+        "hinweis": ""
+      },
+      {
+        "name": "Panzerbrecher",
+        "kategorie": null,
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "4W10+5",
+            "eigenschaften": [
+              "Rüstungsbrechend 30"
+            ]
+          }
+        ],
+        "hinweis": "Typ offen"
+      },
+      {
+        "name": "Partisane",
+        "kategorie": "stangen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "3W10+5",
+            "eigenschaften": [
+              "Rüstungsbrechend 5"
+            ]
+          }
+        ],
+        "hinweis": ""
+      },
+      {
+        "name": "Säbel",
+        "kategorie": "klingen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "4W10+5",
+            "eigenschaften": []
+          }
+        ],
+        "hinweis": ""
+      },
+      {
+        "name": "Schwere Keule",
+        "kategorie": "nahkampf",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "4W10+10",
+            "eigenschaften": []
+          }
+        ],
+        "hinweis": ""
+      },
+      {
+        "name": "Söldnerschwert",
+        "kategorie": "klingen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "3W10+10",
+            "eigenschaften": []
+          }
+        ],
+        "hinweis": "4 Solar"
+      },
+      {
+        "name": "Zweihänder",
+        "kategorie": "klingen",
+        "unikat": false,
+        "angriffe": [
+          {
+            "name": "",
+            "schaden": "5W10+10",
+            "eigenschaften": [
+              "Grob 15"
+            ]
+          }
+        ],
+        "hinweis": ""
       }
     ]
   },
@@ -1409,22 +1697,25 @@
       {
         "name": "Lederkappe",
         "slot": "kopf",
+        "unikat": false,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Eisenhelm",
         "slot": "kopf",
+        "unikat": false,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Lederwams",
         "slot": "rumpf",
+        "unikat": false,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1433,6 +1724,7 @@
       {
         "name": "Kettenhemd",
         "slot": "rumpf",
+        "unikat": false,
         "rw": 5,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1441,38 +1733,52 @@
       {
         "name": "Plattenharnisch",
         "slot": "rumpf",
+        "unikat": false,
         "rw": 7,
         "meisterhaft": false,
         "eigenschaften": [],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Meisterhafter Harnisch",
         "slot": "rumpf",
+        "unikat": false,
         "rw": 7,
         "meisterhaft": true,
         "eigenschaften": [],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
-        "name": "Lederhandschuhe",
+        "name": "Lederhandschuhe (Neuender Wächter)",
         "slot": "arme",
+        "unikat": true,
         "rw": 1,
         "meisterhaft": false,
         "eigenschaften": [],
         "hinweis": "Garnitur „Der Neuender Wächter“, Wandelkammer, 1 Solar"
       },
       {
-        "name": "Armschienen",
+        "name": "Lederhandschuhe",
         "slot": "arme",
-        "rw": 3,
+        "unikat": false,
+        "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
         "hinweis": ""
       },
       {
+        "name": "Armschienen",
+        "slot": "arme",
+        "unikat": false,
+        "rw": 3,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": "Beispielwert"
+      },
+      {
         "name": "Schwere Stiefel",
         "slot": "beine",
+        "unikat": false,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1481,14 +1787,16 @@
       {
         "name": "Beinschienen",
         "slot": "beine",
+        "unikat": false,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Reisemantel",
         "slot": "mantel",
+        "unikat": false,
         "rw": 0,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1497,44 +1805,49 @@
       {
         "name": "Buckler",
         "slot": "schild",
+        "unikat": false,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [
           "Abfangen 5"
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Rundschild",
         "slot": "schild",
+        "unikat": false,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Fechtschild",
         "slot": "schild",
+        "unikat": false,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [
           "Umlenken 20"
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Großschild",
         "slot": "schild",
+        "unikat": false,
         "rw": 5,
         "meisterhaft": false,
         "eigenschaften": [
           "Stoßen 1"
         ],
-        "hinweis": ""
+        "hinweis": "Beispielwert"
       },
       {
         "name": "Uferbuckler",
         "slot": "schild",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [
@@ -1545,6 +1858,7 @@
       {
         "name": "Siebenlagen",
         "slot": "schild",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [
@@ -1555,6 +1869,7 @@
       {
         "name": "Hafenpavese",
         "slot": "schild",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [
@@ -1565,6 +1880,7 @@
       {
         "name": "Brückenwall",
         "slot": "schild",
+        "unikat": true,
         "rw": 6,
         "meisterhaft": false,
         "eigenschaften": [
@@ -1576,6 +1892,7 @@
       {
         "name": "Lederhaube",
         "slot": "kopf",
+        "unikat": false,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1584,6 +1901,7 @@
       {
         "name": "Wachstiefel",
         "slot": "beine",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1592,6 +1910,7 @@
       {
         "name": "Gebrauchte Lederjacke",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1600,6 +1919,7 @@
       {
         "name": "Schwere Lederhandschuhe",
         "slot": "arme",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1608,6 +1928,7 @@
       {
         "name": "Alter Kettenkragen",
         "slot": "kopf",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1616,6 +1937,7 @@
       {
         "name": "Mantel mit zwölf Taschen",
         "slot": "mantel",
+        "unikat": true,
         "rw": 0,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1624,6 +1946,7 @@
       {
         "name": "Verstärktes Lederwams",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1632,6 +1955,7 @@
       {
         "name": "Feine Kettenhandschuhe",
         "slot": "arme",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1640,6 +1964,7 @@
       {
         "name": "Beinschienen (Krumme Kiste)",
         "slot": "beine",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1648,6 +1973,7 @@
       {
         "name": "Kleiner Wachbuckler",
         "slot": "schild",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1656,6 +1982,7 @@
       {
         "name": "Dellenhelm",
         "slot": "kopf",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1664,6 +1991,7 @@
       {
         "name": "Gebrauchte Brigantine",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 6,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1672,6 +2000,7 @@
       {
         "name": "Alter Rundschild",
         "slot": "schild",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1680,6 +2009,7 @@
       {
         "name": "Alte Grenzwächterhandschuhe",
         "slot": "arme",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1688,6 +2018,7 @@
       {
         "name": "Schwerer Gebrauchtschild",
         "slot": "schild",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [
@@ -1698,6 +2029,7 @@
       {
         "name": "Gebrochener Offiziersschild",
         "slot": "schild",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [
@@ -1708,6 +2040,7 @@
       {
         "name": "Zeremonielles Schuppenwams",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1716,6 +2049,7 @@
       {
         "name": "Lederhaube der Stadtgarde",
         "slot": "kopf",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1724,6 +2058,7 @@
       {
         "name": "Schwere Wachstiefel",
         "slot": "beine",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1732,6 +2067,7 @@
       {
         "name": "Gefütterte Seemannshaube",
         "slot": "kopf",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1740,6 +2076,7 @@
       {
         "name": "Geölter Schuppenrock",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 5,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1748,6 +2085,7 @@
       {
         "name": "Takelhandschuhe",
         "slot": "arme",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1756,6 +2094,7 @@
       {
         "name": "Deckstiefel",
         "slot": "beine",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1764,6 +2103,7 @@
       {
         "name": "Offener Berghelm",
         "slot": "kopf",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1772,6 +2112,7 @@
       {
         "name": "Verstärkte Bergjacke",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 5,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1780,6 +2121,7 @@
       {
         "name": "Kletterhandschuhe",
         "slot": "arme",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1788,6 +2130,7 @@
       {
         "name": "Bergstiefel",
         "slot": "beine",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1796,6 +2139,7 @@
       {
         "name": "Tiefe Waldkapuze",
         "slot": "kopf",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1804,6 +2148,7 @@
       {
         "name": "Mattes Späherwams",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 5,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1812,6 +2157,7 @@
       {
         "name": "Grifffeste Handschuhe",
         "slot": "arme",
+        "unikat": true,
         "rw": 1,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1820,6 +2166,7 @@
       {
         "name": "Spurenarme Stiefel",
         "slot": "beine",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1828,6 +2175,7 @@
       {
         "name": "Geschlossener Linienhelm",
         "slot": "kopf",
+        "unikat": true,
         "rw": 6,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1836,6 +2184,7 @@
       {
         "name": "Verstärkte Brigantine",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 7,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1844,6 +2193,7 @@
       {
         "name": "Kettenarmzeug",
         "slot": "arme",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1852,6 +2202,7 @@
       {
         "name": "Beinschienen und schwere Stiefel",
         "slot": "beine",
+        "unikat": true,
         "rw": 5,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1860,6 +2211,7 @@
       {
         "name": "Offener Silberhelm",
         "slot": "kopf",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1868,6 +2220,7 @@
       {
         "name": "Feine Schuppenweste",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 6,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1876,6 +2229,7 @@
       {
         "name": "Gelenkhandschuhe",
         "slot": "arme",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1884,6 +2238,7 @@
       {
         "name": "Verstärkte Reisestiefel",
         "slot": "beine",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1892,6 +2247,7 @@
       {
         "name": "Passhelm",
         "slot": "kopf",
+        "unikat": true,
         "rw": 6,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1900,6 +2256,7 @@
       {
         "name": "Lamellenharnisch",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 8,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1908,6 +2265,7 @@
       {
         "name": "Armschutz",
         "slot": "arme",
+        "unikat": true,
         "rw": 5,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1916,6 +2274,7 @@
       {
         "name": "Beinschutz",
         "slot": "beine",
+        "unikat": true,
         "rw": 5,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1924,6 +2283,7 @@
       {
         "name": "Fluthelm",
         "slot": "kopf",
+        "unikat": true,
         "rw": 5,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1932,6 +2292,7 @@
       {
         "name": "Breiter Salzschuppenpanzer",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 9,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1940,6 +2301,7 @@
       {
         "name": "Enterarmzeug",
         "slot": "arme",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [
@@ -1950,6 +2312,7 @@
       {
         "name": "Deckplatten und Stiefel",
         "slot": "beine",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1958,6 +2321,7 @@
       {
         "name": "Helm ohne König",
         "slot": "kopf",
+        "unikat": true,
         "rw": 7,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1966,6 +2330,7 @@
       {
         "name": "Brust des leeren Wappens",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 10,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -1974,6 +2339,7 @@
       {
         "name": "Grenzarmzeug",
         "slot": "arme",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1982,6 +2348,7 @@
       {
         "name": "Marschbeinschutz",
         "slot": "beine",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1990,6 +2357,7 @@
       {
         "name": "Mantel des grauen Weges",
         "slot": "mantel",
+        "unikat": true,
         "rw": 0,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -1998,6 +2366,7 @@
       {
         "name": "Schwarzer Stadtmantel",
         "slot": "mantel",
+        "unikat": true,
         "rw": 0,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -2006,6 +2375,7 @@
       {
         "name": "Mantel der Nordstraße",
         "slot": "mantel",
+        "unikat": true,
         "rw": 0,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -2014,6 +2384,7 @@
       {
         "name": "Mantel des Verborgenen Antlitzes",
         "slot": "mantel",
+        "unikat": true,
         "rw": 0,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -2022,6 +2393,7 @@
       {
         "name": "Bensuter Enterbuckler",
         "slot": "schild",
+        "unikat": true,
         "rw": 2,
         "meisterhaft": false,
         "eigenschaften": [
@@ -2032,6 +2404,7 @@
       {
         "name": "Rhodorischer Legionärsschild",
         "slot": "schild",
+        "unikat": true,
         "rw": 5,
         "meisterhaft": false,
         "eigenschaften": [
@@ -2042,6 +2415,7 @@
       {
         "name": "Gleitwehr",
         "slot": "schild",
+        "unikat": true,
         "rw": 4,
         "meisterhaft": false,
         "eigenschaften": [
@@ -2052,6 +2426,7 @@
       {
         "name": "Die Hände des Feinmeisters",
         "slot": "arme",
+        "unikat": true,
         "rw": 3,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -2060,6 +2435,7 @@
       {
         "name": "Der Falkenhelm",
         "slot": "kopf",
+        "unikat": true,
         "rw": 6,
         "meisterhaft": true,
         "eigenschaften": [],
@@ -2068,6 +2444,7 @@
       {
         "name": "Der zerbrochene Löwe",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 7,
         "meisterhaft": false,
         "eigenschaften": [],
@@ -2076,10 +2453,164 @@
       {
         "name": "Der letzte Winter",
         "slot": "rumpf",
+        "unikat": true,
         "rw": 9,
         "meisterhaft": true,
         "eigenschaften": [],
         "hinweis": "Gewöhnliche Kälte wird abgehalten. Wandelkammer, 110 Solar"
+      },
+      {
+        "name": "Gefütterte Jacke",
+        "slot": "rumpf",
+        "unikat": false,
+        "rw": 1,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Lederschuhe",
+        "slot": "beine",
+        "unikat": false,
+        "rw": 1,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Lederstiefel",
+        "slot": "beine",
+        "unikat": false,
+        "rw": 1,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Warme Stiefel",
+        "slot": "beine",
+        "unikat": false,
+        "rw": 1,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Winterstiefel",
+        "slot": "beine",
+        "unikat": false,
+        "rw": 1,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Kopfschutz",
+        "slot": "kopf",
+        "unikat": false,
+        "rw": 2,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Beschlagene Kettenhandschuhe",
+        "slot": "arme",
+        "unikat": false,
+        "rw": 3,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Kettenhandschuhe",
+        "slot": "arme",
+        "unikat": false,
+        "rw": 3,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Ringpanzerarmzeug",
+        "slot": "arme",
+        "unikat": false,
+        "rw": 3,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Beschlagene Kettenstiefel",
+        "slot": "beine",
+        "unikat": false,
+        "rw": 4,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Beschlagene Stiefel",
+        "slot": "beine",
+        "unikat": false,
+        "rw": 4,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Lederrüstung",
+        "slot": "rumpf",
+        "unikat": false,
+        "rw": 4,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Ringpanzerbeinzeug",
+        "slot": "beine",
+        "unikat": false,
+        "rw": 4,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Ringpanzer",
+        "slot": "rumpf",
+        "unikat": false,
+        "rw": 5,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Spangenhelm",
+        "slot": "kopf",
+        "unikat": false,
+        "rw": 5,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Spangenhelm mit Fuchsfell",
+        "slot": "kopf",
+        "unikat": false,
+        "rw": 5,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
+      },
+      {
+        "name": "Schuppenpanzer",
+        "slot": "rumpf",
+        "unikat": false,
+        "rw": 6,
+        "meisterhaft": false,
+        "eigenschaften": [],
+        "hinweis": ""
       }
     ]
   }

@@ -5,22 +5,25 @@
     {
       "name": "Lederkappe",
       "slot": "kopf",
+      "unikat": false,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Eisenhelm",
       "slot": "kopf",
+      "unikat": false,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Lederwams",
       "slot": "rumpf",
+      "unikat": false,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -29,6 +32,7 @@
     {
       "name": "Kettenhemd",
       "slot": "rumpf",
+      "unikat": false,
       "rw": 5,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -37,38 +41,52 @@
     {
       "name": "Plattenharnisch",
       "slot": "rumpf",
+      "unikat": false,
       "rw": 7,
       "meisterhaft": false,
       "eigenschaften": [],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Meisterhafter Harnisch",
       "slot": "rumpf",
+      "unikat": false,
       "rw": 7,
       "meisterhaft": true,
       "eigenschaften": [],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
-      "name": "Lederhandschuhe",
+      "name": "Lederhandschuhe (Neuender Wächter)",
       "slot": "arme",
+      "unikat": true,
       "rw": 1,
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": "Garnitur „Der Neuender Wächter“, Wandelkammer, 1 Solar"
     },
     {
-      "name": "Armschienen",
+      "name": "Lederhandschuhe",
       "slot": "arme",
-      "rw": 3,
+      "unikat": false,
+      "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
     },
     {
+      "name": "Armschienen",
+      "slot": "arme",
+      "unikat": false,
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Beispielwert"
+    },
+    {
       "name": "Schwere Stiefel",
       "slot": "beine",
+      "unikat": false,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -77,14 +95,16 @@
     {
       "name": "Beinschienen",
       "slot": "beine",
+      "unikat": false,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Reisemantel",
       "slot": "mantel",
+      "unikat": false,
       "rw": 0,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -93,44 +113,49 @@
     {
       "name": "Buckler",
       "slot": "schild",
+      "unikat": false,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [
         "Abfangen 5"
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Rundschild",
       "slot": "schild",
+      "unikat": false,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Fechtschild",
       "slot": "schild",
+      "unikat": false,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [
         "Umlenken 20"
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Großschild",
       "slot": "schild",
+      "unikat": false,
       "rw": 5,
       "meisterhaft": false,
       "eigenschaften": [
         "Stoßen 1"
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Uferbuckler",
       "slot": "schild",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [
@@ -141,6 +166,7 @@
     {
       "name": "Siebenlagen",
       "slot": "schild",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [
@@ -151,6 +177,7 @@
     {
       "name": "Hafenpavese",
       "slot": "schild",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [
@@ -161,6 +188,7 @@
     {
       "name": "Brückenwall",
       "slot": "schild",
+      "unikat": true,
       "rw": 6,
       "meisterhaft": false,
       "eigenschaften": [
@@ -172,6 +200,7 @@
     {
       "name": "Lederhaube",
       "slot": "kopf",
+      "unikat": false,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -180,6 +209,7 @@
     {
       "name": "Wachstiefel",
       "slot": "beine",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -188,6 +218,7 @@
     {
       "name": "Gebrauchte Lederjacke",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -196,6 +227,7 @@
     {
       "name": "Schwere Lederhandschuhe",
       "slot": "arme",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -204,6 +236,7 @@
     {
       "name": "Alter Kettenkragen",
       "slot": "kopf",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -212,6 +245,7 @@
     {
       "name": "Mantel mit zwölf Taschen",
       "slot": "mantel",
+      "unikat": true,
       "rw": 0,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -220,6 +254,7 @@
     {
       "name": "Verstärktes Lederwams",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -228,6 +263,7 @@
     {
       "name": "Feine Kettenhandschuhe",
       "slot": "arme",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -236,6 +272,7 @@
     {
       "name": "Beinschienen (Krumme Kiste)",
       "slot": "beine",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -244,6 +281,7 @@
     {
       "name": "Kleiner Wachbuckler",
       "slot": "schild",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -252,6 +290,7 @@
     {
       "name": "Dellenhelm",
       "slot": "kopf",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -260,6 +299,7 @@
     {
       "name": "Gebrauchte Brigantine",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 6,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -268,6 +308,7 @@
     {
       "name": "Alter Rundschild",
       "slot": "schild",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -276,6 +317,7 @@
     {
       "name": "Alte Grenzwächterhandschuhe",
       "slot": "arme",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -284,6 +326,7 @@
     {
       "name": "Schwerer Gebrauchtschild",
       "slot": "schild",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [
@@ -294,6 +337,7 @@
     {
       "name": "Gebrochener Offiziersschild",
       "slot": "schild",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [
@@ -304,6 +348,7 @@
     {
       "name": "Zeremonielles Schuppenwams",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -312,6 +357,7 @@
     {
       "name": "Lederhaube der Stadtgarde",
       "slot": "kopf",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -320,6 +366,7 @@
     {
       "name": "Schwere Wachstiefel",
       "slot": "beine",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -328,6 +375,7 @@
     {
       "name": "Gefütterte Seemannshaube",
       "slot": "kopf",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -336,6 +384,7 @@
     {
       "name": "Geölter Schuppenrock",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 5,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -344,6 +393,7 @@
     {
       "name": "Takelhandschuhe",
       "slot": "arme",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -352,6 +402,7 @@
     {
       "name": "Deckstiefel",
       "slot": "beine",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -360,6 +411,7 @@
     {
       "name": "Offener Berghelm",
       "slot": "kopf",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -368,6 +420,7 @@
     {
       "name": "Verstärkte Bergjacke",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 5,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -376,6 +429,7 @@
     {
       "name": "Kletterhandschuhe",
       "slot": "arme",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -384,6 +438,7 @@
     {
       "name": "Bergstiefel",
       "slot": "beine",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -392,6 +447,7 @@
     {
       "name": "Tiefe Waldkapuze",
       "slot": "kopf",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -400,6 +456,7 @@
     {
       "name": "Mattes Späherwams",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 5,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -408,6 +465,7 @@
     {
       "name": "Grifffeste Handschuhe",
       "slot": "arme",
+      "unikat": true,
       "rw": 1,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -416,6 +474,7 @@
     {
       "name": "Spurenarme Stiefel",
       "slot": "beine",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -424,6 +483,7 @@
     {
       "name": "Geschlossener Linienhelm",
       "slot": "kopf",
+      "unikat": true,
       "rw": 6,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -432,6 +492,7 @@
     {
       "name": "Verstärkte Brigantine",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 7,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -440,6 +501,7 @@
     {
       "name": "Kettenarmzeug",
       "slot": "arme",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -448,6 +510,7 @@
     {
       "name": "Beinschienen und schwere Stiefel",
       "slot": "beine",
+      "unikat": true,
       "rw": 5,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -456,6 +519,7 @@
     {
       "name": "Offener Silberhelm",
       "slot": "kopf",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -464,6 +528,7 @@
     {
       "name": "Feine Schuppenweste",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 6,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -472,6 +537,7 @@
     {
       "name": "Gelenkhandschuhe",
       "slot": "arme",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -480,6 +546,7 @@
     {
       "name": "Verstärkte Reisestiefel",
       "slot": "beine",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -488,6 +555,7 @@
     {
       "name": "Passhelm",
       "slot": "kopf",
+      "unikat": true,
       "rw": 6,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -496,6 +564,7 @@
     {
       "name": "Lamellenharnisch",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 8,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -504,6 +573,7 @@
     {
       "name": "Armschutz",
       "slot": "arme",
+      "unikat": true,
       "rw": 5,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -512,6 +582,7 @@
     {
       "name": "Beinschutz",
       "slot": "beine",
+      "unikat": true,
       "rw": 5,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -520,6 +591,7 @@
     {
       "name": "Fluthelm",
       "slot": "kopf",
+      "unikat": true,
       "rw": 5,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -528,6 +600,7 @@
     {
       "name": "Breiter Salzschuppenpanzer",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 9,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -536,6 +609,7 @@
     {
       "name": "Enterarmzeug",
       "slot": "arme",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [
@@ -546,6 +620,7 @@
     {
       "name": "Deckplatten und Stiefel",
       "slot": "beine",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -554,6 +629,7 @@
     {
       "name": "Helm ohne König",
       "slot": "kopf",
+      "unikat": true,
       "rw": 7,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -562,6 +638,7 @@
     {
       "name": "Brust des leeren Wappens",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 10,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -570,6 +647,7 @@
     {
       "name": "Grenzarmzeug",
       "slot": "arme",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -578,6 +656,7 @@
     {
       "name": "Marschbeinschutz",
       "slot": "beine",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -586,6 +665,7 @@
     {
       "name": "Mantel des grauen Weges",
       "slot": "mantel",
+      "unikat": true,
       "rw": 0,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -594,6 +674,7 @@
     {
       "name": "Schwarzer Stadtmantel",
       "slot": "mantel",
+      "unikat": true,
       "rw": 0,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -602,6 +683,7 @@
     {
       "name": "Mantel der Nordstraße",
       "slot": "mantel",
+      "unikat": true,
       "rw": 0,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -610,6 +692,7 @@
     {
       "name": "Mantel des Verborgenen Antlitzes",
       "slot": "mantel",
+      "unikat": true,
       "rw": 0,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -618,6 +701,7 @@
     {
       "name": "Bensuter Enterbuckler",
       "slot": "schild",
+      "unikat": true,
       "rw": 2,
       "meisterhaft": false,
       "eigenschaften": [
@@ -628,6 +712,7 @@
     {
       "name": "Rhodorischer Legionärsschild",
       "slot": "schild",
+      "unikat": true,
       "rw": 5,
       "meisterhaft": false,
       "eigenschaften": [
@@ -638,6 +723,7 @@
     {
       "name": "Gleitwehr",
       "slot": "schild",
+      "unikat": true,
       "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [
@@ -648,6 +734,7 @@
     {
       "name": "Die Hände des Feinmeisters",
       "slot": "arme",
+      "unikat": true,
       "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -656,6 +743,7 @@
     {
       "name": "Der Falkenhelm",
       "slot": "kopf",
+      "unikat": true,
       "rw": 6,
       "meisterhaft": true,
       "eigenschaften": [],
@@ -664,6 +752,7 @@
     {
       "name": "Der zerbrochene Löwe",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 7,
       "meisterhaft": false,
       "eigenschaften": [],
@@ -672,10 +761,164 @@
     {
       "name": "Der letzte Winter",
       "slot": "rumpf",
+      "unikat": true,
       "rw": 9,
       "meisterhaft": true,
       "eigenschaften": [],
       "hinweis": "Gewöhnliche Kälte wird abgehalten. Wandelkammer, 110 Solar"
+    },
+    {
+      "name": "Gefütterte Jacke",
+      "slot": "rumpf",
+      "unikat": false,
+      "rw": 1,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Lederschuhe",
+      "slot": "beine",
+      "unikat": false,
+      "rw": 1,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Lederstiefel",
+      "slot": "beine",
+      "unikat": false,
+      "rw": 1,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Warme Stiefel",
+      "slot": "beine",
+      "unikat": false,
+      "rw": 1,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Winterstiefel",
+      "slot": "beine",
+      "unikat": false,
+      "rw": 1,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Kopfschutz",
+      "slot": "kopf",
+      "unikat": false,
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Beschlagene Kettenhandschuhe",
+      "slot": "arme",
+      "unikat": false,
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Kettenhandschuhe",
+      "slot": "arme",
+      "unikat": false,
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Ringpanzerarmzeug",
+      "slot": "arme",
+      "unikat": false,
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Beschlagene Kettenstiefel",
+      "slot": "beine",
+      "unikat": false,
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Beschlagene Stiefel",
+      "slot": "beine",
+      "unikat": false,
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Lederrüstung",
+      "slot": "rumpf",
+      "unikat": false,
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Ringpanzerbeinzeug",
+      "slot": "beine",
+      "unikat": false,
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Ringpanzer",
+      "slot": "rumpf",
+      "unikat": false,
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Spangenhelm",
+      "slot": "kopf",
+      "unikat": false,
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Spangenhelm mit Fuchsfell",
+      "slot": "kopf",
+      "unikat": false,
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Schuppenpanzer",
+      "slot": "rumpf",
+      "unikat": false,
+      "rw": 6,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
     }
   ]
 }

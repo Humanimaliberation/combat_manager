@@ -11,9 +11,10 @@ function stats(s, { paare = [], uebernehmen } = {}) {
   const angriff = a => [punkte(a.wert != null && 'AW ' + a.wert, a.schaden), ' ', eigenschaften(a)];
   const waffe = x => {
     const an = x.angriffe || [], eins = an.length === 1 && !an[0].name;
-    return [Codebuch.waffenkategorien[x.kategorie] && [UI.zeichen(x.kategorie), ' '], name(x.name, eins ? an[0].schaden : ''), eins && angriff(an[0]), punkte(x.hinweis),
+    return [Codebuch.waffenkategorien[x.kategorie] && [UI.zeichen(x.kategorie), ' '], name(x.name, eins ? an[0].schaden : ''), stern(x), eins && angriff(an[0]), punkte(x.hinweis),
       an.length > 0 && !eins && h('ul', {}, an.map(a => h('li', {}, a.name ? name(x.name + ' (' + a.name + ')', a.schaden) : 'Angriff', angriff(a))))];
   };
+  const stern = x => x.unikat && h('span', { class: 'unikat', title: 'Unikat' }, ' ★');
   const liste = (titel, eintraege, zeile) => eintraege.length > 0 && [h('h4', {}, titel), h('ul', {}, eintraege.map(e => h('li', {}, zeile(e))))];
   const punkte = (...t) => t.filter(Boolean).map(x => ' · ' + x);
   const w = s.werte;
@@ -22,7 +23,7 @@ function stats(s, { paare = [], uebernehmen } = {}) {
     w && w.teile !== null && w.grund !== null && h('p', { class: 'summe' }, 'RW: ' + w.grund + ' Grundwert + ' + w.teile + ' aus den Teilen'),
     w && w.ohneHandeln && w.sw !== null && h('p', { class: 'summe' }, 'SW ohne Handeln, weil nicht handlungsfähig.'),
     liste('Waffen', s.waffen, waffe),
-    liste('Rüstung', s.ruestung, t => [t.slot && h('small', {}, Codebuch.slots[t.slot] + ': '), h('b', {}, t.name), punkte(t.rw != null && 'RW ' + t.rw, t.rw != null && 'RM ' + komma(Logik.teilMalus(t)), t.meisterhaft && 'meisterhaft', t.hinweis), ' ', eigenschaften(t)]),
+    liste('Rüstung', s.ruestung, t => [t.slot && h('small', {}, Codebuch.slots[t.slot] + ': '), h('b', {}, t.name), stern(t), punkte(t.rw != null && 'RW ' + t.rw, t.rw != null && 'RM ' + komma(Logik.teilMalus(t)), t.meisterhaft && 'meisterhaft', t.hinweis), ' ', eigenschaften(t)]),
     liste('Fertigkeiten und Zauber', s.faehigkeiten, x => [name(x.name), punkte(x.wert != null && 'FW ' + x.wert, x.hinweis)]),
   ];
 }

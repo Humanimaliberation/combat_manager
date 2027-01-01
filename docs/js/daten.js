@@ -7,15 +7,18 @@ const ARTEN = {
   ruestung: { platz: 'ruestung', art: 'ruestung-db', einzeln: 'ruestungsteil', feld: 'ruestung', lang: 'Rüstungs-DB', eins: 'Rüstungsteil', mehr: 'Rüstungsteile' },
 };
 const norm = (was, d) => (was === 'chars' ? Logik.normDb(d) : Logik.normAusruestungDb(d, ARTEN[was].art));
+/* Vor der Kennzeichnung gespeicherte Einträge übernehmen sie von den gleichnamigen Beispielen */
+const ergaenze = (was, d) => { const art = ARTEN[was].art, u = new Set(was === 'chars' ? [] : VORGABEN.gesamt[art][ARTEN[was].feld].filter(x => x.unikat).map(x => x.name)); for (const x of (u.size && d[ARTEN[was].feld]) || []) if (x && x.unikat === undefined) x.unikat = u.has(x.name); return d; };
 const stand = {};
 for (const was in ARTEN) {
   const a = ARTEN[was], roh = UI.speicher.lies(a.platz);
-  try { if (roh) stand[was] = norm(was, roh)[a.feld]; } catch (e) { UI.melde(a.lang + ': ' + e.message, 'fehler'); }
+  try { if (roh) stand[was] = norm(was, ergaenze(was, roh))[a.feld]; } catch (e) { UI.melde(a.lang + ': ' + e.message, 'fehler'); }
   if (!stand[was]) stand[was] = norm(was, VORGABEN.gesamt[a.art])[a.feld];
 }
 const alsDb = was => norm(was, { schemaVersion: Logik.SCHEMA, [ARTEN[was].feld]: stand[was] });
 const lies = was => stand[was];
-function schreib(was, liste) { stand[was] = liste; return UI.speicher.schreib(ARTEN[was].platz, alsDb(was)); }
+/* Offene Datenbankfenster hören auf das Ereignis „daten“. quelle: Ansicht, die selbst geändert hat und nicht neu laden muss */
+function schreib(was, liste, quelle) { stand[was] = liste; const ok = UI.speicher.schreib(ARTEN[was].platz, alsDb(was)); document.dispatchEvent(new CustomEvent('daten', { detail: { was, quelle } })); return ok; }
 const alsGesamt = () => ({ schemaVersion: Logik.SCHEMA, art: 'gesamt-db', ...Object.fromEntries(Object.keys(ARTEN).map(was => [ARTEN[was].art, alsDb(was)])) });
 function exportiere(was, format) {
   if (was === 'gesamt') UI.herunterladen('gesamt-db.json', alsGesamt());

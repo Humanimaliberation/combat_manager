@@ -17,8 +17,8 @@ function abschnitte(an, sl) {
   ];
 }
 function fenster(zurueck, sl) {
-  const d = UI.dialog('Legende', [h('div', { class: 'erklaerung' }, abschnitte(null, sl)), zurueck && h('p', { class: 'hinweis' }, 'Spalten verschiebst du in der Kopfzeile durch Ziehen oder mit den Pfeiltasten.'), zurueck && h('div', { class: 'reihe' }, knopf('Reihenfolge zurücksetzen', () => { zurueck(); d.close(); }))]);
-  d.classList.add('breit'); d.scrollTop = 0;
+  const d = UI.dialog('Legende', [h('div', { class: 'erklaerung' }, abschnitte(null, sl)), zurueck && h('p', { class: 'hinweis' }, 'Spalten verschiebst du in der Kopfzeile durch Ziehen oder mit den Pfeiltasten. Die Breite änderst du an der Linie rechts neben dem Spaltennamen oder mit Umschalt und Pfeiltasten.'), zurueck && h('div', { class: 'reihe' }, knopf('Reihenfolge zurücksetzen', () => { zurueck.folge(); d.close(); }), knopf('Spaltenbreite zurücksetzen', () => { zurueck.breite(); d.close(); }))]);
+  UI.gross(d, 'legende').querySelector('.dialoginhalt').scrollTop = 0;
 }
 /* chars: [{ art, gruppe, token, ausruestung: { waffen, klasse }, tot, besiegt, verborgen, dran }] */
 function kurz(chars, sl) {

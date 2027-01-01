@@ -5,6 +5,7 @@
     {
       "name": "Dolch",
       "kategorie": "klingen",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -12,11 +13,25 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Langschwert",
       "kategorie": "klingen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Beispielwert"
+    },
+    {
+      "name": "Streitaxt",
+      "kategorie": "aexte",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -27,20 +42,9 @@
       "hinweis": ""
     },
     {
-      "name": "Streitaxt",
-      "kategorie": "aexte",
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "6W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": ""
-    },
-    {
       "name": "Kampfaxt",
       "kategorie": "hybrid",
+      "unikat": false,
       "angriffe": [
         {
           "name": "Axtblatt",
@@ -62,6 +66,7 @@
     {
       "name": "Kriegshammer",
       "kategorie": "aexte",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -69,11 +74,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Speer",
       "kategorie": "stangen",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -81,11 +87,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Hellebarde",
       "kategorie": "stangen",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -93,11 +100,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Wurfspeer",
       "kategorie": "hybrid",
+      "unikat": false,
       "angriffe": [
         {
           "name": "Stoß",
@@ -110,11 +118,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Kampfstab",
       "kategorie": "stangen",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -122,11 +131,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Kleine Armbrust",
       "kategorie": "armbrust",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -134,23 +144,25 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Kurzbogen",
       "kategorie": "bogen",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
-          "schaden": "5W10",
+          "schaden": "3W10+10",
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Genau +5, Reichweite 30 m"
     },
     {
       "name": "Schleuder",
       "kategorie": "schleuder",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -158,11 +170,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Steinschlosspistole",
       "kategorie": "schuss",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -170,11 +183,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Wurfmesser",
       "kategorie": "fernkampf",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -182,11 +196,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": ""
+      "hinweis": "Beispielwert"
     },
     {
       "name": "Dassta",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -201,6 +216,7 @@
     {
       "name": "Der Widerspruch",
       "kategorie": "aexte",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -216,6 +232,7 @@
     {
       "name": "Stille Klinge",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -230,6 +247,7 @@
     {
       "name": "Bahner",
       "kategorie": "aexte",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -245,6 +263,7 @@
     {
       "name": "Nordstahlklinge",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -259,6 +278,7 @@
     {
       "name": "Grenzkrieg",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -273,6 +293,7 @@
     {
       "name": "Décision",
       "kategorie": "stangen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -287,6 +308,7 @@
     {
       "name": "„Hell“ebarde",
       "kategorie": "stangen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "Spitze",
@@ -306,6 +328,7 @@
     {
       "name": "Perle des Meisters",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -322,6 +345,7 @@
     {
       "name": "Wüstentanz",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -334,6 +358,7 @@
     {
       "name": "Nashorn",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -348,6 +373,7 @@
     {
       "name": "Metter",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -362,6 +388,7 @@
     {
       "name": "Kätzchen",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -377,6 +404,7 @@
     {
       "name": "Bogobogen",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -391,6 +419,7 @@
     {
       "name": "Dommage",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -406,6 +435,7 @@
     {
       "name": "Dve Streli",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "Pfeil 1",
@@ -425,6 +455,7 @@
     {
       "name": "<3",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -437,6 +468,7 @@
     {
       "name": "Der große Grogo",
       "kategorie": "armbrust",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -453,6 +485,7 @@
     {
       "name": "Der Königsbogen",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -467,6 +500,7 @@
     {
       "name": "Brückenwacht",
       "kategorie": "stangen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -482,6 +516,7 @@
     {
       "name": "Zwillingskern",
       "kategorie": "nahkampf",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -498,6 +533,7 @@
     {
       "name": "Wurzelhaken",
       "kategorie": "stangen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -514,6 +550,7 @@
     {
       "name": "Flusshammer",
       "kategorie": "aexte",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -529,6 +566,7 @@
     {
       "name": "Dreiglied",
       "kategorie": "stangen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -545,6 +583,7 @@
     {
       "name": "Drei Wege",
       "kategorie": "stangen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "Spitze",
@@ -576,6 +615,7 @@
     {
       "name": "Der letzte Pfahl",
       "kategorie": "nahkampf",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -592,6 +632,7 @@
     {
       "name": "Kronwurzel",
       "kategorie": "stangen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -608,6 +649,7 @@
     {
       "name": "Schilfnadel",
       "kategorie": "fernkampf",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -622,6 +664,7 @@
     {
       "name": "Stegwerfer",
       "kategorie": "schleuder",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -636,6 +679,7 @@
     {
       "name": "Flussreiter",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -650,6 +694,7 @@
     {
       "name": "Neun Lagen",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -665,6 +710,7 @@
     {
       "name": "Wasserfall",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -681,6 +727,7 @@
     {
       "name": "Der erste Jahresring",
       "kategorie": "bogen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -696,6 +743,7 @@
     {
       "name": "Gebrauchtes Wurfmesser",
       "kategorie": "fernkampf",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -708,6 +756,7 @@
     {
       "name": "Schwerer Knüppel",
       "kategorie": "nahkampf",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -720,6 +769,7 @@
     {
       "name": "Gebrauchter Speer",
       "kategorie": "stangen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -732,6 +782,7 @@
     {
       "name": "Gebrauchtes Kurzschwert",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -744,6 +795,7 @@
     {
       "name": "Alte Kriegsaxt",
       "kategorie": "aexte",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -756,6 +808,7 @@
     {
       "name": "Jagdbogen",
       "kategorie": "bogen",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -768,6 +821,7 @@
     {
       "name": "Armbrust",
       "kategorie": "armbrust",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -775,11 +829,12 @@
           "eigenschaften": []
         }
       ],
-      "hinweis": "Die Krumme Kiste, 9 Solar"
+      "hinweis": "Reichweite 25 m. Die Krumme Kiste, 9 Solar"
     },
     {
       "name": "Schwerer Jagdbogen",
       "kategorie": "bogen",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -794,6 +849,7 @@
     {
       "name": "Prunkvolles Söldnerschwert",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -808,6 +864,7 @@
     {
       "name": "Gebrauchter Kriegshammer",
       "kategorie": "aexte",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -822,6 +879,7 @@
     {
       "name": "Schwere Armbrust",
       "kategorie": "armbrust",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -836,6 +894,7 @@
     {
       "name": "Schlichtes Duellierschwert",
       "kategorie": "klingen",
+      "unikat": true,
       "angriffe": [
         {
           "name": "",
@@ -850,6 +909,7 @@
     {
       "name": "Schwerer Jagdspeer",
       "kategorie": "stangen",
+      "unikat": false,
       "angriffe": [
         {
           "name": "",
@@ -860,6 +920,246 @@
         }
       ],
       "hinweis": "Die Krumme Kiste, 15 Solar"
+    },
+    {
+      "name": "Damaskusmesser",
+      "kategorie": "klingen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "2W10+5",
+          "eigenschaften": [
+            "Flink 20"
+          ]
+        }
+      ],
+      "hinweis": "Flink laut Tabelle noch prüfen"
+    },
+    {
+      "name": "Einfache Steinschleuder",
+      "kategorie": "schleuder",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "2W10",
+          "eigenschaften": [
+            "Flink 15"
+          ]
+        }
+      ],
+      "hinweis": "15 Felder, Schaden des Projektils kommt dazu, 2 Solar"
+    },
+    {
+      "name": "Elfisches Kurzschwert",
+      "kategorie": "klingen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10",
+          "eigenschaften": [
+            "Flink 10"
+          ]
+        }
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Elfisches Langschwert",
+      "kategorie": "klingen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10+5",
+          "eigenschaften": [
+            "Flink 5"
+          ]
+        }
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Großaxt",
+      "kategorie": "aexte",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "6W10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "trifft 2 Gegner nebeneinander"
+    },
+    {
+      "name": "Hochwertige Steinschleuder",
+      "kategorie": "schleuder",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "2W10",
+          "eigenschaften": [
+            "Flink 25"
+          ]
+        }
+      ],
+      "hinweis": "15 Felder, Schaden des Projektils kommt dazu, 12 Solar"
+    },
+    {
+      "name": "Holzfälleraxt",
+      "kategorie": "aexte",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+5",
+          "eigenschaften": [
+            "Grob 10"
+          ]
+        }
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Kurzschwert",
+      "kategorie": "klingen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Langbogen",
+      "kategorie": "bogen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Reichweite 50 m"
+    },
+    {
+      "name": "Mordaxt",
+      "kategorie": "hybrid",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "Dorn",
+          "schaden": "3W10+5",
+          "eigenschaften": [
+            "Rüstungsbrechend 20"
+          ]
+        },
+        {
+          "name": "Axtblatt",
+          "schaden": "4W10+10",
+          "eigenschaften": []
+        },
+        {
+          "name": "Spitze",
+          "schaden": "5W10",
+          "eigenschaften": [
+            "Exakt"
+          ]
+        }
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Panzerbrecher",
+      "kategorie": null,
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+5",
+          "eigenschaften": [
+            "Rüstungsbrechend 30"
+          ]
+        }
+      ],
+      "hinweis": "Typ offen"
+    },
+    {
+      "name": "Partisane",
+      "kategorie": "stangen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+5",
+          "eigenschaften": [
+            "Rüstungsbrechend 5"
+          ]
+        }
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Säbel",
+      "kategorie": "klingen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+5",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Schwere Keule",
+      "kategorie": "nahkampf",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Söldnerschwert",
+      "kategorie": "klingen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "4 Solar"
+    },
+    {
+      "name": "Zweihänder",
+      "kategorie": "klingen",
+      "unikat": false,
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10+10",
+          "eigenschaften": [
+            "Grob 15"
+          ]
+        }
+      ],
+      "hinweis": ""
     }
   ]
 }
