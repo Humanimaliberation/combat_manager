@@ -46,8 +46,18 @@ const zeichen = k => Codebuch.waffenkategorien[k] && mitBlase(h('span', { class:
 const schildbild = k => s('svg', { viewBox: '0 0 48 48', class: 'waffe', 'aria-hidden': 'true' }, ...bild(Zeichnungen.RUESTUNG[k], 'w-'));
 /* Schild je Rüstungsklasse */
 const schild = k => { const t = 'Rüstung ' + k + ' (' + Codebuch.ruestungsklassen[k] + ')'; return mitBlase(h('span', { class: 'waffenzeichen', role: 'img', 'aria-label': t }, schildbild(k)), () => [h('span', { class: 'waffegross' }, schildbild(k)), h('span', {}, t)]); };
-/* waffen: bei genau einer Waffe steht ihr Name daneben, wenn die Spalte breit genug ist (siehe app.css) */
-const ausruestung = (a, waffen) => { const name = a && waffen && waffen.length === 1 && waffen[0].name; return h('span', { class: 'ausruestung' + (name ? ' mitname' : '') }, h('span', { class: 'ausruestungszeile' }, a && a.waffen.map(zeichen), name && h('small', { class: 'waffenname', title: name }, name), a && a.klasse && [schild(a.klasse), h('small', { class: 'klasse' }, a.klasse)])); };
+/* Je Waffe Symbol und Name. Ist die Spalte zu schmal für Namen, bleiben die Symbole, jedes nur einmal (siehe app.css).
+   Ohne waffen gibt es nur die Symbole aus a.waffen. */
+const ausruestung = (a, waffen) => {
+  const gesehen = new Set(), liste = a ? (waffen && a.waffen.length ? waffen : a.waffen.map(kategorie => ({ kategorie }))) : [];
+  return h('span', { class: 'ausruestung' + (liste.length === 1 ? ' einzeln' : '') }, h('span', { class: 'ausruestungszeile' }, liste.map(w => {
+    const doppelt = !w.kategorie || gesehen.has(w.kategorie); gesehen.add(w.kategorie);
+    return h('span', { class: 'waffenpaar' + (doppelt ? ' doppelt' : '') }, w.kategorie && zeichen(w.kategorie), w.name && h('small', { class: 'waffenname', title: w.name }, w.name));
+  }), a && a.klasse && h('span', { class: 'waffenpaar' }, schild(a.klasse), h('small', { class: 'klasse' }, a.klasse))));
+};
+/* Waffennamen dürfen Zeilen höher machen, solange die Liste ohne Scrollen passt. Sonst (eng) stehen sie nur dort, wo eine Zeile reicht. */
+const platz = liste => { const rahmen = liste.parentElement; if (!rahmen) return; liste.classList.remove('eng'); liste.classList.toggle('eng', rahmen.scrollHeight > rahmen.clientHeight + 1); };
+const beobachtePlatz = liste => requestAnimationFrame(() => new ResizeObserver(() => platz(liste)).observe(liste.parentElement));
 const skala = () => h('table', { class: 'skala' }, h('tr', {}, h('th', {}, 'übrig'), h('th', {}, 'TP'), h('th', {}, 'GP')), Codebuch.zustaende.map(z => h('tr', {}, z.map(x => h('td', {}, x)))));
 const zustand = t => (t ? mitBlase(h('span', { class: 'zustand' }, t), () => skala()) : h('span', { class: 'zustand' }));
 /* Auswahl im Formular */
@@ -64,5 +74,5 @@ function tokenwahl(alt) {
     return symbol ? { symbol, nummer: n } : null;
   } };
 }
-Object.assign(UI, { token, tokenwahl, zeichen, schild, ausruestung, zustand, skala });
+Object.assign(UI, { token, tokenwahl, zeichen, schild, ausruestung, platz, beobachtePlatz, zustand, skala });
 })();

@@ -250,6 +250,7 @@ function zeichne() {
   const breite = el.spalten.breite(da.map(c => ({ name: c.name + (c.art === 'ereignis' && c.nurRunde !== null ? ' R' + c.nurRunde : ''), zustand: c.art === 'ereignis' ? '' : L.zustand(c) })), parseFloat(getComputedStyle(el.ini).fontSize), da.some(c => c.art === 'char' && c.gpMax !== null) ? {} : { gp: '1.9rem' });
   for (const x of [el.ini, el.spalten.el]) x.style.setProperty('--spalten', breite);
   el.ini.replaceChildren(...da.map(zeile), k.kaempfer.length ? '' : h('li', { class: 'leer' }, 'Noch keine Chars. Füge oben einen Char hinzu.'));
+  UI.platz(el.ini);
   el.ini.scrollTop = rollt;
   for (const f in INHALT) { const b = el.felder[f], s = b.scrollTop; b.replaceChildren(...[INHALT[f]()].flat(9).filter(Boolean)); b.scrollTop = s; }
   zeichneLog();
@@ -270,7 +271,7 @@ function oeffne(ziel) {
     const z = e.target.closest('.zeile'), c = z && L.finde(k, z.dataset.id);
     if (!c || e.target.closest('button,select,details') || (e.target.matches('input') && !e.target.closest('.name'))) return;
     e.preventDefault(); document.activeElement.blur(); gewaehlt = c.id; plane(); bearbeite(c);
-  } }); el.runde = h('strong', {}); el.dran = h('span', { class: 'dran' }); el.netz = knopf('', sitzungDialog, { class: 'netz' });
+  } }); UI.beobachtePlatz(el.ini); el.runde = h('strong', {}); el.dran = h('span', { class: 'dran' }); el.netz = knopf('', sitzungDialog, { class: 'netz' });
   el.undo = knopf('Undo', undo, { title: 'Strg+Z' }); el.redo = knopf('Redo', redo, { title: 'Strg+Y oder Strg+Umschalt+Z' });
   const rahmen = UI.seitenfelder({ schluessel: 'layout', felder: FELDER, offen: ['stats', 'log'], links: 58, linksInhalt: [h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (gewaehlt && !e.target.closest('.zeile,.legende') && e.target.isConnected) { gewaehlt = null; plane(); } } }, el.spalten.el, el.ini), aktionsformular()] });
   el.felder = rahmen.inhalt;

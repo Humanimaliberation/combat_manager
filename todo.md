@@ -199,3 +199,7 @@ Aus der Umsetzung:
 
 - [x] Bitte die geklärten offenen Fragen (s. Nachträge oben) abarbeiten.
 - [x] Beispiel-Chars mit stimmigeren Werten und Ausrüstung aus der Datenbank, auch im Beispielkampf
+
+# ToDos 01.01.2027, siebte
+
+- [x] In der Ini-Reihenfolge auch bei mehreren Waffen die Namen anzeigen, falls der Platz es hergibt. (Nachtrag: nebeneinander oder untereinander. Ist die Spalte zu schmal oder müsste die Liste dadurch scrollen, bleiben nur die Symbole.)

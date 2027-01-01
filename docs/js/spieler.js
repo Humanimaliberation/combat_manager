@@ -44,6 +44,7 @@ function ansicht(ziel, sende) {
   const runde = h('strong', {}), dran = h('span', { class: 'dran' }), danach = h('span', {}), status = h('button', { type: 'button', class: 'status', title: 'Verbindungsdetails', onclick: () => UI.dialog('Verbindung', h('p', { class: 'notiz' }, details)) });
   const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['regeln', 'Regeln'], ['legende', 'Legende']];
   const ini = h('ol', { class: 'ini gross' }), leer = h('p', { class: 'leer' }, 'Noch kein Kampf.'), flaechen = h('p', { class: 'marken' });
+  UI.beobachtePlatz(ini);
   const spalten = UI.spalten('spieler', { token: '3rem', name: null, zustand: null, ausruestung: null, ini: '3.4rem' }, '1.8rem', () => zeichne());
   const aktion = sende ? aktionsfeld(sende) : null;
   let details = '';
@@ -75,6 +76,7 @@ function ansicht(ziel, sende) {
       return li;
     }));
     leer.hidden = v.kaempfer.length > 0; flaechen.hidden = !v.flaechen.length; flaechen.replaceChildren('Fläche: ', ...v.flaechen.map(effektMarke));
+    UI.platz(ini);
     statsEl.replaceChildren(...(gezeigt ? [h('h3', {}, UI.token(gezeigt.token), ' ', gezeigt.name), ...UI.stats(gezeigt.stats).flat(9).filter(Boolean)] : [h('p', { class: 'leer' }, 'Zeilen mit „i“ zeigen Stats beim Auswählen.')]));
     UI.logFuellen(logBox, log, v.log.map(l => h('li', {}, h('small', {}, l.kopf + ' '), l.text)));
     legende.replaceChildren(...UI.legende.kurz(v.kaempfer.map(c => ({ ...c, dran: c.id === v.amZug })), false));
