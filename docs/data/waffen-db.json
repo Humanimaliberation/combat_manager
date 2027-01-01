@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "art": "waffen-db",
   "waffen": [
     {
@@ -9,10 +9,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "3W10"
+          "schaden": "3W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -22,10 +22,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "5W10"
+          "schaden": "5W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -35,10 +35,33 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "6W10"
+          "schaden": "6W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Kampfaxt",
+      "kategorie": "hybrid",
+      "angriffe": [
+        {
+          "name": "Axtblatt",
+          "wert": null,
+          "schaden": "5W10",
+          "eigenschaften": [
+            "Flink 5"
+          ]
+        },
+        {
+          "name": "Dorn",
+          "wert": null,
+          "schaden": "4W10",
+          "eigenschaften": [
+            "Rüstungsbrechend 20"
+          ]
+        }
+      ],
       "hinweis": ""
     },
     {
@@ -48,10 +71,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "5W10"
+          "schaden": "5W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -61,10 +84,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "5W10"
+          "schaden": "5W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -74,10 +97,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "6W10"
+          "schaden": "6W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -87,28 +110,29 @@
         {
           "name": "Stoß",
           "wert": null,
-          "schaden": "4W10"
+          "schaden": "4W10",
+          "eigenschaften": []
         },
         {
           "name": "Wurf",
           "wert": null,
-          "schaden": "5W10"
+          "schaden": "5W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
       "name": "Kampfstab",
-      "kategorie": "nahkampf",
+      "kategorie": "stangen",
       "angriffe": [
         {
           "name": "",
           "wert": null,
-          "schaden": "3W10"
+          "schaden": "3W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -118,10 +142,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "4W10"
+          "schaden": "4W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -131,10 +155,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "5W10"
+          "schaden": "5W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -144,10 +168,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "3W10"
+          "schaden": "3W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -157,10 +181,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "6W10"
+          "schaden": "6W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     },
     {
@@ -170,10 +194,10 @@
         {
           "name": "",
           "wert": null,
-          "schaden": "2W10"
+          "schaden": "2W10",
+          "eigenschaften": []
         }
       ],
-      "eigenschaften": [],
       "hinweis": ""
     }
   ]

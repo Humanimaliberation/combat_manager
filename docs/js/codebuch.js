@@ -19,19 +19,19 @@ window.Codebuch = {
     anonym: { lang: 'anonym (???)', tipp: 'Spieler:innen sehen nur ??? und den Ini-Wert.' },
     unsichtbar: { lang: 'ganz unsichtbar', tipp: 'Spieler:innen sehen nichts. Neue Aktionen sind automatisch geheim.' },
   },
-  // Tokens: gegner = nummerierte Standard-Tokens, groß mit Totenkopf. Die übrigen sind Platzhalter für die Klassen der SC.
   token: {
-    schwerter: { lang: 'Gekreuzte Schwerter', gegner: true }, pfeile: { lang: 'Gekreuzte Pfeile', gegner: true }, speere: { lang: 'Gekreuzte Speere', gegner: true }, totenkopf: { lang: 'Totenkopf', gegner: true },
-    schild: { lang: 'Schild (Klasse, Platzhalter)' }, bogen: { lang: 'Bogen (Klasse, Platzhalter)' }, stern: { lang: 'Stern (Klasse, Platzhalter)' }, krone: { lang: 'Krone (Klasse, Platzhalter)' },
+    schwerter: 'Gekreuzte Schwerter', pfeile: 'Zwei Pfeile', speere: 'Gekreuzte Speere', wolf: 'Wolf', schaedel: 'Schädel', schaedel2: 'Zwei Schädel', schaedel3: 'Drei Schädel', hornschaedel: 'Gehörnter Schädel (groß)', riesenschaedel: 'Vampirschädel mit Hörnern (riesig)', troll: 'Troll (groß)',
+    kreuz: 'Heiliges Kreuz', auge: 'Auge', faust: 'Faust', schild: 'Schild', zauberstab: 'Zauberstab', kapuze: 'Kapuze', hexenhut: 'Hexenhut', blaetter: 'Drei Blätter', fluegel: 'Geflügeltes Schwert', pfote: 'Pfote', doppelaxt: 'Doppelaxt', laute: 'Laute',
   },
   waffenkategorien: {
-    klingen: { zeichen: '🗡️', lang: 'Dolche & Schwerter' }, aexte: { zeichen: '🪓', lang: 'Äxte und Hämmer' }, stangen: { zeichen: '🔱', lang: 'Stangenwaffen' }, hybrid: { zeichen: '⚔️', lang: 'Hybridwaffen' }, nahkampf: { zeichen: '👊', lang: 'Sonstiges, Nahkampf' },
-    armbrust: { zeichen: '🎯', lang: 'Armbrüste' }, bogen: { zeichen: '🏹', lang: 'Bögen' }, schleuder: { zeichen: '🪃', lang: 'Schleudern' }, schuss: { zeichen: '🔫', lang: 'Schusswaffen' }, fernkampf: { zeichen: '☄️', lang: 'Sonstiges, Fernkampf' },
+    klingen: { lang: 'Dolche & Schwerter' }, aexte: { lang: 'Äxte und Hämmer' }, stangen: { lang: 'Stab- und Stangenwaffen' }, hybrid: { lang: 'Hybridwaffen' }, nahkampf: { lang: 'Sonstiges, Nahkampf' },
+    armbrust: { lang: 'Armbrüste' }, bogen: { lang: 'Bögen' }, schleuder: { lang: 'Schleudern' }, schuss: { lang: 'Schusswaffen' }, fernkampf: { lang: 'Sonstiges, Fernkampf' },
   },
   slots: { kopf: 'Kopf', rumpf: 'Rumpf', arme: 'Arme', beine: 'Beine', mantel: 'Mantel', schild: 'Schild' },
   ruestungsklassen: { leicht: 'RW 1 bis 10', mittel: 'RW 11 bis 20', schwer: 'RW ab 21' },
   spalten: { token: 'Token', name: 'Name', tp: 'TP', gp: 'GP', zustand: 'Zustand', ausruestung: 'Ausrüstung', ini: 'Ini', sicht: 'Sichtbarkeit' },
-  zustandsTipp: ['Einstufung nach übrigen TP:', 'quasi unversehrt: 75 bis 100 %', 'leicht verletzt: 50 bis unter 75 %', 'verletzt: 25 bis unter 50 %', 'schwer verletzt: 10 bis unter 25 %', 'dem Tode nahe: unter 10 %', 'tot: 0 TP oder weniger', 'Für GP gilt dieselbe Skala (entmutigt), bei 0 GP kampfunfähig.'].join('\n'),
+  // Spalten: übrige TP bzw. GP, Zustand nach TP, Zustand nach GP
+  zustaende: [['90–100 %', 'unversehrt', 'unversehrt'], ['60–<90 %', 'leicht verletzt', 'leicht entmutigt'], ['40–<60 %', 'verletzt', 'entmutigt'], ['10–<40 %', 'schwer verletzt', 'schwer entmutigt'], ['<10 %', 'dem Tode nahe', 'der Verzweiflung nahe'], ['0', 'tot', 'kampfunfähig']],
   zeige: { zustand: 'Zustand (z.B. „leicht verletzt“)', werte: 'Werte und Zahlen', waffen: 'Waffen', ruestung: 'Rüstung', faehigkeiten: 'Fertigkeiten und Zauber' },
   wertarten: [['tp-', 'TP Schaden'], ['tp+', 'TP Heilung'], ['gp-', 'GP Schaden'], ['gp+', 'GP Heilung']],
   wertTipp: 'Zahl oder Wurf, z.B. „16“, „5W10“, „5W10+3“, kritisch „5W10x2“',

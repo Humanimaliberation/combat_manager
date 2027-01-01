@@ -2,6 +2,11 @@
 kampf_*.json
 char_*.json
 db_*.json
+waffe_*.json
+ruestungsteil_*.json
+# Exporte der Datenbanken, die Vorgaben in docs/data/ bleiben im Repo
+/*-db.json
+/*-db*.csv
 # Session-Ordner: nur das Beispiel gehört ins Repo
 docs/data/sessions/*
 !docs/data/sessions/beispiel.json

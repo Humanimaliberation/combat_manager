@@ -1,79 +1,97 @@
-/* Waffen und Rüstung: Editoren für das Char-Formular und eigene Datenbanken. Vorgeladen wird aus docs/data/. */
+/* Waffen und Rüstung als Tabelle: eine Zeile je Angriff bzw. Rüstungsteil. Genutzt im Char-Formular und in der Datenbank. */
 (function () {
 'use strict';
-const { h, knopf, auswahl, dialog, melde } = UI;
+const { h, knopf, auswahl } = UI;
 const ARTEN = {
-  waffen: { art: 'waffen-db', titel: 'Waffen', datei: 'waffen-db.json', gruppe: 'kategorie', gruppen: Object.fromEntries(Object.entries(Codebuch.waffenkategorien).map(([k, w]) => [k, w.lang])), norm: Logik.normWaffe },
-  ruestung: { art: 'ruestung-db', titel: 'Rüstung', datei: 'ruestung-db.json', gruppe: 'slot', gruppen: Codebuch.slots, norm: Logik.normRuestung },
+  waffen: { titel: 'Waffe', gruppe: 'kategorie', gruppen: Object.fromEntries(Object.entries(Codebuch.waffenkategorien).map(([k, w]) => [k, w.lang])), norm: Logik.normWaffe,
+    spalten: [['name', 'Waffe'], ['kategorie', 'Typ'], ['aname', 'Angriff'], ['wert', 'AW'], ['schaden', 'Schaden'], ['eigenschaften', 'Eigenschaften'], ['hinweis', 'Anmerkung']] },
+  ruestung: { titel: 'Rüstungsteil', gruppe: 'slot', gruppen: Codebuch.slots, norm: Logik.normRuestung,
+    spalten: [['name', 'Rüstungsteil'], ['slot', 'Slot'], ['rw', 'RW'], ['meisterhaft', 'meisterhaft'], ['eigenschaften', 'Eigenschaften'], ['hinweis', 'Anmerkung']] },
 };
-function lies(was) {
-  const a = ARTEN[was], roh = UI.speicher.lies(was);
-  try { if (roh) return Logik.normAusruestungDb(roh, a.art)[was]; } catch (e) { melde(e.message, 'fehler'); }
-  return Logik.normAusruestungDb(VORGABEN[was], a.art)[was];
-}
-const sichere = (was, liste) => UI.speicher.schreib(was, Logik.normAusruestungDb(liste, ARTEN[was].art));
+const neuerAngriff = () => ({ name: '', wert: null, schaden: '', eigenschaften: [] });
+/* Mittlerer Schaden, damit 5W6 vor 3W10+20 einsortiert wird */
+const mittel = t => { const m = String(t).match(/^\s*(\d*)\s*[wd]\s*(\d+)\s*([+-]\s*\d+)?/i); return m ? Number(m[1] || 1) * (Number(m[2]) + 1) / 2 + Number((m[3] || '0').replace(/\s/g, '')) : Logik.zahl(t); };
+const SORTWERT = {
+  name: e => e.name.toLowerCase(), hinweis: e => e.hinweis.toLowerCase(), kategorie: (e, a) => a.gruppen[e.kategorie] || null, slot: (e, a) => a.gruppen[e.slot] || null, rw: e => Logik.zahl(e.rw), meisterhaft: e => (e.meisterhaft ? 0 : 1),
+  aname: e => e.angriffe.map(x => x.name.toLowerCase()).find(Boolean) || null, wert: e => max(e.angriffe.map(x => Logik.zahl(x.wert))), schaden: e => max(e.angriffe.map(x => mittel(x.schaden))),
+  eigenschaften: e => [e, ...(e.angriffe || [])].flatMap(x => x.eigenschaften || []).map(x => x.toLowerCase()).sort()[0] || null,
+};
+const max = l => { const z = l.filter(x => x !== null); return z.length ? Math.max(...z) : null; };
 
-const eingabe = (k, t, wert, attr = {}) => h('input', { 'aria-label': t, placeholder: t, value: wert ?? '', 'data-k': k, ...attr });
-const wertVon = (el, k) => el.querySelector('[data-k=' + k + ']').value.trim();
-function eigenschaftswahl(gewaehlt) {
-  const an = new Map(gewaehlt.map(e => { const x = Codebuch.eigenschaft(e); return [x.name, x.wert]; }));
-  const kopf = h('summary', {});
-  const zeilen = [...new Set([...Object.keys(Codebuch.eigenschaften), ...an.keys()])].map(name => {
-    const r = Codebuch.eigenschaften[name] || {}, haken = h('input', { type: 'checkbox', checked: an.has(name), onchange: () => { zeichne(); if (x && haken.checked) x.focus(); } });
-    const x = r.x && h('input', { class: 'xwert', inputmode: 'numeric', maxlength: 3, placeholder: 'X', value: an.get(name) || '', 'aria-label': name + ' X', oninput: () => { x.value = x.value.replace(/\D/g, ''); if (x.value) haken.checked = true; zeichne(); } });
-    return { el: h('span', { class: 'haken', title: r.text || null }, h('label', { class: 'haken' }, haken, name), x), wert: () => haken.checked && (x && x.value ? name + ' ' + Number(x.value) : name) };
-  });
-  const lies = () => zeilen.map(z => z.wert()).filter(Boolean), zeichne = () => { kopf.textContent = 'Eigenschaften: ' + (lies().join(', ') || 'keine'); };
-  zeichne();
-  return { el: h('details', { class: 'eigenschaftswahl' }, kopf, zeilen.map(z => z.el)), lies };
-}
-function angriffszeile(a, weg) {
-  const z = h('div', { class: 'reihe angriff' }, eingabe('aname', 'Angriff, z.B. Wurf (optional)', a.name), eingabe('wert', 'AW', a.wert, { class: 'kurz', inputmode: 'numeric' }), eingabe('schaden', 'Schaden', a.schaden, { class: 'kurz', title: 'z.B. 5W10' }), knopf('✕', () => weg(z), { class: 'klein', 'aria-label': 'Angriff entfernen' }));
-  return z;
-}
-function eintrag(was, e, entfernt) {
-  const a = ARTEN[was], eig = eigenschaftswahl(e.eigenschaften);
-  const gruppe = auswahl([['', was === 'waffen' ? 'Kategorie …' : 'Slot …'], ...Object.entries(a.gruppen)], e[a.gruppe] || '', { 'aria-label': was === 'waffen' ? 'Kategorie' : 'Slot' });
-  const name = eingabe('name', was === 'waffen' ? 'Waffe' : 'Rüstungsteil', e.name, { maxlength: 80 }), hinweis = eingabe('hinweis', 'Anmerkung', e.hinweis);
-  const weg = knopf('✕', () => { el.remove(); entfernt(); }, { class: 'klein', 'aria-label': 'Entfernen' });
-  let el, daten;
-  if (was === 'waffen') {
-    const an = h('div', { class: 'angriffe' }), dazu = x => an.append(angriffszeile(x, z => z.remove()));
-    (e.angriffe.length ? e.angriffe : [{}]).forEach(dazu);
-    el = h('div', { class: 'gegenstand' }, h('div', { class: 'reihe' }, name, gruppe, hinweis, weg), an, h('div', { class: 'reihe' }, knopf('+ Angriff', () => { dazu({}); an.lastChild.querySelector('input').focus(); }, { class: 'klein', title: 'Weiterer AW und Schaden, z.B. Stoß und Wurf' }), eig.el));
-    daten = () => ({ angriffe: [...an.children].map(z => ({ name: wertVon(z, 'aname'), wert: wertVon(z, 'wert'), schaden: wertVon(z, 'schaden') })) });
-  } else {
-    const rw = eingabe('rw', 'RW', e.rw, { class: 'kurz', inputmode: 'numeric' }), m = h('input', { type: 'checkbox', checked: e.meisterhaft });
-    el = h('div', { class: 'gegenstand' }, h('div', { class: 'reihe' }, gruppe, name, rw, h('label', { class: 'haken' }, m, 'meisterhaft'), weg), h('div', { class: 'reihe' }, eig.el, hinweis));
-    daten = () => ({ rw: rw.value.trim(), meisterhaft: m.checked });
-    // Eigenschaften gibt es nur für Schilde
-    const nurSchild = () => { eig.el.hidden = gruppe.value !== 'schild' && !eig.lies().length; };
-    gruppe.addEventListener('change', nurSchild); nurSchild();
+/* Eigenschaften als Marken: [+] öffnet die Auswahl, Felder nur für Eigenschaften mit Stärke X */
+function eigenschaften(o, geaendert) {
+  const el = h('span', { class: 'eigenschaften' });
+  const setze = (neu, fokus) => { o.eigenschaften = neu; zeichne(); geaendert(); const f = el.querySelector(fokus); if (f) f.focus(); };
+  function zeichne() {
+    const da = o.eigenschaften.map(Codebuch.eigenschaft), frei = Object.keys(Codebuch.eigenschaften).filter(n => !da.some(d => d.name === n));
+    el.replaceChildren(...da.map((d, i) => h('span', { class: 'eigenschaft', title: d.text || null }, d.name,
+      (Codebuch.eigenschaften[d.name] || {}).x && h('input', { class: 'xwert', inputmode: 'numeric', maxlength: 3, placeholder: 'X', value: d.wert, 'aria-label': d.name + ' X', oninput: e => { e.target.value = e.target.value.replace(/\D/g, ''); o.eigenschaften[i] = d.name + (e.target.value ? ' ' + Number(e.target.value) : ''); }, onchange: geaendert }),
+      h('button', { type: 'button', class: 'weg', 'aria-label': d.name + ' entfernen', onclick: () => setze(o.eigenschaften.filter((_, j) => j !== i), '.dazu') }, '✕'))),
+      frei.length ? h('select', { class: 'dazu', title: 'Eigenschaft hinzufügen', 'aria-label': 'Eigenschaft hinzufügen', onchange: e => setze([...o.eigenschaften, e.target.value], '.eigenschaft:last-of-type .xwert') }, h('option', { value: '' }, '+'), frei.map(n => h('option', { value: n, title: Codebuch.eigenschaften[n].text }, n))) : '');
   }
-  return { el, lies: () => a.norm({ name: name.value.trim(), [a.gruppe]: gruppe.value, eigenschaften: eig.lies(), hinweis: hinweis.value.trim(), ...daten() }) };
+  zeichne();
+  return el;
 }
-/* Liste zum Bearbeiten. Mit ausDb gibt es eine Auswahl, die fertige Gegenstände als Kopie einfügt. */
-function editor(was, eintraege, { titel = ARTEN[was].titel, ausDb = true } = {}) {
-  const a = ARTEN[was], box = h('div', { class: 'listeneditor' });
-  let alle = [];
-  const dazu = (e, vorn) => { const x = eintrag(was, a.norm(e), () => { alle = alle.filter(y => y !== x); }); if (vorn) { alle.unshift(x); box.prepend(x.el); } else { alle.push(x); box.append(x.el); } return x; };
-  eintraege.forEach(e => dazu(e));
-  const db = ausDb ? lies(was).sort((x, y) => x.name.localeCompare(y.name, 'de')) : [];
-  const gruppen = [...Object.entries(a.gruppen), [null, 'Ohne Zuordnung']].map(([k, t]) => [t, db.filter(e => e[a.gruppe] === k)]).filter(g => g[1].length);
-  const wahl = h('select', { 'aria-label': a.titel + ' aus der Datenbank', onchange: () => { if (wahl.value !== '') { dazu(db[Number(wahl.value)]); wahl.value = ''; } } }, h('option', { value: '' }, 'Aus Datenbank hinzufügen …'), gruppen.map(([t, l]) => h('optgroup', { label: t }, l.map(e => h('option', { value: db.indexOf(e) }, e.name)))));
-  return {
-    el: h('fieldset', {}, h('legend', {}, titel), !ausDb && knopf('+ Neuer Eintrag', () => dazu({}, true).el.querySelector('input').focus(), { class: 'klein' }), box, ausDb && h('div', { class: 'reihe' }, wahl, knopf('+ Eigener Eintrag', () => dazu({}).el.querySelector('input').focus(), { class: 'klein' }))),
-    lies: () => alle.map(x => x.lies()).filter(e => e.name), ersetze: l => { alle = []; box.replaceChildren(); l.forEach(e => dazu(e)); },
-  };
+
+/* db: true zeigt Sortierköpfe und Einzelexport, sonst einen Knopf zum Ablegen in der Datenbank */
+function tabelle(was, eintraege, { db = false, geaendert = () => {} } = {}) {
+  const a = ARTEN[was], el = h('div', { class: 'tabellenrahmen' }), kopf = h('tr', {}), tab = h('table', { class: 'ausruestungstabelle ' + was }, h('thead', {}, kopf));
+  let alle = [], sort = { nach: null, ab: false }, sucht = '';
+  const kopie = e => { const n = JSON.parse(JSON.stringify(a.norm(e))); if (was === 'waffen' && !n.angriffe.length) n.angriffe.push(neuerAngriff()); return n; };
+  const feld = (o, k, t, attr = {}) => h('input', { 'aria-label': t, placeholder: db ? null : t, value: o[k] ?? '', 'data-k': k, oninput: e => { o[k] = e.target.value; }, onchange: geaendert, ...attr });
+  const zahlfeld = (o, k, t) => feld(o, k, t, { class: 'zahl', inputmode: 'numeric', onchange: e => { const w = e.target.value.trim(), n = Logik.zahl(w); if (w && n === null) { UI.melde(t + ' muss eine Zahl sein.', 'fehler'); e.target.value = ''; } o[k] = n; geaendert(); } });
+  function gegenstand(e) {
+    const el = h('tbody', {}), neu = fokus => { zeichne(); geaendert(); const f = fokus && el.querySelector(fokus); if (f) f.focus(); };
+    const gruppe = () => auswahl([['', '–'], ...Object.entries(a.gruppen)], e[a.gruppe] || '', { 'aria-label': was === 'waffen' ? 'Typ' : 'Slot', onchange: x => { e[a.gruppe] = x.target.value || null; neu('select'); } });
+    const ende = () => h('td', { class: 'knoepfe' },
+      was === 'waffen' && knopf('+ Angriff', () => { e.angriffe.push(neuerAngriff()); neu('tr:last-child input'); }, { title: 'Weiterer Angriff mit eigenem AW, Schaden und Eigenschaften', 'aria-label': 'Angriff hinzufügen' }),
+      db ? knopf('⤓', () => Daten.exportiereEintrag(was, a.norm(e)), { title: 'Als JSON exportieren', 'aria-label': e.name + ' exportieren' })
+        : knopf('→ DB', () => { const n = a.norm(e); if (!n.name) { UI.melde('Der Eintrag braucht einen Namen.', 'fehler'); return; } if (n.angriffe) n.angriffe.forEach(x => { x.wert = null; }); Daten.lege(was, n); }, { title: 'In die ' + Daten.ARTEN[was].lang + ' übernehmen' + (was === 'waffen' ? ' (ohne AW, der gehört zum Char)' : ''), 'aria-label': 'In Datenbank übernehmen' }),
+      knopf('✕', () => { const weg = () => { alle = alle.filter(x => x.e !== e); el.remove(); geaendert(); }; if (db && e.name) UI.frage('Eintrag löschen?', '„' + e.name + '“ wird aus der ' + Daten.ARTEN[was].lang + ' gelöscht.', weg, 'Löschen'); else weg(); }, { title: 'Entfernen', 'aria-label': (e.name || 'Eintrag') + ' entfernen' }));
+    function zeichne() {
+      const name = feld(e, 'name', a.titel, { maxlength: 80, class: 'breit' });
+      if (was === 'ruestung') {
+        const mitEig = e.slot === 'schild' || e.eigenschaften.length > 0;
+        el.replaceChildren(h('tr', {}, h('td', {}, name), h('td', {}, gruppe()), h('td', {}, zahlfeld(e, 'rw', 'RW')), h('td', { class: 'mitte' }, h('input', { type: 'checkbox', checked: e.meisterhaft, 'aria-label': 'meisterhaft', onchange: x => { e.meisterhaft = x.target.checked; geaendert(); } })), h('td', {}, mitEig && eigenschaften(e, geaendert)), h('td', {}, feld(e, 'hinweis', 'Anmerkung')), ende()));
+        return;
+      }
+      el.replaceChildren(...e.angriffe.map((x, i) => h('tr', { class: i ? 'folge' : null },
+        h('td', {}, !i && h('span', { class: 'mitsymbol' }, UI.zeichen(e.kategorie) || h('span', { class: 'waffe' }), name)), h('td', {}, !i && gruppe()),
+        h('td', {}, h('span', { class: 'mitsymbol' }, feld(x, 'name', 'Angriff', { 'data-k': 'aname', placeholder: e.angriffe.length > 1 ? 'z.B. Dorn' : db ? null : 'Angriff' }), e.angriffe.length > 1 && knopf('✕', () => { e.angriffe.splice(i, 1); neu(); }, { class: 'weg', 'aria-label': 'Angriff entfernen', title: 'Angriff entfernen' }))),
+        h('td', {}, zahlfeld(x, 'wert', 'AW')), h('td', {}, feld(x, 'schaden', 'Schaden', { class: 'zahl', title: 'z.B. 5W10' })), h('td', {}, eigenschaften(x, geaendert)), h('td', {}, !i && feld(e, 'hinweis', 'Anmerkung')), i ? h('td', {}) : ende())));
+    }
+    zeichne();
+    return { e, el };
+  }
+  function zeichneKopf() {
+    kopf.replaceChildren(...a.spalten.map(([k, t]) => h('th', { 'aria-sort': sort.nach === k ? (sort.ab ? 'descending' : 'ascending') : null }, db ? knopf(t + (sort.nach === k ? (sort.ab ? ' ▾' : ' ▴') : ''), () => sortiere(k), { title: 'Nach ' + t + ' sortieren' }) : t)), h('th', {}));
+  }
+  function sortiere(k, ab = sort.nach === k && !sort.ab) {
+    sort = { nach: k, ab };
+    const w = x => SORTWERT[k](x.e, a), vgl = (x, y) => (typeof x === 'string' ? x.localeCompare(y, 'de') : x - y);
+    // leere Werte immer ans Ende
+    alle.sort((x, y) => { const p = w(x), q = w(y); return p === null || q === null ? (p === null) - (q === null) : (ab ? -1 : 1) * vgl(p, q) || x.e.name.localeCompare(y.e.name, 'de'); });
+    alle.forEach(x => tab.append(x.el)); zeichneKopf();
+  }
+  function suche(t) {
+    sucht = t; const klein = t.trim().toLowerCase();
+    for (const x of alle) x.el.hidden = !!klein && !Logik.passt(t, x.e.name) && ![a.gruppen[x.e[a.gruppe]] || '', ...[x.e, ...(x.e.angriffe || [])].flatMap(y => y.eigenschaften || [])].some(y => y.toLowerCase().includes(klein));
+  }
+  const dazu = (e, vorn) => { const x = gegenstand(kopie(e)); if (vorn) { alle.unshift(x); tab.tHead.after(x.el); } else { alle.push(x); tab.append(x.el); } return x; };
+  const neuerEintrag = () => { const x = dazu({}, db); x.el.querySelector('[data-k=name]').focus(); geaendert(); };
+  const ersetze = l => { for (const x of alle) x.el.remove(); alle = []; l.forEach(e => dazu(e)); if (sort.nach) sortiere(sort.nach, sort.ab); suche(sucht); };
+  ersetze(eintraege); zeichneKopf(); if (db) sortiere('name', false);
+  el.append(tab);
+  return { el, dazu: e => { dazu(e); geaendert(); }, neu: neuerEintrag, ersetze, suche, lies: () => alle.map(x => a.norm(x.e)).filter(e => e.name) };
 }
-function oeffne(was) {
-  const a = ARTEN[was], e = editor(was, lies(was), { titel: 'Einträge', ausDb: false });
-  dialog(a.titel + '-Datenbank', [
-    h('div', { class: 'reihe' },
-      knopf('Importieren', () => UI.dateiWaehlen(d => { const l = Logik.normAusruestungDb(d, a.art)[was]; e.ersetze(l); melde(l.length + ' Einträge geladen. „Speichern“ übernimmt sie.'); })),
-      knopf('Exportieren', () => UI.herunterladen(a.datei, Logik.normAusruestungDb(e.lies(), a.art))),
-      knopf('Vorgaben laden', () => { e.ersetze(Logik.normAusruestungDb(VORGABEN[was], a.art)[was]); melde('Vorgaben geladen. „Speichern“ übernimmt sie.'); })),
-    e.el, h('p', { class: 'hinweis' }, 'Chars bekommen Kopien. Änderungen hier wirken nicht auf Chars, die den Gegenstand schon haben.')], () => sichere(was, e.lies())).classList.add('breit');
+
+/* Feld im Char-Formular: Tabelle und Auswahl aus der Datenbank. Eingefügt werden Kopien. */
+function editor(was, eintraege, titel) {
+  const a = ARTEN[was], t = tabelle(was, eintraege), wahl = h('select', { 'aria-label': (was === 'waffen' ? 'Waffen' : 'Rüstung') + ' aus der Datenbank', onchange: () => { if (wahl.value !== '') t.dazu(db[Number(wahl.value)]); wahl.value = ''; } });
+  const db = [...Daten.lies(was)].sort((x, y) => x.name.localeCompare(y.name, 'de'));
+  const gruppen = [...Object.entries(a.gruppen), [null, 'Ohne Zuordnung']].map(([k, n]) => [n, db.filter(e => e[a.gruppe] === k)]).filter(g => g[1].length);
+  wahl.append(h('option', { value: '' }, 'Aus Datenbank hinzufügen …'), ...gruppen.map(([n, l]) => h('optgroup', { label: n }, l.map(e => h('option', { value: db.indexOf(e) }, e.name)))));
+  return { el: h('fieldset', {}, h('legend', {}, titel), t.el, h('div', { class: 'reihe' }, wahl, knopf('+ Eigener Eintrag', t.neu, { class: 'klein' }))), lies: t.lies };
 }
-window.Ausruestung = { editor, oeffne };
+window.Ausruestung = { editor, tabelle };
 })();

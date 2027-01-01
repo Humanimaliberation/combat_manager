@@ -2,11 +2,12 @@
 (function (wurzel) {
 'use strict';
 
-const SCHEMA = 3; // 3: Token statt Typ, Waffen mit Kategorie und mehreren Angriffen, Rüstungsslots
+const SCHEMA = 4; // 3: Token statt Typ, Waffen mit Kategorie und mehreren Angriffen. 4: neue Tokens, Eigenschaften je Angriff
 const GRUPPEN = ['sc', 'verbuendet', 'gegner'];
 const SICHTBARKEITEN = ['sichtbar', 'anonym', 'unsichtbar'];
-// zuerst die nummerierten Gegner-Tokens, dann die Klassen-Tokens der SC (Dummies)
-const TOKEN = ['schwerter', 'pfeile', 'speere', 'totenkopf', 'schild', 'bogen', 'stern', 'krone'];
+const GEGNERTOKEN = ['schwerter', 'pfeile', 'speere', 'wolf', 'schaedel', 'schaedel2', 'schaedel3', 'hornschaedel', 'riesenschaedel', 'troll'];
+const TOKEN = [...GEGNERTOKEN, 'kreuz', 'auge', 'faust', 'schild', 'zauberstab', 'kapuze', 'hexenhut', 'blaetter', 'fluegel', 'pfote', 'doppelaxt', 'laute'];
+const NUMMERIERT = ['schwerter', 'pfeile', 'speere', 'wolf', 'troll'];
 const WAFFENKATEGORIEN = ['klingen', 'aexte', 'stangen', 'hybrid', 'nahkampf', 'armbrust', 'bogen', 'schleuder', 'schuss', 'fernkampf'];
 const SLOTS = ['kopf', 'rumpf', 'arme', 'beine', 'mantel', 'schild'];
 const STANDARDFARBEN = { sc: '#3f7fe0', verbuendet: '#a5dbff', gegner: '#f0862a' };
@@ -27,20 +28,27 @@ const liste = w => (Array.isArray(w) ? w : []);
 const farbe = w => (/^#[0-9a-f]{6}$/i.test(w) ? w : null);
 const mitLegacy = (o, neu, alt) => Object.prototype.hasOwnProperty.call(o, neu) ? o[neu] : o[alt];
 
-/* Bis Version 2 gab es statt des Tokens einen Typ */
-const TOKEN_AUS_TYP = [['boss', 'krone'], ['fernkampf', 'bogen'], ['magie', 'stern'], ['nahkampf', 'schwerter']];
+/* Bis Version 2 gab es statt des Tokens einen Typ, in Version 3 Platzhalter. Werte: [Gegner, SC und Verbündete] */
+const TOKEN_ALT = { boss: ['hornschaedel', 'fluegel'], fernkampf: ['pfeile', 'pfote'], magie: ['schaedel', 'zauberstab'], nahkampf: ['schwerter', 'schild'], totenkopf: ['schaedel', 'schaedel'], bogen: ['pfeile', 'pfote'], stern: ['schaedel', 'zauberstab'], krone: ['hornschaedel', 'fluegel'] };
 function normToken(c) {
-  if (c.token === undefined) { const t = TOKEN_AUS_TYP.find(([typ]) => liste(c.typen).includes(typ)); return t ? { symbol: t[1] === 'bogen' && c.gruppe !== 'sc' && c.gruppe !== 'verbuendet' ? 'pfeile' : t[1], nummer: null } : null; }
-  if (!c.token || !TOKEN.includes(c.token.symbol)) return null;
-  const n = zahl(c.token.nummer);
-  return { symbol: c.token.symbol, nummer: n !== null && n >= 0 && n <= 99 ? Math.round(n) : null };
+  const alt = s => (TOKEN_ALT[s] || [])[c.gruppe === 'sc' || c.gruppe === 'verbuendet' ? 1 : 0];
+  const roh = c.token === undefined ? ['boss', 'fernkampf', 'magie', 'nahkampf'].find(t => liste(c.typen).includes(t)) : c.token && c.token.symbol;
+  const symbol = TOKEN.includes(roh) ? roh : alt(roh), n = zahl(c.token && c.token.nummer);
+  if (!symbol) return null;
+  return { symbol, nummer: NUMMERIERT.includes(symbol) && n !== null && n >= 1 && n <= 99 ? Math.round(n) : null };
+}
+function roemisch(n) {
+  let t = '';
+  for (const [w, z] of [[90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= w) { t += z; n -= w; }
+  return t;
 }
 const namen = w => [...new Set(liste(w).map(e => text(e, 40).trim()).filter(Boolean))];
 function normWaffe(w) {
   w = w && typeof w === 'object' ? w : {};
-  // bis Version 2 standen AW und Schaden direkt an der Waffe
-  const angriffe = (Array.isArray(w.angriffe) ? w.angriffe : [{ wert: w.wert, schaden: w.schaden }]).map(a => ({ name: text(a && a.name, 40), wert: zahl(a && a.wert), schaden: text(a && a.schaden, 40) }));
-  return { name: text(w.name, 80), kategorie: ausListe(w.kategorie, WAFFENKATEGORIEN, null), angriffe: angriffe.filter(a => a.name || a.wert !== null || a.schaden), eigenschaften: namen(w.eigenschaften), hinweis: text(w.hinweis, 200) };
+  // bis Version 2 standen AW und Schaden direkt an der Waffe, bis Version 3 auch die Eigenschaften
+  const alle = namen(w.eigenschaften);
+  const angriffe = (Array.isArray(w.angriffe) && (w.angriffe.length || !alle.length) ? w.angriffe : [{ wert: w.wert, schaden: w.schaden }]).map(a => { a = a || {}; return { name: text(a.name, 40), wert: zahl(a.wert), schaden: text(a.schaden, 40), eigenschaften: namen([...alle, ...liste(a.eigenschaften)]) }; });
+  return { name: text(w.name, 80), kategorie: ausListe(w.kategorie, WAFFENKATEGORIEN, null), angriffe: angriffe.filter(a => a.name || a.wert !== null || a.schaden || a.eigenschaften.length), hinweis: text(w.hinweis, 200) };
 }
 function normRuestung(t) {
   t = t && typeof t === 'object' ? t : {};
@@ -148,6 +156,35 @@ function normAusruestungDb(d, art) {
 const ordnung = k => k.kaempfer.map((c, i) => [c, i]).sort((a, b) => b[0].ini - a[0].ini || a[1] - b[1]).map(p => p[0]);
 const finde = (k, id) => k.kaempfer.find(c => c.id === id) || null;
 const findetStatt = (c, runde) => c.art !== 'ereignis' || c.nurRunde === null || c.nurRunde === runde;
+/* Erkennt am Inhalt, was eine JSON-Datei enthält. Liefert { chars, waffen, ruestung } mit den vorhandenen Teilen. */
+function deuteImport(d) {
+  if (!d || typeof d !== 'object') throw new Error('Die Datei enthält keine Datenbank und keinen Eintrag.');
+  if (d.kaempfer) throw new Error('Das ist ein gespeicherter Kampf. Öffne ihn über „Laden“.');
+  if (zahl(d.schemaVersion) > SCHEMA) throw new Error('Die Datei stammt aus einer neueren Version des Combat Managers.');
+  // Chars ohne eigene ID werden später über den Namen zugeordnet
+  const chars = l => { const n = normDb({ schemaVersion: d.schemaVersion, chars: l }).chars; return { chars: n, ohneId: n.filter((c, i) => !(l[i] && l[i].id)).map(c => c.id) }; };
+  const waffen = l => ({ waffen: normAusruestungDb(l, 'waffen-db').waffen }), ruestung = l => ({ ruestung: normAusruestungDb(l, 'ruestung-db').ruestung });
+  if (d.art === 'gesamt-db' || d['char-db'] || d['waffen-db'] || d['ruestung-db']) {
+    const teil = (n, f) => d[n] && deuteImport({ schemaVersion: d.schemaVersion, art: n, ...(Array.isArray(d[n]) ? { [f]: d[n] } : d[n]) });
+    return { ...teil('char-db', 'chars'), ...teil('waffen-db', 'waffen'), ...teil('ruestung-db', 'ruestung') };
+  }
+  if (Array.isArray(d) || Array.isArray(d.chars)) return chars(Array.isArray(d) ? d : d.chars);
+  if (d.art === 'waffe' || (!d.art && typeof d.name === 'string' && d.angriffe)) return waffen([d]);
+  if (d.art === 'ruestungsteil' || (!d.art && typeof d.name === 'string' && 'slot' in d)) return ruestung([d]);
+  if (d.art === 'char' || typeof d.name === 'string') return chars([d]);
+  if (Array.isArray(d.waffen)) return waffen(d.waffen);
+  if (Array.isArray(d.ruestung)) return ruestung(d.ruestung);
+  throw new Error('Die Datei enthält keine Datenbank und keinen Eintrag.');
+}
+/* Neue Einträge ergänzen. Gleiche ID (Chars) oder gleicher Name (Waffen, Rüstung) ersetzt den alten Eintrag. */
+function fuegeEin(alt, neu, ohneId) {
+  const aus = [...alt], name = x => x.name.trim().toLowerCase();
+  for (const n of neu) {
+    const i = aus.findIndex(a => (n.id && !(ohneId || []).includes(n.id) ? a.id === n.id : name(a) === name(n)));
+    if (i < 0) aus.push(n); else aus[i] = n.id ? { ...n, id: aus[i].id } : n;
+  }
+  return aus;
+}
 const setztAus = (c, runde) => (c.art === 'ereignis' ? !findetStatt(c, runde) : c.tp !== null && c.tp <= 0);
 
 function zugVor(k) {
@@ -198,20 +235,11 @@ function entferne(k, id) {
 
 /* ---------- Zustände ---------- */
 
-function zustandTp(c) {
-  if (c.tp === null) return null;
-  if (c.tp <= 0) return 'tot';
-  if (!c.tpMax || c.tpMax <= 0) return null;
-  const verlust = (c.tpMax - c.tp) / c.tpMax * 100;
-  return verlust <= 25 ? 'quasi unversehrt' : verlust <= 50 ? 'leicht verletzt' : verlust <= 75 ? 'verletzt' : verlust <= 90 ? 'schwer verletzt' : 'dem Tode nahe';
-}
-function zustandGp(c) {
-  if (c.gp === null) return null;
-  if (c.gp <= 0) return 'kampfunfähig';
-  if (!c.gpMax || c.gpMax <= 0) return null;
-  const verlust = (c.gpMax - c.gp) / c.gpMax * 100;
-  return verlust <= 25 ? null : verlust <= 50 ? 'leicht entmutigt' : verlust <= 75 ? 'entmutigt' : verlust <= 90 ? 'schwer entmutigt' : 'der Verzweiflung nahe';
-}
+/* Einstufung nach übrigen TP bzw. GP in Prozent: ab, TP-Text, GP-Text */
+const ZUSTAENDE = [[90, 'unversehrt', null], [60, 'leicht verletzt', 'leicht entmutigt'], [40, 'verletzt', 'entmutigt'], [10, 'schwer verletzt', 'schwer entmutigt'], [0, 'dem Tode nahe', 'der Verzweiflung nahe']];
+const stufe = (w, max, i) => (!max || max <= 0 ? null : ZUSTAENDE.find(z => w / max * 100 >= z[0])[i]);
+const zustandTp = c => (c.tp === null ? null : c.tp <= 0 ? 'tot' : stufe(c.tp, c.tpMax, 1));
+const zustandGp = c => (c.gp === null ? null : c.gp <= 0 ? 'kampfunfähig' : stufe(c.gp, c.gpMax, 2));
 const besiegt = c => c.art === 'char' && ((c.tp !== null && c.tp <= 0) || (c.gp !== null && c.gp <= 0));
 /* Tot, kampf- oder handlungsunfähig, sonst null */
 const ausfall = c => (c.art !== 'char' ? null : c.tp !== null && c.tp <= 0 ? 'tot' : c.gp !== null && c.gp <= 0 ? 'kampfunfähig' : c.handlungsunfaehig ? 'handlungsunfähig' : null);
@@ -498,8 +526,7 @@ function inKampf(k, vorlage, anzahl = 1, ini = null) {
     if (c.tp === null) c.tp = c.tpMax;
     if (c.gp === null) c.gp = c.gpMax;
     if (!c.token && c.gruppe === 'gegner') c.token = { symbol: 'schwerter', nummer: null };
-    // Klassen-Tokens der SC tragen keine Nummer
-    if (c.token && TOKEN.indexOf(c.token.symbol) < 4 && (c.token.nummer === null || k.kaempfer.some(x => gleich(x.token, c.token)))) c.token.nummer = freieNummer(k, c.token.symbol);
+    if (c.token && NUMMERIERT.includes(c.token.symbol) && (c.token.nummer === null || k.kaempfer.some(x => gleich(x.token, c.token)))) c.token.nummer = freieNummer(k, c.token.symbol);
     c.ini = ini ?? wuerfle(10) + (c.handeln ?? 0) - (gesamtRuestung(c).rm ?? 0);
     k.kaempfer.push(c); neu.push(c);
   }
@@ -516,7 +543,7 @@ function passt(suche, ziel) {
 }
 
 const Logik = {
-  SCHEMA, ohneDoppelt, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
+  SCHEMA, ohneDoppelt, deuteImport, fuegeEin, GEGNERTOKEN, NUMMERIERT, ZUSTAENDE, roemisch, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
   zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, schutzwert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
   logText, logKopf, logNummern, iniText, aktion, setzeGeheim, deckeAllesAuf, spielerSicht, inKampf, passt,
 };

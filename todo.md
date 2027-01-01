@@ -72,18 +72,18 @@ Verbindung, Bug:
 	+ Sonstiges, Fernkampf
 
 Offen aus der Umsetzung:
-- [ ] Tokens: Platzhalter durch Zeichnungen nach dem Referenzbild (Holz-Tokens) ersetzen
+- [x] Tokens: Platzhalter durch Zeichnungen nach dem Referenzbild (Holz-Tokens) ersetzen
 - [x] Waffen- und Schildeigenschaften in `kurzregeln.md` nach dem Regelblatt
 - [ ] Eigenschaften den Waffen und Schilden in `docs/data/` zuordnen (Kataloge)
 - [ ] Werte in `docs/data/waffen-db.json` und `ruestung-db.json` sind Beispielwerte
 
 # ToDos 01.01.2027
 
-- [ ] Doppelklick um "Char bearbeiten" zu öffnen
-- [ ] Waffeneigenschaften je Waffenangriff, nicht je Waffe. z.B. Kampfaxt: Axtblatt Flink 5, 5W10; Dorn Rüstungsbrechend 20, 4W10
-- [ ] Felder für Waffenangriffe schlanker gestalten und die Waffeneigenschaften dort einreihen mit einem [+] Button zum Hinzufügen einer Eigenschaft (Dropdown Auswahl an Eigenschaft), dann hinzufügen eines Feldes für die Waffeneigenschaft und (ggf.) ein Extrafeld für den zugehörigen Zahlenwert sowie ein [x] Button zum Entfernen der jeweiligen Eigenschaft. Gleiches gilt für Schildeigenschaften.
+- [x] Doppelklick um "Char bearbeiten" zu öffnen
+- [x] Waffeneigenschaften je Waffenangriff, nicht je Waffe. z.B. Kampfaxt: Axtblatt Flink 5, 5W10; Dorn Rüstungsbrechend 20, 4W10
+- [x] Felder für Waffenangriffe schlanker gestalten und die Waffeneigenschaften dort einreihen mit einem [+] Button zum Hinzufügen einer Eigenschaft (Dropdown Auswahl an Eigenschaft), dann hinzufügen eines Feldes für die Waffeneigenschaft und (ggf.) ein Extrafeld für den zugehörigen Zahlenwert sowie ein [x] Button zum Entfernen der jeweiligen Eigenschaft. Gleiches gilt für Schildeigenschaften.
 
-- [ ] "Emojis" (Minitokens) für ausgerüstete Waffen nach Waffentyp, wenn mit min. einem solchen Waffentyp ausgestattet, müssen zu den Kategorien passen:
+- [x] "Emojis" (Minitokens) für ausgerüstete Waffen nach Waffentyp, wenn mit min. einem solchen Waffentyp ausgestattet, müssen zu den Kategorien passen:
 	+ Dolche & Schwerter -> Ein Kurzschwert
 	+ Äxte und Hämmer -> Eine Axt
 	+ Stab- und Stangenwaffen -> Ein Speer (Hier den Waffentyp umbenennen, Kampfstäbe gehören hier hinein)
@@ -95,8 +95,8 @@ Offen aus der Umsetzung:
 	+ Schusswaffen -> Eine Schusswaffe (Revolver und Gewehr, keine Wasserpistole)
 	+ Sonstiges, Fernkampf -> Ein Stein 
 
-- [ ] Die Char Tokens anpassen: (zwei Arten: Gegnertokens sind helle Symbole auf dunklem Hintergrund. Charaktertokens sind dunkle Symbole auf hellem Untergrund.)
-	+ [ ] Gegnertokens: (Numerrierung, falls numerriert, von I bis X in römischen Ziffern)
+- [x] Die Char Tokens anpassen: (zwei Arten: Gegnertokens sind helle Symbole auf dunklem Hintergrund. Charaktertokens sind dunkle Symbole auf hellem Untergrund.)
+	+ [x] Gegnertokens: (Numerrierung, falls numerriert, von I bis X in römischen Ziffern)
 		* (nummeriert) klein: Gekreuzte Schwerter, groß: Schädel mit gekreuzten Schwertern -> klein: Gekreuzte Schwerter mit Klingen nach unten (x-förmig gekreuzt), groß: Schädel mittig davor 
 		* (nummeriert) klein: Gekreuzte Pfeile, groß: Schädel mit gekreuzten Pfeilen -> klein: zwei Pfeile mit Spitze nach unten ungefähr im Winkel wie ein Slash und ein Backslash "/ \" mit Abstand dazwischen, wo in groß der Schädel ist
 		* (nummeriert) klein: Gekreuzte Speere, groß zusätzlich mit Schädel -> klein: zwei Speere mit Spitze nach oben, etwas flacher als die Pfeile angewinkelt, mittig bei Großansicht der Schädel zwischen den Speeren*
@@ -107,7 +107,7 @@ Offen aus der Umsetzung:
 		* ein großer Schädel, schmaler, mit mittellangen Hörern und eher spitzen Augenhöhlen, spitzen Oberkieferzähnen, ohne Unterkiefer (Token hätte nach D&D Maßstäben Größenkategorie groß)
 		* ein riesiger Schädel, markanter, mit Hörnern und Vampirzähnen ohne Unterkiefer (Token hätte nach D&D Maßstäben Größenkategorie riesig)
 		* (numerriert) ein Troll in groß (Nasenpiercing, Iro, Ohring, abstehende, schlappe, spitze Ohren, ausgepägte Unterkieferzähne, relativ flache Stirn)
-	+ [ ] Charakter Tokens:
+	+ [x] Charakter Tokens:
 		* 1. heiliges Kreuz auf Stab. Rautenförmige Kreuzenden (und Übergang des einen Kreuzbalkens in den Stab auch rautenförmig verdickt). In groß mit radialen Strahlen.
 		* 2. offenes Auge mit einem 12-zackigen Kreis drumherum. Senkrechte Zacken etwas größer.
 		* 3. Faust von vorne (wo zugeschlagen würde)
@@ -120,8 +120,11 @@ Offen aus der Umsetzung:
 		* 10. Ein Pfotenabdruck mit 4 Pfoten, dahinter (in Großansicht) zwei x-förmig gekreuzte Pfeile mit Spitze nach unten.
 		* 11. Eine schwere Doppelaxt.
 		* 12. Eine Laute von oben (in Groß zwei mit Balken verbundene Achtelnoten dazu)
-- [ ] Waffenexport von Chars in Waffen-DB, respektive Rüstungsexport für Rüstungs-DB
-- [ ] Sortieren in Waffen-DB/Rüstungs-DB
-- [ ] Einzeilige Einträge in Waffen-DB/Rüstungs-DB, übersichtlicher, eher wie Exceltabelle
-- [ ] Warum Farbe gestrichelt? (Bug?)
-- [ ] Datenbank -> Char-DB, Waffen-DB, Rüstungs-DB als "Unter"-Datenbänke. Möglichkeiten jeweils einzeln oder gebündelt alle drei als Gesamt-DB zu exportieren/importieren, auch einheitlicher vom Menü 
+- [x] Waffenexport von Chars in Waffen-DB, respektive Rüstungsexport für Rüstungs-DB
+- [x] Sortieren in Waffen-DB/Rüstungs-DB
+- [x] Einzeilige Einträge in Waffen-DB/Rüstungs-DB, übersichtlicher, eher wie Exceltabelle
+- [x] Warum Farbe gestrichelt? (Bug?) (Nachtrag: Kein Bug. Gestrichelt heißt, dass der Eintrag für Spieler:innen verborgen ist. Steht jetzt in der Legende und im Tooltip.)
+- [x] Datenbank -> Char-DB, Waffen-DB, Rüstungs-DB als "Unter"-Datenbänke. Möglichkeiten jeweils einzeln oder gebündelt alle drei als Gesamt-DB zu exportieren/importieren, auch einheitlicher vom Menü
+- [x] Legende als Extrafeld nach den Kurzregeln, als Kurzlegende nur mit Elementen, die gerade vorkommen
+- [x] Zustände nach TP/GP: neue Stufen (90/60/40/10 %), Tooltip als ausgerichtete Tabelle
+- [x] Import/Export: Gesamt-DB (JSON), einzelne DBs (JSON und CSV), einzelne Einträge (JSON)

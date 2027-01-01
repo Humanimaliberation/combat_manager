@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "art": "char-db",
   "chars": [
     {
@@ -23,10 +23,10 @@
             {
               "name": "",
               "wert": 55,
-              "schaden": "5W10"
+              "schaden": "5W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         },
         {
@@ -36,10 +36,10 @@
             {
               "name": "",
               "wert": 45,
-              "schaden": "3W10"
+              "schaden": "3W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -85,10 +85,10 @@
             {
               "name": "",
               "wert": 60,
-              "schaden": "4W10"
+              "schaden": "4W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -119,7 +119,7 @@
         "Mystische Kreaturen"
       ],
       "token": {
-        "symbol": "totenkopf",
+        "symbol": "schaedel",
         "nummer": null
       },
       "tpMax": 80,
@@ -144,7 +144,7 @@
         "Magiewirker"
       ],
       "token": {
-        "symbol": "stern",
+        "symbol": "hexenhut",
         "nummer": null
       },
       "tpMax": 100,
@@ -153,15 +153,15 @@
       "waffen": [
         {
           "name": "Kampfstab",
-          "kategorie": "nahkampf",
+          "kategorie": "stangen",
           "angriffe": [
             {
               "name": "",
               "wert": 40,
-              "schaden": "3W10"
+              "schaden": "3W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -198,7 +198,7 @@
         "Kämpfer:innen (Nah)"
       ],
       "token": {
-        "symbol": "speere",
+        "symbol": "schild",
         "nummer": null
       },
       "tpMax": 110,
@@ -212,15 +212,16 @@
             {
               "name": "Stoß",
               "wert": 60,
-              "schaden": "4W10"
+              "schaden": "4W10",
+              "eigenschaften": []
             },
             {
               "name": "Wurf",
               "wert": 50,
-              "schaden": "5W10"
+              "schaden": "5W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         }
       ],

@@ -51,8 +51,20 @@ Der Ordner `docs/data/` enthält die Vorgaben. Er liegt in `docs/`, weil GitHub 
 
 - `char-db.json`, `waffen-db.json`, `ruestung-db.json`: werden beim ersten Start geladen.
   Eigene Änderungen im Browser haben danach Vorrang und werden nicht überschrieben.
+- `gesamt-db.json`: enthält alle drei Datenbanken. Wird von `werkzeuge/einbetten.js` erzeugt, nicht von Hand ändern.
 - `sessions/`: Vorschlag für den Session-Ordner. Im Repository liegt dort nur `beispiel.json`,
   alles andere schließt `.gitignore` aus.
+
+Unter "Datenbank" gibt es die Tabs Chars, Waffen und Rüstung. "Importieren" erkennt selbst, was eine Datei enthält:
+
+| Inhalt | JSON | CSV |
+| --- | --- | --- |
+| Gesamt-DB | `gesamt-db.json` | - |
+| Char-DB, Waffen-DB, Rüstungs-DB | `char-db.json`, `waffen-db.json`, `ruestung-db.json` | `char-db.csv`, `waffen-db.csv`, `ruestung-db.csv` |
+| Einzelner Eintrag | `char_*.json`, `waffe_*.json`, `ruestungsteil_*.json` | - |
+
+Die Waffen-CSV hat eine Zeile je Angriff. In der Char-CSV stehen Waffen, Rüstung und Fertigkeiten als JSON in
+einer Zelle, weil ein Char davon beliebig viele haben kann.
 
 In Chrome und Edge (am Computer) lässt sich unter "Laden" einmal ein Session-Ordner wählen. "Speichern" schreibt dann
 direkt hinein und "Laden" listet seine Dateien auf. Andere Browser speichern per Download.
@@ -129,9 +141,10 @@ Farben sind wählbar. Die Voreinstellung vermeidet Rot gegen Grün:
 
 ### Tokens und Spalten
 
-Jeder Eintrag kann ein Token (Symbol und Nummer) passend zur Figur auf der Battle Map haben. Gegner bekommen
-nummerierte Standard-Tokens, deren große Ansicht (Maus darauf oder antippen) zusätzlich einen Totenkopf zeigt.
-Die Zeichnungen in `docs/js/token.js` sind Platzhalter.
+Jeder Eintrag kann ein Token passend zur Figur auf der Battle Map haben. Gegner-Tokens sind hell auf dunkel,
+Charakter-Tokens dunkel auf hell. Ein Teil der Gegner-Tokens ist mit römischen Ziffern nummeriert.
+Die große Ansicht (Maus darauf oder antippen) zeigt bei einigen Tokens mehr Details, z.B. einen Schädel.
+Alle Zeichnungen stehen als SVG-Pfade in `docs/js/zeichnungen.js`.
 Die Kopfzeile der Ini-Reihenfolge benennt die Spalten. Sie lassen sich ziehen oder mit den Pfeiltasten verschieben.
 
 ### Ideen für später
@@ -246,19 +259,22 @@ Anmerkungen:
 - zeitabhängige Effekte
 
 
-TP|GP-Skala: verlorene TP|GP in Prozent der maximalen TP|GP
-(angezeigt werden immer die verbleibenden TP|GP)
-- 0..25 % ("quasi unversehrt"), 
-- 26..50 % ("leicht verletzt"|"leicht entmutigt"), 
-- 51..75 % ("verletzt"|"entmutigt"), 
-- 76..90 % ("schwer verletzt"|"schwer entmutigt"), 
-- 91..99 % ("dem Tode nahe"|"der Verzweiflung nahe")
+TP|GP-Skala: übrige TP|GP in Prozent der maximalen TP|GP
+
+| übrig | TP | GP |
+| --- | --- | --- |
+| 90 bis 100 % | unversehrt | unversehrt |
+| 60 bis unter 90 % | leicht verletzt | leicht entmutigt |
+| 40 bis unter 60 % | verletzt | entmutigt |
+| 10 bis unter 40 % | schwer verletzt | schwer entmutigt |
+| unter 10 % | dem Tode nahe | der Verzweiflung nahe |
+| 0 | tot | kampfunfähig |
 
 Ansicht für SC: Beschreibungstext
 Ansicht für SL: Beschreibungstext (TP/TP-Max)|(GP/GP-Max)
 
 z.B.: "leicht verletzt" für SC bzw. "leicht verletzt (76/125)" für SL
-(76 von 125 TP übrig, also 49 Schaden = 39,2 %)
+(76 von 125 TP übrig = 60,8 %)
 
 
 

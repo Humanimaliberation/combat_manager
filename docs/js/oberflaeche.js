@@ -35,18 +35,20 @@ const frage = (titel, text, ja, knopftext) => dialog(titel, h('p', {}, text), ()
 const feld = (beschriftung, eingabe, tipp) => h('label', { class: 'feld', title: tipp || null }, h('span', {}, beschriftung), eingabe);
 const auswahl = (optionen, wert, attr = {}) => { const s = h('select', attr, optionen.map(([w, t]) => h('option', { value: w }, t))); s.value = wert; return s; };
 
-function herunterladen(name, daten) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' }));
+function herunterladen(name, daten, typ = 'application/json') {
+  const url = URL.createObjectURL(new Blob([typeof daten === 'string' ? daten : JSON.stringify(daten, null, 2)], { type: typ }));
   const a = h('a', { href: url, download: name });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 const dateiname = s => s.trim().toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'unbenannt';
-function dateiWaehlen(fertig) {
-  const i = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
+/* Mit csv: true sind auch CSV-Dateien erlaubt, dann heißt es fertig(text, true). Excel speichert CSV oft nicht als UTF-8. */
+const alsText = async f => { const b = await f.arrayBuffer(); try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1252').decode(b); } };
+function dateiWaehlen(fertig, csv = false) {
+  const i = h('input', { type: 'file', accept: '.json,application/json' + (csv ? ',.csv,text/csv' : ''), hidden: true, onchange: async () => {
     const f = i.files[0]; i.remove();
     if (!f) return;
-    try { fertig(JSON.parse(await f.text())); } catch (e) { melde(e instanceof SyntaxError ? 'Die Datei enthält kein gültiges JSON.' : e.message, 'fehler'); }
+    try { const t = await alsText(f); if (csv && /\.csv$/i.test(f.name)) fertig(t, true); else fertig(JSON.parse(t.replace(/^\ufeff/, ''))); } catch (e) { melde(e instanceof SyntaxError ? 'Die Datei enthält kein gültiges JSON.' : e.message, 'fehler'); }
   } });
   document.body.append(i); i.click();
 }
@@ -79,13 +81,8 @@ function markdown(md) {
   return aus;
 }
 function farbenSetzen(f) { for (const g of Logik.GRUPPEN) if (f && /^#[0-9a-f]{6}$/i.test(f[g])) document.documentElement.style.setProperty('--' + g, f[g]); }
-/* Waffen-Emojis und Rüstungsklasse für die Ini-Reihenfolge */
-const zeichen = k => { const w = Codebuch.waffenkategorien[k]; return w && h('span', { role: 'img', title: w.lang, 'aria-label': w.lang }, w.zeichen); };
-const ausruestung = a => h('span', { class: 'ausruestung' }, a && a.waffen.map(zeichen), a && a.klasse && h('small', { title: 'Rüstung ' + a.klasse + ' (' + Codebuch.ruestungsklassen[a.klasse] + ')' }, '🛡️\u202f' + a.klasse));
-
-/* Farbstreifen am linken Rand, mit Gruppe als Tooltip */
-const streifen = gruppe => h('span', { class: 'streifen', role: 'img', title: Codebuch.gruppen[gruppe] || 'unbekannt', 'aria-label': Codebuch.gruppen[gruppe] || 'unbekannt' });
-const zustand = t => h('span', { class: 'zustand', title: t ? Codebuch.zustandsTipp : null, 'data-tipp': t ? Codebuch.zustandsTipp : null }, t || '');
+/* Farbstreifen am linken Rand, mit Gruppe als Tooltip. Gestrichelt heißt: für Spieler:innen verborgen. */
+const streifen = (gruppe, sichtbarkeit) => { const t = (Codebuch.gruppen[gruppe] || (gruppe === undefined ? 'Ereignis' : 'unbekannt')) + ({ anonym: ', für Spieler:innen ???', unsichtbar: ', für Spieler:innen unsichtbar' }[sichtbarkeit] || ''); return h('span', { class: 'streifen', role: 'img', title: t, 'aria-label': t }); };
 /* Liste neu füllen und nur mitscrollen, wenn der bisher letzte Eintrag zu sehen war */
 function logFuellen(box, liste, eintraege) {
   const letzte = liste.lastElementChild, unten = !letzte || !box.clientHeight || letzte.getBoundingClientRect().top < box.getBoundingClientRect().bottom - 4, vorher = box.scrollTop;
@@ -99,9 +96,9 @@ function logHaften(box) {
   new ResizeObserver(() => { if (unten) box.scrollTop = box.scrollHeight; }).observe(box);
 }
 /* Tippen auf einen Text mit Tooltip soll ihn zeigen, nicht die Zeile auswählen */
-const tippGemeint = e => !!e.pointerType && e.pointerType !== 'mouse' && !!e.target.closest('[data-tipp]');
+const tippGemeint = e => !!e.pointerType && e.pointerType !== 'mouse' && !!e.target.closest('[data-tipp],[data-blase]');
 // Tooltips gibt es auf Touchscreens nicht, dort zeigt Antippen den Text
 document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { const t = e.target.closest('[data-tipp]'); if (t) melde(t.dataset.tipp); } });
 
-window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, zeichen, ausruestung, streifen, zustand, logFuellen, logHaften, tippGemeint };
+window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, streifen, logFuellen, logHaften, tippGemeint };
 })();

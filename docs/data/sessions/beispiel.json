@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "art": "kampf",
   "name": "Beispielkampf",
   "runde": 1,
-  "amZug": "xe4c468721e5f",
+  "amZug": "x71d043c4090c",
   "farben": {
     "sc": "#3f7fe0",
     "verbuendet": "#a5dbff",
@@ -12,7 +12,7 @@
   "spielerEintraege": true,
   "kaempfer": [
     {
-      "id": "xd2ebb9f30a0d",
+      "id": "x888a20d88654",
       "name": "Magierin",
       "gruppe": "sc",
       "kategorien": [
@@ -20,21 +20,21 @@
         "Magiewirker"
       ],
       "token": {
-        "symbol": "stern",
+        "symbol": "hexenhut",
         "nummer": null
       },
       "waffen": [
         {
           "name": "Kampfstab",
-          "kategorie": "nahkampf",
+          "kategorie": "stangen",
           "angriffe": [
             {
               "name": "",
               "wert": 40,
-              "schaden": "3W10"
+              "schaden": "3W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": "xd73906536853",
+      "id": "x8ee66bd61026",
       "name": "Speerträgerin",
       "gruppe": "verbuendet",
       "kategorien": [
@@ -93,8 +93,8 @@
         "Kämpfer:innen (Nah)"
       ],
       "token": {
-        "symbol": "speere",
-        "nummer": 1
+        "symbol": "schild",
+        "nummer": null
       },
       "waffen": [
         {
@@ -104,15 +104,16 @@
             {
               "name": "Stoß",
               "wert": 60,
-              "schaden": "4W10"
+              "schaden": "4W10",
+              "eigenschaften": []
             },
             {
               "name": "Wurf",
               "wert": 50,
-              "schaden": "5W10"
+              "schaden": "5W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -174,7 +175,7 @@
       }
     },
     {
-      "id": "x916fb41a63c5",
+      "id": "xc99d43aded1c",
       "name": "Wachmann 1",
       "gruppe": "gegner",
       "kategorien": [
@@ -192,10 +193,10 @@
             {
               "name": "",
               "wert": 55,
-              "schaden": "5W10"
+              "schaden": "5W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         },
         {
@@ -205,10 +206,10 @@
             {
               "name": "",
               "wert": 45,
-              "schaden": "3W10"
+              "schaden": "3W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -256,7 +257,7 @@
       }
     },
     {
-      "id": "x4f52782967c2",
+      "id": "x834d5452a26b",
       "name": "Wachmann 2",
       "gruppe": "gegner",
       "kategorien": [
@@ -274,10 +275,10 @@
             {
               "name": "",
               "wert": 55,
-              "schaden": "5W10"
+              "schaden": "5W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         },
         {
@@ -287,10 +288,10 @@
             {
               "name": "",
               "wert": 45,
-              "schaden": "3W10"
+              "schaden": "3W10",
+              "eigenschaften": []
             }
           ],
-          "eigenschaften": [],
           "hinweis": ""
         }
       ],
@@ -338,15 +339,15 @@
       }
     },
     {
-      "id": "xe4c468721e5f",
+      "id": "x71d043c4090c",
       "name": "Schattenwesen",
       "gruppe": "gegner",
       "kategorien": [
         "Mystische Kreaturen"
       ],
       "token": {
-        "symbol": "totenkopf",
-        "nummer": 1
+        "symbol": "schaedel",
+        "nummer": null
       },
       "waffen": [],
       "faehigkeiten": [
@@ -382,7 +383,7 @@
       }
     },
     {
-      "id": "x896b03876829",
+      "id": "x7afe89cfe2d2",
       "name": "Nebel zieht auf",
       "gruppe": "gegner",
       "kategorien": [],

@@ -8,10 +8,10 @@ function stats(s, { paare = [], uebernehmen } = {}) {
   const wert = (f, w) => w !== null && w !== undefined && h('span', { title: F[f].tipp || F[f].lang }, F[f].kurz + ' ', h('b', {}, w));
   const name = (n, schaden) => (uebernehmen ? h('button', { type: 'button', class: 'verweis', title: 'In das Aktionsfeld übernehmen', onclick: () => uebernehmen(n, schaden) }, n) : h('b', {}, n));
   const eigenschaften = x => (x.eigenschaften || []).map(e => { const t = Codebuch.eigenschaft(e).text; return h('span', { class: 'eigenschaft', title: t, 'data-tipp': t && e + ': ' + t }, e); });
-  const angriff = a => punkte(a.wert != null && 'AW ' + a.wert, a.schaden);
+  const angriff = a => [punkte(a.wert != null && 'AW ' + a.wert, a.schaden), ' ', eigenschaften(a)];
   const waffe = x => {
     const an = x.angriffe || [], eins = an.length === 1 && !an[0].name;
-    return [Codebuch.waffenkategorien[x.kategorie] && [UI.zeichen(x.kategorie), ' '], name(x.name, eins ? an[0].schaden : ''), eins && angriff(an[0]), punkte(x.hinweis), ' ', eigenschaften(x),
+    return [Codebuch.waffenkategorien[x.kategorie] && [UI.zeichen(x.kategorie), ' '], name(x.name, eins ? an[0].schaden : ''), eins && angriff(an[0]), punkte(x.hinweis),
       an.length > 0 && !eins && h('ul', {}, an.map(a => h('li', {}, a.name ? name(x.name + ' (' + a.name + ')', a.schaden) : 'Angriff', angriff(a))))];
   };
   const liste = (titel, eintraege, zeile) => eintraege.length > 0 && [h('h4', {}, titel), h('ul', {}, eintraege.map(e => h('li', {}, zeile(e))))];

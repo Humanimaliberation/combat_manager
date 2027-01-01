@@ -1,60 +1,64 @@
-/* Tokens als kleine Holzscheiben. Die Zeichnungen sind Platzhalter: BILDER austauschen genügt. */
+/* Tokens und Waffensymbole anzeigen. Die Zeichnungen stehen in zeichnungen.js. */
 (function () {
 'use strict';
 const { h, melde } = UI, NS = 'http://www.w3.org/2000/svg';
-/* Alle Zeichnungen liegen in einem Feld von 48 x 48. l = Linie, f = Fläche, w = Aussparung */
-const schaedel = [['f', 'M24 6C14 6 8 13 8 21c0 5 2 9 6 11v6h20v-6c4-2 6-6 6-11C40 13 34 6 24 6Z'], ['w', 'M17 18a4.5 4.5 0 1 0 .1 0ZM31 18a4.5 4.5 0 1 0 .1 0ZM24 27l-2.5 5h5Z'], ['r', 'M20 38v-4M24 38v-4M28 38v-4']];
-const BILDER = {
-  schwerter: [['l', 'M10 8 34 34M38 8 14 34'], ['l', 'M28 36 36 28M20 36 12 28M34 34l5 5M14 34l-5 5']],
-  pfeile: [['r2', 'M10 10 38 38M38 10 10 38'], ['f', 'M5 5h11L5 16ZM43 5v11L32 5Z'], ['r2', 'M27 33h9M31 37h9M33 27v9M37 31v9M21 33h-9M17 37H8M15 27v9M11 31v9']],
-  speere: [['l', 'M16 16 41 41M32 16 7 41'], ['f', 'M4 4 19 9 21 21 9 19ZM44 4 29 9 27 21 39 19Z']],
-  totenkopf: schaedel,
-  schild: [['f', 'M24 7 38 11v11c0 9-6 15-14 19C16 37 10 31 10 22V11Z'], ['r', 'M24 12v24M15 20h18']],
-  bogen: [['l', 'M14 7c20 4 20 30 0 34'], ['r2', 'M14 7v34M8 24h30'], ['f', 'M42 24l-9-5v10Z']],
-  stern: [['f', 'M24 6l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z']],
-  krone: [['f', 'M8 36V15l9 8 7-13 7 13 9-8v21Z']],
-};
-const s = (tag, attr, ...kinder) => { const e = document.createElementNS(NS, tag); for (const k in attr) e.setAttribute(k, attr[k]); e.append(...kinder); return e; };
-const bild = teile => teile.map(([art, d]) => s('path', { d, class: 'z-' + art }));
-/* gross: Gegner-Tokens zeigen dann wie auf der Battle Map einen Totenkopf mit dem Waffensymbol */
-function scheibe(t, gross) {
-  const mitKopf = gross && Codebuch.token[t.symbol].gegner && t.symbol !== 'totenkopf';
-  const inhalt = mitKopf ? [s('g', { transform: 'translate(6 7) scale(1.08)' }, ...bild(BILDER[t.symbol])), s('g', { transform: 'translate(16 15) scale(.68)', class: 'kopf-vorn' }, ...bild(schaedel))] : [s('g', { transform: 'translate(10.5 10.5) scale(.9)' }, ...bild(BILDER[t.symbol]))];
-  return s('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' }, s('circle', { cx: 32, cy: 32, r: 30, class: 'holz' }), s('circle', { cx: 32, cy: 32, r: 26, class: 'ring' }), ...inhalt);
+const s = (tag, attr, ...kinder) => { const e = document.createElementNS(NS, tag); for (const k in attr) if (attr[k]) e.setAttribute(k, attr[k]); e.append(...kinder); return e; };
+const bild = (teile, p) => teile.map(x => (Array.isArray(x) ? s('path', { class: p + x[0], d: x[1], transform: x[2] }) : s('g', { transform: x.t }, ...bild(x.teile, p))));
+function scheibe(symbol, gross) {
+  const z = Zeichnungen.TOKEN[symbol];
+  return s('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true', class: 'scheibe' + (Logik.GEGNERTOKEN.includes(symbol) ? ' gegner' : '') }, s('circle', { cx: 32, cy: 32, r: 30, class: 'holz' }), ...bild((gross && z.gross) || z.klein, 'z-'));
 }
-const text = t => Codebuch.token[t.symbol].lang + (t.nummer !== null ? ' ' + t.nummer : '');
-function vorschau(t) {
-  return h('span', { class: 'token gross' }, scheibe(t, true), t.nummer !== null && h('b', {}, t.nummer));
-}
-let blase = null;
-const weg = () => { if (blase) blase.remove(); blase = null; };
-function zeige(e, t) {
+const nummer = t => t.nummer !== null && h('b', {}, Logik.roemisch(t.nummer));
+const text = t => Codebuch.token[t.symbol] + (t.nummer !== null ? ' ' + Logik.roemisch(t.nummer) : '');
+
+/* Blase neben einem Element, mit Maus beim Zeigen, mit Touch beim Antippen */
+let blase = null, quelle = null;
+const weg = () => { if (blase) blase.remove(); blase = quelle = null; };
+function zeige(el, inhalt) {
   weg();
-  const r = e.currentTarget.getBoundingClientRect();
-  blase = h('div', { class: 'tokenblase', role: 'tooltip' }, vorschau(t), h('span', {}, text(t)));
-  (e.currentTarget.closest('dialog') || document.body).append(blase);
-  blase.style.setProperty('left', Math.min(r.right + 8, innerWidth - 170) + 'px');
-  blase.style.setProperty('top', Math.max(8, Math.min(r.top - 40, innerHeight - 190)) + 'px');
+  const r = el.getBoundingClientRect();
+  quelle = el; blase = h('div', { class: 'blase', role: 'tooltip' }, inhalt());
+  (el.closest('dialog') || document.body).append(blase);
+  const b = blase.getBoundingClientRect(), rechts = r.right + 8 + b.width < innerWidth;
+  blase.style.setProperty('left', Math.max(8, rechts ? r.right + 8 : r.left - b.width - 8) + 'px');
+  blase.style.setProperty('top', Math.max(8, Math.min(r.top - 20, innerHeight - b.height - 8)) + 'px');
+}
+function mitBlase(el, inhalt) {
+  el.setAttribute('data-blase', '');
+  el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') zeige(el, inhalt); });
+  el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') weg(); });
+  el.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') zeige(el, inhalt); });
+  return el;
 }
 addEventListener('scroll', weg, true);
-document.addEventListener('pointerdown', weg);
-/* Das kleine Token in einer Zeile. Beim Zeigen darauf oder Antippen erscheint die große Variante. */
+document.addEventListener('pointerdown', weg, true);
+// Wird die Zeile neu gezeichnet, verschwindet auch ihre Blase
+document.addEventListener('pointermove', e => { if (quelle && !quelle.isConnected && e.pointerType === 'mouse') weg(); });
+
+/* Kleines Token in einer Zeile, die Blase zeigt die große Variante */
 function token(t) {
   if (!t || !Codebuch.token[t.symbol]) return h('span', { class: 'token leer' });
-  return h('span', { class: 'token', role: 'img', 'aria-label': 'Token ' + text(t), onpointerenter: e => zeige(e, t), onpointerleave: e => { if (e.pointerType === 'mouse') weg(); } }, scheibe(t, false), t.nummer !== null && h('b', {}, t.nummer));
+  return mitBlase(h('span', { class: 'token', role: 'img', 'aria-label': 'Token ' + text(t) }, scheibe(t.symbol), nummer(t)), () => [h('span', { class: 'token gross' }, scheibe(t.symbol, true), nummer(t)), h('span', {}, text(t))]);
 }
+const waffenbild = k => s('svg', { viewBox: '0 0 48 48', class: 'waffe', 'aria-hidden': 'true' }, ...bild(Zeichnungen.WAFFEN[k], 'w-'));
+/* Symbol eines Waffentyps */
+const zeichen = k => Codebuch.waffenkategorien[k] && mitBlase(h('span', { class: 'waffenzeichen', role: 'img', 'aria-label': Codebuch.waffenkategorien[k].lang }, waffenbild(k)), () => [h('span', { class: 'waffegross' }, waffenbild(k)), h('span', {}, Codebuch.waffenkategorien[k].lang)]);
+const ausruestung = a => h('span', { class: 'ausruestung' }, a && a.waffen.map(zeichen), a && a.klasse && h('small', { title: 'Rüstung ' + a.klasse + ' (' + Codebuch.ruestungsklassen[a.klasse] + ')' }, '🛡️\u202f' + a.klasse));
+const skala = () => h('table', { class: 'skala' }, h('tr', {}, h('th', {}, 'übrig'), h('th', {}, 'TP'), h('th', {}, 'GP')), Codebuch.zustaende.map(z => h('tr', {}, z.map(x => h('td', {}, x)))));
+const zustand = t => (t ? mitBlase(h('span', { class: 'zustand' }, t), () => skala()) : h('span', { class: 'zustand' }));
 /* Auswahl im Formular */
 function tokenwahl(alt) {
   let symbol = alt ? alt.symbol : null;
-  const nr = h('input', { class: 'kurz', inputmode: 'numeric', value: alt && alt.nummer !== null ? alt.nummer : '', placeholder: 'auto', 'aria-label': 'Token-Nummer' });
-  const knoepfe = [null, ...Logik.TOKEN].map(w => h('button', { type: 'button', class: 'tokenknopf', title: w ? Codebuch.token[w].lang : 'Kein Token', 'aria-label': w ? Codebuch.token[w].lang : 'Kein Token', onclick: () => { symbol = w; zeichne(); } }, w ? h('span', { class: 'token' }, scheibe({ symbol: w }, false)) : '–'));
-  const zeichne = () => knoepfe.forEach((k, i) => k.setAttribute('aria-pressed', String(symbol === (i ? Logik.TOKEN[i - 1] : null))));
+  const nr = h('input', { class: 'kurz', inputmode: 'numeric', value: alt && alt.nummer !== null ? alt.nummer : '', placeholder: 'auto', 'aria-label': 'Token-Nummer' }), nrFeld = h('label', {}, 'Nummer ', nr);
+  const waehlbar = w => h('button', { type: 'button', class: 'tokenknopf', 'data-symbol': w || '', title: w ? Codebuch.token[w] : 'Kein Token', 'aria-label': w ? Codebuch.token[w] : 'Kein Token', onclick: () => { symbol = w; zeichne(); } }, w ? h('span', { class: 'token' }, scheibe(w)) : '–');
+  const gegner = Logik.GEGNERTOKEN.map(waehlbar), chars = Logik.TOKEN.filter(t => !Logik.GEGNERTOKEN.includes(t)).map(waehlbar), ohne = waehlbar(null);
+  const zeichne = () => { for (const k of [ohne, ...gegner, ...chars]) k.setAttribute('aria-pressed', String((symbol || '') === k.dataset.symbol)); nrFeld.hidden = !Logik.NUMMERIERT.includes(symbol); };
   zeichne();
-  return { el: h('fieldset', {}, h('legend', {}, 'Token auf der Battle Map'), h('div', { class: 'reihe' }, knoepfe, h('label', {}, 'Nummer ', nr))), lies: () => {
+  return { el: h('fieldset', {}, h('legend', {}, 'Token auf der Battle Map'), h('div', { class: 'tokenreihe' }, ohne, gegner), h('div', { class: 'tokenreihe' }, chars), nrFeld), lies: () => {
     const t = nr.value.trim(), n = Logik.zahl(t);
-    if (t && (n === null || n < 0 || n > 99)) { melde('Die Token-Nummer muss zwischen 0 und 99 liegen.', 'fehler'); nr.focus(); return undefined; }
+    if (!nrFeld.hidden && t && (n === null || n < 1 || n > 99)) { melde('Die Token-Nummer muss zwischen 1 und 99 liegen.', 'fehler'); nr.focus(); return undefined; }
     return symbol ? { symbol, nummer: n } : null;
   } };
 }
-Object.assign(UI, { token, tokenwahl });
+Object.assign(UI, { token, tokenwahl, zeichen, ausruestung, zustand, skala });
 })();
