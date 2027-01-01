@@ -152,3 +152,10 @@ Aus der Umsetzung:
 - [x] Eigenschaften für alle Rüstungsteile auswählbar, nicht nur für Schilde (z.B. Enterarmzeug mit Abfangen)
 - [x] Beispielchar nach Charakterbogen in der Char-DB (Finn Thorwald)
 - [ ] Regelfrage: RM bei RW 22. Katalog und Charakterbogen nennen 8, kaufmännisch gerundet sind es 7 (22/3 = 7,33)
+
+# Ideen für später (aus der README übernommen)
+
+- [ ] Angriffe über den Combat Manager auswürfeln: Waffe und Ziel wählen, optional Modifikatoren, dann Angriff, Verteidigung und Schaden
+- [ ] "Letzte Aktion wiederholen", z.B. "Angriff Waffe X auf Y (u. Z)"
+- [ ] Fähigkeiten oder Waffen deaktivieren (z.B. bei Entwaffnen oder "stumm" bei Zaubern mit Zauberspruch)
+- [ ] Gegnerfarben abgestuft nach Schwierigkeitsgrad
