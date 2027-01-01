@@ -1,0 +1,2535 @@
+From 122ac7b78a4c53e695377c6337c36bd008d7fdc3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 02:35:52 +0000
+Subject: [PATCH] Gemeinsame Datenbank, neue Tokens, Eigenschaften je Angriff,
+ Kurzlegende
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Fenster "Datenbank" mit Tabs für Chars, Waffen und Rüstung, sortierbare Tabellen
+- Import/Export: Gesamt-DB, einzelne DBs (JSON, CSV), einzelne Einträge (JSON)
+- docs/data/gesamt-db.json, wird aus den drei Einzeldateien erzeugt
+- 22 Tokens und 10 Waffensymbole als SVG, Nummern in römischen Ziffern
+- Waffeneigenschaften je Angriff, Auswahl mit [+] und [x]
+- Waffen und Rüstung aus Chars in die Datenbank übernehmen
+- Kurzlegende als fünftes Feld, neue Zustandsstufen, Doppelklick zum Bearbeiten
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HhZCsKTXeFLooRyWL7C45f
+---
+ .gitignore                       |   5 +
+ README.md                        |  38 ++-
+ docs/app.css                     |  22 +-
+ docs/data/char-db.json           |  33 +-
+ docs/data/gesamt-db.json         | 566 +++++++++++++++++++++++++++++++
+ docs/data/ruestung-db.json       |   2 +-
+ docs/data/sessions/beispiel.json |  55 +--
+ docs/data/waffen-db.json         |  82 +++--
+ docs/index.html                  |   5 +
+ docs/js/ausruestung.js           | 154 +++++----
+ docs/js/chardb.js                |  53 +--
+ docs/js/codebuch.js              |  12 +-
+ docs/js/csv.js                   |  72 ++++
+ docs/js/daten.js                 |  39 +++
+ docs/js/datenbank.js             |  69 ++++
+ docs/js/legende.js               |  39 +++
+ docs/js/logik.js                 |  85 +++--
+ docs/js/oberflaeche.js           |  25 +-
+ docs/js/sl.js                    |  22 +-
+ docs/js/spalten.js               |  16 +-
+ docs/js/spieler.js               |   7 +-
+ docs/js/stats.js                 |   4 +-
+ docs/js/token.js                 |  86 ++---
+ docs/js/vorgaben.js              |   2 +-
+ docs/js/zeichnungen.js           |  67 ++++
+ tests/logik.test.js              |  44 ++-
+ todo.md                          |  29 +-
+ werkzeuge/einbetten.js           |   4 +-
+ 28 files changed, 1293 insertions(+), 344 deletions(-)
+ create mode 100644 docs/data/gesamt-db.json
+ create mode 100644 docs/js/csv.js
+ create mode 100644 docs/js/daten.js
+ create mode 100644 docs/js/datenbank.js
+ create mode 100644 docs/js/legende.js
+ create mode 100644 docs/js/zeichnungen.js
+
+diff --git a/.gitignore b/.gitignore
+index 9b0929a..2d407b1 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -2,6 +2,11 @@
+ kampf_*.json
+ char_*.json
+ db_*.json
++waffe_*.json
++ruestungsteil_*.json
++# Exporte der Datenbanken, die Vorgaben in docs/data/ bleiben im Repo
++/*-db.json
++/*-db*.csv
+ # Session-Ordner: nur das Beispiel gehört ins Repo
+ docs/data/sessions/*
+ !docs/data/sessions/beispiel.json
+diff --git a/README.md b/README.md
+index 14c7617..e5b4e12 100644
+--- a/README.md
++++ b/README.md
+@@ -51,9 +51,21 @@ Der Ordner `docs/data/` enthält die Vorgaben. Er liegt in `docs/`, weil GitHub
+ 
+ - `char-db.json`, `waffen-db.json`, `ruestung-db.json`: werden beim ersten Start geladen.
+   Eigene Änderungen im Browser haben danach Vorrang und werden nicht überschrieben.
++- `gesamt-db.json`: enthält alle drei Datenbanken. Wird von `werkzeuge/einbetten.js` erzeugt, nicht von Hand ändern.
+ - `sessions/`: Vorschlag für den Session-Ordner. Im Repository liegt dort nur `beispiel.json`,
+   alles andere schließt `.gitignore` aus.
+ 
++Unter "Datenbank" gibt es die Tabs Chars, Waffen und Rüstung. "Importieren" erkennt selbst, was eine Datei enthält:
++
++| Inhalt | JSON | CSV |
++| --- | --- | --- |
++| Gesamt-DB | `gesamt-db.json` | - |
++| Char-DB, Waffen-DB, Rüstungs-DB | `char-db.json`, `waffen-db.json`, `ruestung-db.json` | `char-db.csv`, `waffen-db.csv`, `ruestung-db.csv` |
++| Einzelner Eintrag | `char_*.json`, `waffe_*.json`, `ruestungsteil_*.json` | - |
++
++Die Waffen-CSV hat eine Zeile je Angriff. In der Char-CSV stehen Waffen, Rüstung und Fertigkeiten als JSON in
++einer Zelle, weil ein Char davon beliebig viele haben kann.
++
+ In Chrome und Edge (am Computer) lässt sich unter "Laden" einmal ein Session-Ordner wählen. "Speichern" schreibt dann
+ direkt hinein und "Laden" listet seine Dateien auf. Andere Browser speichern per Download.
+ 
+@@ -129,9 +141,10 @@ Farben sind wählbar. Die Voreinstellung vermeidet Rot gegen Grün:
+ 
+ ### Tokens und Spalten
+ 
+-Jeder Eintrag kann ein Token (Symbol und Nummer) passend zur Figur auf der Battle Map haben. Gegner bekommen
+-nummerierte Standard-Tokens, deren große Ansicht (Maus darauf oder antippen) zusätzlich einen Totenkopf zeigt.
+-Die Zeichnungen in `docs/js/token.js` sind Platzhalter.
++Jeder Eintrag kann ein Token passend zur Figur auf der Battle Map haben. Gegner-Tokens sind hell auf dunkel,
++Charakter-Tokens dunkel auf hell. Ein Teil der Gegner-Tokens ist mit römischen Ziffern nummeriert.
++Die große Ansicht (Maus darauf oder antippen) zeigt bei einigen Tokens mehr Details, z.B. einen Schädel.
++Alle Zeichnungen stehen als SVG-Pfade in `docs/js/zeichnungen.js`.
+ Die Kopfzeile der Ini-Reihenfolge benennt die Spalten. Sie lassen sich ziehen oder mit den Pfeiltasten verschieben.
+ 
+ ### Ideen für später
+@@ -246,19 +259,22 @@ Anmerkungen:
+ - zeitabhängige Effekte
+ 
+ 
+-TP|GP-Skala: verlorene TP|GP in Prozent der maximalen TP|GP
+-(angezeigt werden immer die verbleibenden TP|GP)
+-- 0..25 % ("quasi unversehrt"), 
+-- 26..50 % ("leicht verletzt"|"leicht entmutigt"), 
+-- 51..75 % ("verletzt"|"entmutigt"), 
+-- 76..90 % ("schwer verletzt"|"schwer entmutigt"), 
+-- 91..99 % ("dem Tode nahe"|"der Verzweiflung nahe")
++TP|GP-Skala: übrige TP|GP in Prozent der maximalen TP|GP
++
++| übrig | TP | GP |
++| --- | --- | --- |
++| 90 bis 100 % | unversehrt | unversehrt |
++| 60 bis unter 90 % | leicht verletzt | leicht entmutigt |
++| 40 bis unter 60 % | verletzt | entmutigt |
++| 10 bis unter 40 % | schwer verletzt | schwer entmutigt |
++| unter 10 % | dem Tode nahe | der Verzweiflung nahe |
++| 0 | tot | kampfunfähig |
+ 
+ Ansicht für SC: Beschreibungstext
+ Ansicht für SL: Beschreibungstext (TP/TP-Max)|(GP/GP-Max)
+ 
+ z.B.: "leicht verletzt" für SC bzw. "leicht verletzt (76/125)" für SL
+-(76 von 125 TP übrig, also 49 Schaden = 39,2 %)
++(76 von 125 TP übrig = 60,8 %)
+ 
+ 
+ 
+diff --git a/docs/app.css b/docs/app.css
+index c1fb1a0..f08019c 100644
+--- a/docs/app.css
++++ b/docs/app.css
+@@ -37,13 +37,21 @@ kbd{font:inherit;font-size:.8rem;border:1px solid var(--rand);border-radius:4px;
+ .zeile.gewaehlt{border-top-color:var(--text);border-right-color:var(--text);border-bottom-color:var(--text)}
+ .zeile.besiegt .name,.zeile.besiegt .name input,.zeile.besiegt .zustand,.zeile.besiegt .iniwert{color:#8b96a3}.zeile.besiegt .name,.zeile.besiegt .name input{text-decoration:line-through}
+ .zeile.tot:not(.aktuell){background:transparent;border-top:2px dashed var(--rand);border-right:2px dashed var(--rand);border-bottom:2px dashed var(--rand)}.zeile.tot.gewaehlt{border-color:var(--text)}.zeile.tot .token,.zeile.tot .ausruestung,.zeile.tot .streifen{opacity:.4}
+-.legende{display:grid;gap:.15rem .5rem;padding:.1rem .4rem .2rem 15px;position:sticky;top:-.5rem;z-index:3;background:var(--tafel);margin:-.2rem 0 .2rem;border-right:2px solid transparent;font-size:.8rem}.legende button[data-s=token]{padding-left:0;overflow:visible}.erklaerung .quer{grid-column:1/-1}.legende button{background:none;border-color:transparent;padding:.05rem .2rem;color:var(--leise);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}.legende button[draggable]{cursor:grab}.legende button:hover{border-color:var(--rand)}
++.legende{display:grid;gap:.15rem .5rem;padding:.1rem .4rem .2rem 15px;position:sticky;top:-.5rem;z-index:3;background:var(--tafel);margin:-.2rem 0 .2rem;border-right:2px solid transparent;font-size:.8rem}.legende button[data-s=token]{padding-left:0;overflow:visible}.legende button{background:none;border-color:transparent;padding:.05rem .2rem;color:var(--leise);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}.legende button[draggable]{cursor:grab}.legende button:hover{border-color:var(--rand)}
+ .token{position:relative;display:inline-block;width:2.1rem;height:2.1rem;flex:none;vertical-align:middle;text-align:center}.token.leer{line-height:2.1rem}.token svg{width:100%;height:100%;display:block}.token b{position:absolute;right:-.35rem;bottom:-.2rem;min-width:1.05rem;padding:0 .2rem;border-radius:99px;background:#1a1009;color:#fff;border:1px solid #e3b97d;font-size:.72rem;line-height:1rem;text-align:center}
+-.holz{fill:#d9ab6c;stroke:#7a4e22;stroke-width:3}.ring{fill:none;stroke:#b07f42;stroke-width:1.5}.token path{stroke-linecap:round;stroke-linejoin:round}.z-l{fill:none;stroke:#2d1a0a;stroke-width:4.5}.z-f{fill:#2d1a0a;stroke:#2d1a0a;stroke-width:1}.z-w{fill:#d9ab6c}.z-r{fill:none;stroke:#d9ab6c;stroke-width:2}.z-r2{fill:none;stroke:#2d1a0a;stroke-width:2.5}.kopf-vorn .z-f{stroke:#d9ab6c;stroke-width:4;paint-order:stroke}
+-.token.gross{width:7.5rem;height:7.5rem}.token.gross b{font-size:1.5rem;line-height:2rem;min-width:2rem;right:0;bottom:0}.tokenblase{position:fixed;z-index:60;display:grid;justify-items:center;gap:.3rem;padding:.6rem;width:10rem;text-align:center;font-size:.85rem;background:#232b36;border:1px solid var(--rand);border-radius:10px;box-shadow:0 6px 20px #000a;pointer-events:none}.tokenknopf{padding:.15rem .3rem;min-width:2.8rem;min-height:2.6rem}
++.scheibe{--ink:#2d1a0a;--grund:#e2b878}.scheibe.gegner{--ink:#f1e3c6;--grund:#3a2415}.holz{fill:var(--grund);stroke:#8a5c2c;stroke-width:2.5}.scheibe path{stroke-linecap:round;stroke-linejoin:round}.z-f{fill:var(--ink)}.z-l,.z-L,.z-l2{fill:none;stroke:var(--ink);stroke-width:3}.z-L{stroke-width:4.5}.z-l2{stroke-width:2}.z-w{fill:var(--grund)}.z-r,.z-r1,.z-r3,.z-R{fill:none;stroke:var(--grund);stroke-width:1.5}.z-r1{stroke-width:.6}.z-r3{stroke-width:.9}.z-R{stroke-width:3}.z-o{fill:var(--ink);stroke:var(--grund);stroke-width:3;paint-order:stroke}
++.waffe{width:1.75rem;height:1.75rem;vertical-align:middle;flex:none}.waffe path{stroke-linejoin:round;stroke-linecap:round;stroke:#12161c;stroke-width:1.2}.w-m{fill:#cfd8e3}.w-h{fill:#b98a52}.w-k{fill:#9a6238}.w-s{fill:#98a1ab}.w-b{fill:#fff}.waffe .w-d{fill:none;stroke:#3a4350;stroke-width:1.6}.waffe .w-x{fill:none;stroke:#e8ecf1;stroke-width:1.3}.waffe .w-hl{fill:none;stroke:#b98a52;stroke-width:3.6}.waffe .w-hd{fill:none;stroke:#d9b27c;stroke-width:2.2}.waffe .w-kl{fill:none;stroke:#b57a4a;stroke-width:2.6}
++.token.gross{width:8.5rem;height:8.5rem}.token.gross b{font-size:1.5rem;line-height:2rem;min-width:2rem;right:0;bottom:0}.blase{position:fixed;z-index:60;display:grid;justify-items:center;gap:.3rem;padding:.6rem;max-width:27rem;text-align:center;font-size:.85rem;background:#232b36;border:1px solid var(--rand);border-radius:10px;box-shadow:0 6px 20px #000a;pointer-events:none}.tokenreihe{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.35rem}.tokenknopf{padding:.15rem .25rem;min-width:2.7rem;min-height:2.6rem}
++.waffenzeichen{display:inline-flex;vertical-align:middle}.waffegross .waffe{width:6rem;height:6rem}.skala{border-collapse:collapse;text-align:left}.skala td,.skala th{padding:.05rem .9rem .05rem 0;white-space:nowrap}.skala :is(td,th):last-child{padding-right:0}.skala th{color:var(--leise);font-weight:400}.skala td:first-child{text-align:right;font-variant-numeric:tabular-nums}
++.reiter{display:flex;gap:.2rem;border-bottom:2px solid var(--rand)}.reiter button{border:0;background:none;border-radius:6px 6px 0 0;padding:.35rem .9rem;color:var(--leise)}.reiter [aria-selected=true]{color:var(--text);font-weight:600;box-shadow:0 2px var(--akzent)}.dbkopf input[type=search]{flex:1 1 9rem}.exportmenue summary{border:1px solid var(--rand);background:#232b36;padding:.3rem .55rem;font-weight:400}
++.tabellenrahmen{overflow:auto;min-width:0}.datenbank .tabellenrahmen,.datenbank .dbliste{max-height:62dvh;min-height:12rem;overflow:auto}.datenbank .dbliste .zeile{margin-bottom:.15rem}
++.ausruestungstabelle{border-collapse:collapse;width:100%;font-size:.9rem}.ausruestungstabelle th{text-align:left;font-weight:400;color:var(--leise);font-size:.82rem;padding:.1rem .3rem;white-space:nowrap}.datenbank .ausruestungstabelle th{position:sticky;top:0;z-index:2;background:var(--tafel)}.ausruestungstabelle th button{background:none;border:0;padding:0;color:inherit}.ausruestungstabelle th[aria-sort] button{color:var(--akzent)}
++.ausruestungstabelle td{padding:0 .15rem;border-top:1px solid #2a323d;height:2rem}.ausruestungstabelle .folge td{border-top-color:transparent}.ausruestungstabelle tbody:hover{background:#20272f}.ausruestungstabelle input:not([type=checkbox]),.ausruestungstabelle select{background:transparent;border-color:transparent;padding:.1rem .25rem;width:100%;min-width:0}.ausruestungstabelle select{min-width:6.5rem}.ausruestungstabelle.waffen select[aria-label=Typ]{min-width:9.5rem}.datenbank .ausruestungstabelle.waffen select[aria-label=Typ]{min-width:12.5rem}.ausruestungstabelle option,.ausruestungstabelle optgroup{background:#232b36}.ausruestungstabelle input:hover,.ausruestungstabelle select:hover,.ausruestungstabelle input:focus,fieldset .ausruestungstabelle input:not([type=checkbox]){border-color:var(--rand);background:#151a21}
++.ausruestungstabelle input.zahl{width:4.2rem}.ausruestungstabelle input.breit{min-width:8.5rem}.ausruestungstabelle [data-k=aname]{min-width:5.5rem}.ausruestungstabelle [data-k=hinweis]{min-width:6rem}.ausruestungstabelle .mitte{text-align:center}.mitsymbol{display:flex;align-items:center;gap:.2rem}.ausruestungstabelle .waffe{width:1.5rem;height:1.5rem}.knoepfe{white-space:nowrap;text-align:right}.knoepfe button{padding:.05rem .35rem;font-size:.8rem;margin-left:.15rem}
++.eigenschaften{display:flex;align-items:center;gap:.2rem}.eigenschaften .eigenschaft{display:inline-flex;align-items:center;gap:.15rem;margin:0;padding:0 .2rem 0 .45rem;white-space:nowrap}.ausruestungstabelle .eigenschaften .xwert{width:2.1rem;padding:0 .15rem;text-align:center;border-color:var(--rand);background:#151a21}.weg{border:0;background:none;padding:0 .2rem;color:var(--leise);font-size:.75rem}.ausruestungstabelle select.dazu{appearance:none;width:1.5rem;min-width:1.5rem;padding:0 .4rem;text-align:center;border-color:var(--rand);border-radius:99px;cursor:pointer}
+ .ausruestung{display:flex;flex-wrap:wrap;gap:.1rem .25rem;align-items:center;min-width:0}.eigenschaft{display:inline-block;border:1px solid var(--rand);border-radius:99px;padding:0 .45rem;margin-right:.25rem;font-size:.8rem;cursor:help}
+-.gegenstand{display:grid;gap:.3rem;border-bottom:1px solid var(--rand);padding:.2rem 0 .5rem}.angriffe{display:grid;gap:.25rem;padding-left:1rem}.eigenschaftswahl{flex:1 1 12rem;font-size:.9rem}.eigenschaftswahl .xwert{width:3.2rem;flex:none!important;padding:.05rem .3rem}.eigenschaftswahl summary{cursor:pointer;color:var(--leise)}
+-.erklaerung{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.3rem 1rem}.erklaerung ul{list-style:none;padding:0}.erklaerung li{margin:.2rem 0}.farbfeld{display:inline-block;width:1rem;height:1rem;border-radius:4px;background:var(--farbe);vertical-align:-2px}
++.erklaerung{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.3rem 1rem}.erklaerung ul,.kurzlegende ul{list-style:none;padding:0}.erklaerung li,.kurzlegende li{display:flex;align-items:center;gap:.45rem;margin:.15rem 0}.erklaerung .symbol,.kurzlegende .symbol{flex:none;width:2.1rem;text-align:center}.farbfeld{display:inline-block;width:1rem;height:1rem;border-radius:4px;background:var(--farbe);vertical-align:-2px}
++.kurzlegende{display:flex;flex-wrap:wrap;gap:0 1.4rem;font-size:.88rem}.kurzlegende h4{margin:.35rem 0 .1rem}.kurzlegende .token{width:1.6rem;height:1.6rem}.kurzlegende .waffe{width:1.4rem;height:1.4rem}.kurzlegende .symbol{width:1.7rem}
+ .streifen{position:absolute;left:0;top:-2px;bottom:-2px;width:9px;border-radius:6px 0 0 6px;background:var(--farbe)}.zeile.verborgen .streifen{background:repeating-linear-gradient(var(--farbe) 0 6px,transparent 6px 10px)}
+ .zeile input{background:transparent;border-color:transparent;padding:.1rem .25rem}.zeile input:hover,.zeile input:focus,.dbliste input{border-color:var(--rand);background:#151a21}
+ .iniwert{font-weight:700;font-variant-numeric:tabular-nums}.zeile .name{display:flex;align-items:center;gap:.2rem;font-weight:600;min-width:0;overflow-wrap:anywhere}.zeile .name input{font-weight:600;min-width:0;flex:0 1 auto}
+@@ -59,10 +67,10 @@ kbd{font:inherit;font-size:.8rem;border:1px solid var(--rand);border-radius:4px;
+ .dran b{color:var(--akzent)}.fuss .dran{font-size:1.1rem;text-align:center}
+ .karte,.warten{max-width:26rem;margin:10vh auto;padding:1.5rem;background:var(--tafel);border:1px solid var(--rand);border-radius:12px;display:grid;gap:.8rem}.grosslink{display:grid;padding:.9rem 1rem;border:1px solid var(--rand);border-radius:8px;color:inherit;text-decoration:none;background:#232b36}.grosslink:hover{border-color:var(--akzent)}.grosslink span{color:var(--leise)}
+ .feld{display:grid;gap:.15rem;font-size:.9rem}.feld>span{color:var(--leise)}.reihe>.feld:not(:has(.kurz)):not(:has([type=color])){flex:1 1 9rem}
+-dialog{color:inherit;background:var(--tafel);border:1px solid var(--rand);border-radius:12px;width:min(46rem,96vw);max-height:92dvh;padding:1rem;overflow:auto}dialog.breit{width:min(64rem,96vw)}dialog::backdrop{background:#000a}
++dialog{color:inherit;background:var(--tafel);border:1px solid var(--rand);border-radius:12px;width:min(46rem,96vw);max-height:92dvh;padding:1rem;overflow:auto}dialog.breit{width:min(76rem,97vw)}dialog::backdrop{background:#000a}
+ .dialoginhalt{display:grid;gap:.7rem}.dialogfuss{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1rem}
+ fieldset{border:1px solid var(--rand);border-radius:8px;margin:0;padding:.4rem .6rem .6rem;min-width:0}legend{color:var(--leise);font-size:.9rem}.haken{display:inline-flex;gap:.3rem;align-items:center;margin-right:.9rem}
+ .listeneditor{display:grid;gap:.3rem;margin-bottom:.4rem}.listeneditor .reihe{flex-wrap:nowrap}.listeneditor input:not(.kurz){flex:1;min-width:0}
+ .meldung{white-space:pre-line}#meldungen{position:fixed;right:1rem;bottom:4rem;display:grid;gap:.4rem;z-index:50;max-width:24rem}.meldung{background:#2c3644;border:1px solid var(--rand);border-left:4px solid #a5dbff;border-radius:8px;padding:.5rem .8rem;box-shadow:0 4px 16px #0008}.meldung.fehler{border-left-color:#f0862a}
+-@media(max-width:1000px){.sl{height:auto;min-height:100dvh}.raster{display:flex;flex-direction:column;gap:.5rem}.griff{display:none}.klappfeld{flex:none;max-height:60vh}.wachse{flex:none}.sl .ini .zeile,.sl .legende{display:flex;flex-wrap:wrap}.sl .ini .zeile .name{flex:1 1 10rem}.sl .ini .zeile .iniwert{width:3.6rem}.sl .ini .zeile .sicht{width:8rem}.zeile .marken{flex-basis:100%}.sl .fuss{position:sticky;bottom:0;background:var(--grund);padding:.4rem 0}}
++@media(max-width:1000px){.sl{height:auto;min-height:100dvh}.raster{display:flex;flex-direction:column;gap:.5rem}.griff{display:none}.klappfeld{flex:none;max-height:60vh}.wachse{flex:none}.sl .ini .zeile,.sl .legende{display:flex;flex-wrap:wrap}.sl .ini .zeile .name{flex:1 1 10rem}.sl .ini .zeile .iniwert{width:3.6rem}.sl .ini .zeile .sicht{width:8rem}.zeile .marken{flex-basis:100%}.dbkopf .reiter{flex-basis:100%}.sl .fuss{position:sticky;bottom:0;background:var(--grund);padding:.4rem 0}}
+ @media(max-width:700px){.spieler{height:auto;min-height:100dvh}.spielerraster{display:flex;flex-direction:column}.spieler .kopf{font-size:1.1rem;gap:.7rem}.ini.gross{font-size:1.1rem}.statstafel,.regeltafel{max-height:none}.logtafel{flex:none}.logbox{max-height:45vh}.spieler .ini .zeile,.spieler .legende{display:flex;flex-wrap:wrap}.spieler .ini .zeile .name{flex:1 1 7rem}.spieler .ini .zeile .zustand{flex:0 1 auto}.spieler .ini .zeile .iniwert{margin-left:auto}.spieler .ini .zeile{padding-right:2.3rem}.spieler .ini .statsknopf{position:absolute;right:.4rem;top:.5rem}.listeneditor .reihe{flex-wrap:wrap}.dbliste .zeile{grid-template-columns:1fr}}
+diff --git a/docs/data/char-db.json b/docs/data/char-db.json
+index 513eb7b..48d7896 100644
+--- a/docs/data/char-db.json
++++ b/docs/data/char-db.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 3,
++  "schemaVersion": 4,
+   "art": "char-db",
+   "chars": [
+     {
+@@ -23,10 +23,10 @@
+             {
+               "name": "",
+               "wert": 55,
+-              "schaden": "5W10"
++              "schaden": "5W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         },
+         {
+@@ -36,10 +36,10 @@
+             {
+               "name": "",
+               "wert": 45,
+-              "schaden": "3W10"
++              "schaden": "3W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         }
+       ],
+@@ -85,10 +85,10 @@
+             {
+               "name": "",
+               "wert": 60,
+-              "schaden": "4W10"
++              "schaden": "4W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         }
+       ],
+@@ -119,7 +119,7 @@
+         "Mystische Kreaturen"
+       ],
+       "token": {
+-        "symbol": "totenkopf",
++        "symbol": "schaedel",
+         "nummer": null
+       },
+       "tpMax": 80,
+@@ -144,7 +144,7 @@
+         "Magiewirker"
+       ],
+       "token": {
+-        "symbol": "stern",
++        "symbol": "hexenhut",
+         "nummer": null
+       },
+       "tpMax": 100,
+@@ -153,15 +153,15 @@
+       "waffen": [
+         {
+           "name": "Kampfstab",
+-          "kategorie": "nahkampf",
++          "kategorie": "stangen",
+           "angriffe": [
+             {
+               "name": "",
+               "wert": 40,
+-              "schaden": "3W10"
++              "schaden": "3W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         }
+       ],
+@@ -198,7 +198,7 @@
+         "Kämpfer:innen (Nah)"
+       ],
+       "token": {
+-        "symbol": "speere",
++        "symbol": "schild",
+         "nummer": null
+       },
+       "tpMax": 110,
+@@ -212,15 +212,16 @@
+             {
+               "name": "Stoß",
+               "wert": 60,
+-              "schaden": "4W10"
++              "schaden": "4W10",
++              "eigenschaften": []
+             },
+             {
+               "name": "Wurf",
+               "wert": 50,
+-              "schaden": "5W10"
++              "schaden": "5W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         }
+       ],
+diff --git a/docs/data/gesamt-db.json b/docs/data/gesamt-db.json
+new file mode 100644
+index 0000000..a241003
+--- /dev/null
++++ b/docs/data/gesamt-db.json
+@@ -0,0 +1,566 @@
++{
++  "schemaVersion": 4,
++  "art": "gesamt-db",
++  "char-db": {
++    "schemaVersion": 4,
++    "art": "char-db",
++    "chars": [
++      {
++        "id": "x000000000001",
++        "name": "Wachmann",
++        "gruppe": "gegner",
++        "kategorien": [
++          "Kämpfer:innen (Fern)"
++        ],
++        "token": {
++          "symbol": "pfeile",
++          "nummer": null
++        },
++        "tpMax": 125,
++        "handeln": 40,
++        "waffen": [
++          {
++            "name": "Kurzbogen",
++            "kategorie": "bogen",
++            "angriffe": [
++              {
++                "name": "",
++                "wert": 55,
++                "schaden": "5W10",
++                "eigenschaften": []
++              }
++            ],
++            "hinweis": ""
++          },
++          {
++            "name": "Dolch",
++            "kategorie": "klingen",
++            "angriffe": [
++              {
++                "name": "",
++                "wert": 45,
++                "schaden": "3W10",
++                "eigenschaften": []
++              }
++            ],
++            "hinweis": ""
++          }
++        ],
++        "ruestung": [
++          {
++            "name": "Eisenhelm",
++            "slot": "kopf",
++            "rw": 4,
++            "meisterhaft": false,
++            "eigenschaften": [],
++            "hinweis": ""
++          },
++          {
++            "name": "Kettenhemd",
++            "slot": "rumpf",
++            "rw": 9,
++            "meisterhaft": false,
++            "eigenschaften": [],
++            "hinweis": ""
++          }
++        ],
++        "faehigkeiten": [],
++        "notiz": "Beispielwerte"
++      },
++      {
++        "id": "x000000000002",
++        "name": "Dieb",
++        "gruppe": "gegner",
++        "kategorien": [
++          "Heimliche"
++        ],
++        "token": {
++          "symbol": "schwerter",
++          "nummer": null
++        },
++        "tpMax": 90,
++        "handeln": 50,
++        "waffen": [
++          {
++            "name": "Kleine Armbrust",
++            "kategorie": "armbrust",
++            "angriffe": [
++              {
++                "name": "",
++                "wert": 60,
++                "schaden": "4W10",
++                "eigenschaften": []
++              }
++            ],
++            "hinweis": ""
++          }
++        ],
++        "ruestung": [
++          {
++            "name": "Lederwams",
++            "slot": "rumpf",
++            "rw": 5,
++            "meisterhaft": false,
++            "eigenschaften": [],
++            "hinweis": ""
++          }
++        ],
++        "faehigkeiten": [
++          {
++            "name": "Schleichen",
++            "wert": 65,
++            "hinweis": ""
++          }
++        ],
++        "notiz": "Beispielwerte"
++      },
++      {
++        "id": "x000000000003",
++        "name": "Schattenwesen",
++        "gruppe": "gegner",
++        "kategorien": [
++          "Mystische Kreaturen"
++        ],
++        "token": {
++          "symbol": "schaedel",
++          "nummer": null
++        },
++        "tpMax": 80,
++        "handeln": 45,
++        "waffen": [],
++        "ruestung": [],
++        "faehigkeiten": [
++          {
++            "name": "Dunkelheit",
++            "wert": 60,
++            "hinweis": "4 R, Fläche"
++          }
++        ],
++        "notiz": "Beispielwerte"
++      },
++      {
++        "id": "x000000000004",
++        "name": "Magierin",
++        "gruppe": "sc",
++        "kategorien": [
++          "SC",
++          "Magiewirker"
++        ],
++        "token": {
++          "symbol": "hexenhut",
++          "nummer": null
++        },
++        "tpMax": 100,
++        "gpMax": 100,
++        "handeln": 35,
++        "waffen": [
++          {
++            "name": "Kampfstab",
++            "kategorie": "stangen",
++            "angriffe": [
++              {
++                "name": "",
++                "wert": 40,
++                "schaden": "3W10",
++                "eigenschaften": []
++              }
++            ],
++            "hinweis": ""
++          }
++        ],
++        "ruestung": [
++          {
++            "name": "Reisemantel",
++            "slot": "mantel",
++            "rw": 1,
++            "meisterhaft": false,
++            "eigenschaften": [],
++            "hinweis": ""
++          }
++        ],
++        "faehigkeiten": [
++          {
++            "name": "Solmarrs",
++            "wert": 60,
++            "hinweis": ""
++          },
++          {
++            "name": "Magierrüstung",
++            "wert": null,
++            "hinweis": "10 R"
++          }
++        ],
++        "notiz": "Beispielwerte"
++      },
++      {
++        "id": "x000000000005",
++        "name": "Speerträgerin",
++        "gruppe": "verbuendet",
++        "kategorien": [
++          "NSC",
++          "Kämpfer:innen (Nah)"
++        ],
++        "token": {
++          "symbol": "schild",
++          "nummer": null
++        },
++        "tpMax": 110,
++        "gpMax": 80,
++        "handeln": 45,
++        "waffen": [
++          {
++            "name": "Wurfspeer",
++            "kategorie": "hybrid",
++            "angriffe": [
++              {
++                "name": "Stoß",
++                "wert": 60,
++                "schaden": "4W10",
++                "eigenschaften": []
++              },
++              {
++                "name": "Wurf",
++                "wert": 50,
++                "schaden": "5W10",
++                "eigenschaften": []
++              }
++            ],
++            "hinweis": ""
++          }
++        ],
++        "ruestung": [
++          {
++            "name": "Lederkappe",
++            "slot": "kopf",
++            "rw": 2,
++            "meisterhaft": false,
++            "eigenschaften": [],
++            "hinweis": ""
++          },
++          {
++            "name": "Lederwams",
++            "slot": "rumpf",
++            "rw": 5,
++            "meisterhaft": false,
++            "eigenschaften": [],
++            "hinweis": ""
++          },
++          {
++            "name": "Rundschild",
++            "slot": "schild",
++            "rw": 6,
++            "meisterhaft": false,
++            "eigenschaften": [],
++            "hinweis": ""
++          }
++        ],
++        "faehigkeiten": [
++          {
++            "name": "Einschüchtern",
++            "wert": 40,
++            "hinweis": ""
++          }
++        ],
++        "notiz": "Beispielwerte"
++      }
++    ]
++  },
++  "waffen-db": {
++    "schemaVersion": 4,
++    "art": "waffen-db",
++    "waffen": [
++      {
++        "name": "Dolch",
++        "kategorie": "klingen",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "3W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Langschwert",
++        "kategorie": "klingen",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "5W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Streitaxt",
++        "kategorie": "aexte",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "6W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Kampfaxt",
++        "kategorie": "hybrid",
++        "angriffe": [
++          {
++            "name": "Axtblatt",
++            "wert": null,
++            "schaden": "5W10",
++            "eigenschaften": [
++              "Flink 5"
++            ]
++          },
++          {
++            "name": "Dorn",
++            "wert": null,
++            "schaden": "4W10",
++            "eigenschaften": [
++              "Rüstungsbrechend 20"
++            ]
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Kriegshammer",
++        "kategorie": "aexte",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "5W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Speer",
++        "kategorie": "stangen",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "5W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Hellebarde",
++        "kategorie": "stangen",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "6W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Wurfspeer",
++        "kategorie": "hybrid",
++        "angriffe": [
++          {
++            "name": "Stoß",
++            "wert": null,
++            "schaden": "4W10",
++            "eigenschaften": []
++          },
++          {
++            "name": "Wurf",
++            "wert": null,
++            "schaden": "5W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Kampfstab",
++        "kategorie": "stangen",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "3W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Kleine Armbrust",
++        "kategorie": "armbrust",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "4W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Kurzbogen",
++        "kategorie": "bogen",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "5W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Schleuder",
++        "kategorie": "schleuder",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "3W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Steinschlosspistole",
++        "kategorie": "schuss",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "6W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      },
++      {
++        "name": "Wurfmesser",
++        "kategorie": "fernkampf",
++        "angriffe": [
++          {
++            "name": "",
++            "wert": null,
++            "schaden": "2W10",
++            "eigenschaften": []
++          }
++        ],
++        "hinweis": ""
++      }
++    ]
++  },
++  "ruestung-db": {
++    "schemaVersion": 4,
++    "art": "ruestung-db",
++    "ruestung": [
++      {
++        "name": "Lederkappe",
++        "slot": "kopf",
++        "rw": 2,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Eisenhelm",
++        "slot": "kopf",
++        "rw": 4,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Lederwams",
++        "slot": "rumpf",
++        "rw": 5,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Kettenhemd",
++        "slot": "rumpf",
++        "rw": 9,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Plattenharnisch",
++        "slot": "rumpf",
++        "rw": 14,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Meisterhafter Harnisch",
++        "slot": "rumpf",
++        "rw": 14,
++        "meisterhaft": true,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Armschienen",
++        "slot": "arme",
++        "rw": 3,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Beinschienen",
++        "slot": "beine",
++        "rw": 3,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Reisemantel",
++        "slot": "mantel",
++        "rw": 1,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Rundschild",
++        "slot": "schild",
++        "rw": 6,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      },
++      {
++        "name": "Turmschild",
++        "slot": "schild",
++        "rw": 10,
++        "meisterhaft": false,
++        "eigenschaften": [],
++        "hinweis": ""
++      }
++    ]
++  }
++}
+diff --git a/docs/data/ruestung-db.json b/docs/data/ruestung-db.json
+index da7513a..a0e7ffb 100644
+--- a/docs/data/ruestung-db.json
++++ b/docs/data/ruestung-db.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 3,
++  "schemaVersion": 4,
+   "art": "ruestung-db",
+   "ruestung": [
+     {
+diff --git a/docs/data/sessions/beispiel.json b/docs/data/sessions/beispiel.json
+index fb6b934..b1d2401 100644
+--- a/docs/data/sessions/beispiel.json
++++ b/docs/data/sessions/beispiel.json
+@@ -1,9 +1,9 @@
+ {
+-  "schemaVersion": 3,
++  "schemaVersion": 4,
+   "art": "kampf",
+   "name": "Beispielkampf",
+   "runde": 1,
+-  "amZug": "xe4c468721e5f",
++  "amZug": "x71d043c4090c",
+   "farben": {
+     "sc": "#3f7fe0",
+     "verbuendet": "#a5dbff",
+@@ -12,7 +12,7 @@
+   "spielerEintraege": true,
+   "kaempfer": [
+     {
+-      "id": "xd2ebb9f30a0d",
++      "id": "x888a20d88654",
+       "name": "Magierin",
+       "gruppe": "sc",
+       "kategorien": [
+@@ -20,21 +20,21 @@
+         "Magiewirker"
+       ],
+       "token": {
+-        "symbol": "stern",
++        "symbol": "hexenhut",
+         "nummer": null
+       },
+       "waffen": [
+         {
+           "name": "Kampfstab",
+-          "kategorie": "nahkampf",
++          "kategorie": "stangen",
+           "angriffe": [
+             {
+               "name": "",
+               "wert": 40,
+-              "schaden": "3W10"
++              "schaden": "3W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         }
+       ],
+@@ -85,7 +85,7 @@
+       }
+     },
+     {
+-      "id": "xd73906536853",
++      "id": "x8ee66bd61026",
+       "name": "Speerträgerin",
+       "gruppe": "verbuendet",
+       "kategorien": [
+@@ -93,8 +93,8 @@
+         "Kämpfer:innen (Nah)"
+       ],
+       "token": {
+-        "symbol": "speere",
+-        "nummer": 1
++        "symbol": "schild",
++        "nummer": null
+       },
+       "waffen": [
+         {
+@@ -104,15 +104,16 @@
+             {
+               "name": "Stoß",
+               "wert": 60,
+-              "schaden": "4W10"
++              "schaden": "4W10",
++              "eigenschaften": []
+             },
+             {
+               "name": "Wurf",
+               "wert": 50,
+-              "schaden": "5W10"
++              "schaden": "5W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         }
+       ],
+@@ -174,7 +175,7 @@
+       }
+     },
+     {
+-      "id": "x916fb41a63c5",
++      "id": "xc99d43aded1c",
+       "name": "Wachmann 1",
+       "gruppe": "gegner",
+       "kategorien": [
+@@ -192,10 +193,10 @@
+             {
+               "name": "",
+               "wert": 55,
+-              "schaden": "5W10"
++              "schaden": "5W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         },
+         {
+@@ -205,10 +206,10 @@
+             {
+               "name": "",
+               "wert": 45,
+-              "schaden": "3W10"
++              "schaden": "3W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         }
+       ],
+@@ -256,7 +257,7 @@
+       }
+     },
+     {
+-      "id": "x4f52782967c2",
++      "id": "x834d5452a26b",
+       "name": "Wachmann 2",
+       "gruppe": "gegner",
+       "kategorien": [
+@@ -274,10 +275,10 @@
+             {
+               "name": "",
+               "wert": 55,
+-              "schaden": "5W10"
++              "schaden": "5W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         },
+         {
+@@ -287,10 +288,10 @@
+             {
+               "name": "",
+               "wert": 45,
+-              "schaden": "3W10"
++              "schaden": "3W10",
++              "eigenschaften": []
+             }
+           ],
+-          "eigenschaften": [],
+           "hinweis": ""
+         }
+       ],
+@@ -338,15 +339,15 @@
+       }
+     },
+     {
+-      "id": "xe4c468721e5f",
++      "id": "x71d043c4090c",
+       "name": "Schattenwesen",
+       "gruppe": "gegner",
+       "kategorien": [
+         "Mystische Kreaturen"
+       ],
+       "token": {
+-        "symbol": "totenkopf",
+-        "nummer": 1
++        "symbol": "schaedel",
++        "nummer": null
+       },
+       "waffen": [],
+       "faehigkeiten": [
+@@ -382,7 +383,7 @@
+       }
+     },
+     {
+-      "id": "x896b03876829",
++      "id": "x7afe89cfe2d2",
+       "name": "Nebel zieht auf",
+       "gruppe": "gegner",
+       "kategorien": [],
+diff --git a/docs/data/waffen-db.json b/docs/data/waffen-db.json
+index 717f610..983241c 100644
+--- a/docs/data/waffen-db.json
++++ b/docs/data/waffen-db.json
+@@ -1,5 +1,5 @@
+ {
+-  "schemaVersion": 3,
++  "schemaVersion": 4,
+   "art": "waffen-db",
+   "waffen": [
+     {
+@@ -9,10 +9,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "3W10"
++          "schaden": "3W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -22,10 +22,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "5W10"
++          "schaden": "5W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -35,10 +35,33 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "6W10"
++          "schaden": "6W10",
++          "eigenschaften": []
++        }
++      ],
++      "hinweis": ""
++    },
++    {
++      "name": "Kampfaxt",
++      "kategorie": "hybrid",
++      "angriffe": [
++        {
++          "name": "Axtblatt",
++          "wert": null,
++          "schaden": "5W10",
++          "eigenschaften": [
++            "Flink 5"
++          ]
++        },
++        {
++          "name": "Dorn",
++          "wert": null,
++          "schaden": "4W10",
++          "eigenschaften": [
++            "Rüstungsbrechend 20"
++          ]
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -48,10 +71,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "5W10"
++          "schaden": "5W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -61,10 +84,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "5W10"
++          "schaden": "5W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -74,10 +97,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "6W10"
++          "schaden": "6W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -87,28 +110,29 @@
+         {
+           "name": "Stoß",
+           "wert": null,
+-          "schaden": "4W10"
++          "schaden": "4W10",
++          "eigenschaften": []
+         },
+         {
+           "name": "Wurf",
+           "wert": null,
+-          "schaden": "5W10"
++          "schaden": "5W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+       "name": "Kampfstab",
+-      "kategorie": "nahkampf",
++      "kategorie": "stangen",
+       "angriffe": [
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "3W10"
++          "schaden": "3W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -118,10 +142,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "4W10"
++          "schaden": "4W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -131,10 +155,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "5W10"
++          "schaden": "5W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -144,10 +168,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "3W10"
++          "schaden": "3W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -157,10 +181,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "6W10"
++          "schaden": "6W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     },
+     {
+@@ -170,10 +194,10 @@
+         {
+           "name": "",
+           "wert": null,
+-          "schaden": "2W10"
++          "schaden": "2W10",
++          "eigenschaften": []
+         }
+       ],
+-      "eigenschaften": [],
+       "hinweis": ""
+     }
+   ]
+diff --git a/docs/index.html b/docs/index.html
+index 070e758..6af989d 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -22,12 +22,17 @@
+ <script src="js/mqtt.js"></script>
+ <script src="js/netz.js"></script>
+ <script src="js/oberflaeche.js"></script>
++<script src="js/zeichnungen.js"></script>
+ <script src="js/token.js"></script>
++<script src="js/legende.js"></script>
+ <script src="js/spalten.js"></script>
+ <script src="js/stats.js"></script>
+ <script src="js/spieler.js"></script>
++<script src="js/csv.js"></script>
++<script src="js/daten.js"></script>
+ <script src="js/ausruestung.js"></script>
+ <script src="js/chardb.js"></script>
++<script src="js/datenbank.js"></script>
+ <script src="js/ablage.js"></script>
+ <script src="js/sl.js"></script>
+ <script src="js/start.js"></script>
+diff --git a/docs/js/ausruestung.js b/docs/js/ausruestung.js
+index 80e9462..ac647df 100644
+--- a/docs/js/ausruestung.js
++++ b/docs/js/ausruestung.js
+@@ -1,79 +1,97 @@
+-/* Waffen und Rüstung: Editoren für das Char-Formular und eigene Datenbanken. Vorgeladen wird aus docs/data/. */
++/* Waffen und Rüstung als Tabelle: eine Zeile je Angriff bzw. Rüstungsteil. Genutzt im Char-Formular und in der Datenbank. */
+ (function () {
+ 'use strict';
+-const { h, knopf, auswahl, dialog, melde } = UI;
++const { h, knopf, auswahl } = UI;
+ const ARTEN = {
+-  waffen: { art: 'waffen-db', titel: 'Waffen', datei: 'waffen-db.json', gruppe: 'kategorie', gruppen: Object.fromEntries(Object.entries(Codebuch.waffenkategorien).map(([k, w]) => [k, w.lang])), norm: Logik.normWaffe },
+-  ruestung: { art: 'ruestung-db', titel: 'Rüstung', datei: 'ruestung-db.json', gruppe: 'slot', gruppen: Codebuch.slots, norm: Logik.normRuestung },
++  waffen: { titel: 'Waffe', gruppe: 'kategorie', gruppen: Object.fromEntries(Object.entries(Codebuch.waffenkategorien).map(([k, w]) => [k, w.lang])), norm: Logik.normWaffe,
++    spalten: [['name', 'Waffe'], ['kategorie', 'Typ'], ['aname', 'Angriff'], ['wert', 'AW'], ['schaden', 'Schaden'], ['eigenschaften', 'Eigenschaften'], ['hinweis', 'Anmerkung']] },
++  ruestung: { titel: 'Rüstungsteil', gruppe: 'slot', gruppen: Codebuch.slots, norm: Logik.normRuestung,
++    spalten: [['name', 'Rüstungsteil'], ['slot', 'Slot'], ['rw', 'RW'], ['meisterhaft', 'meisterhaft'], ['eigenschaften', 'Eigenschaften'], ['hinweis', 'Anmerkung']] },
+ };
+-function lies(was) {
+-  const a = ARTEN[was], roh = UI.speicher.lies(was);
+-  try { if (roh) return Logik.normAusruestungDb(roh, a.art)[was]; } catch (e) { melde(e.message, 'fehler'); }
+-  return Logik.normAusruestungDb(VORGABEN[was], a.art)[was];
+-}
+-const sichere = (was, liste) => UI.speicher.schreib(was, Logik.normAusruestungDb(liste, ARTEN[was].art));
++const neuerAngriff = () => ({ name: '', wert: null, schaden: '', eigenschaften: [] });
++/* Mittlerer Schaden, damit 5W6 vor 3W10+20 einsortiert wird */
++const mittel = t => { const m = String(t).match(/^\s*(\d*)\s*[wd]\s*(\d+)\s*([+-]\s*\d+)?/i); return m ? Number(m[1] || 1) * (Number(m[2]) + 1) / 2 + Number((m[3] || '0').replace(/\s/g, '')) : Logik.zahl(t); };
++const SORTWERT = {
++  name: e => e.name.toLowerCase(), hinweis: e => e.hinweis.toLowerCase(), kategorie: (e, a) => a.gruppen[e.kategorie] || null, slot: (e, a) => a.gruppen[e.slot] || null, rw: e => Logik.zahl(e.rw), meisterhaft: e => (e.meisterhaft ? 0 : 1),
++  aname: e => e.angriffe.map(x => x.name.toLowerCase()).find(Boolean) || null, wert: e => max(e.angriffe.map(x => Logik.zahl(x.wert))), schaden: e => max(e.angriffe.map(x => mittel(x.schaden))),
++  eigenschaften: e => [e, ...(e.angriffe || [])].flatMap(x => x.eigenschaften || []).map(x => x.toLowerCase()).sort()[0] || null,
++};
++const max = l => { const z = l.filter(x => x !== null); return z.length ? Math.max(...z) : null; };
+ 
+-const eingabe = (k, t, wert, attr = {}) => h('input', { 'aria-label': t, placeholder: t, value: wert ?? '', 'data-k': k, ...attr });
+-const wertVon = (el, k) => el.querySelector('[data-k=' + k + ']').value.trim();
+-function eigenschaftswahl(gewaehlt) {
+-  const an = new Map(gewaehlt.map(e => { const x = Codebuch.eigenschaft(e); return [x.name, x.wert]; }));
+-  const kopf = h('summary', {});
+-  const zeilen = [...new Set([...Object.keys(Codebuch.eigenschaften), ...an.keys()])].map(name => {
+-    const r = Codebuch.eigenschaften[name] || {}, haken = h('input', { type: 'checkbox', checked: an.has(name), onchange: () => { zeichne(); if (x && haken.checked) x.focus(); } });
+-    const x = r.x && h('input', { class: 'xwert', inputmode: 'numeric', maxlength: 3, placeholder: 'X', value: an.get(name) || '', 'aria-label': name + ' X', oninput: () => { x.value = x.value.replace(/\D/g, ''); if (x.value) haken.checked = true; zeichne(); } });
+-    return { el: h('span', { class: 'haken', title: r.text || null }, h('label', { class: 'haken' }, haken, name), x), wert: () => haken.checked && (x && x.value ? name + ' ' + Number(x.value) : name) };
+-  });
+-  const lies = () => zeilen.map(z => z.wert()).filter(Boolean), zeichne = () => { kopf.textContent = 'Eigenschaften: ' + (lies().join(', ') || 'keine'); };
++/* Eigenschaften als Marken: [+] öffnet die Auswahl, Felder nur für Eigenschaften mit Stärke X */
++function eigenschaften(o, geaendert) {
++  const el = h('span', { class: 'eigenschaften' });
++  const setze = (neu, fokus) => { o.eigenschaften = neu; zeichne(); geaendert(); const f = el.querySelector(fokus); if (f) f.focus(); };
++  function zeichne() {
++    const da = o.eigenschaften.map(Codebuch.eigenschaft), frei = Object.keys(Codebuch.eigenschaften).filter(n => !da.some(d => d.name === n));
++    el.replaceChildren(...da.map((d, i) => h('span', { class: 'eigenschaft', title: d.text || null }, d.name,
++      (Codebuch.eigenschaften[d.name] || {}).x && h('input', { class: 'xwert', inputmode: 'numeric', maxlength: 3, placeholder: 'X', value: d.wert, 'aria-label': d.name + ' X', oninput: e => { e.target.value = e.target.value.replace(/\D/g, ''); o.eigenschaften[i] = d.name + (e.target.value ? ' ' + Number(e.target.value) : ''); }, onchange: geaendert }),
++      h('button', { type: 'button', class: 'weg', 'aria-label': d.name + ' entfernen', onclick: () => setze(o.eigenschaften.filter((_, j) => j !== i), '.dazu') }, '✕'))),
++      frei.length ? h('select', { class: 'dazu', title: 'Eigenschaft hinzufügen', 'aria-label': 'Eigenschaft hinzufügen', onchange: e => setze([...o.eigenschaften, e.target.value], '.eigenschaft:last-of-type .xwert') }, h('option', { value: '' }, '+'), frei.map(n => h('option', { value: n, title: Codebuch.eigenschaften[n].text }, n))) : '');
++  }
+   zeichne();
+-  return { el: h('details', { class: 'eigenschaftswahl' }, kopf, zeilen.map(z => z.el)), lies };
++  return el;
+ }
+-function angriffszeile(a, weg) {
+-  const z = h('div', { class: 'reihe angriff' }, eingabe('aname', 'Angriff, z.B. Wurf (optional)', a.name), eingabe('wert', 'AW', a.wert, { class: 'kurz', inputmode: 'numeric' }), eingabe('schaden', 'Schaden', a.schaden, { class: 'kurz', title: 'z.B. 5W10' }), knopf('✕', () => weg(z), { class: 'klein', 'aria-label': 'Angriff entfernen' }));
+-  return z;
+-}
+-function eintrag(was, e, entfernt) {
+-  const a = ARTEN[was], eig = eigenschaftswahl(e.eigenschaften);
+-  const gruppe = auswahl([['', was === 'waffen' ? 'Kategorie …' : 'Slot …'], ...Object.entries(a.gruppen)], e[a.gruppe] || '', { 'aria-label': was === 'waffen' ? 'Kategorie' : 'Slot' });
+-  const name = eingabe('name', was === 'waffen' ? 'Waffe' : 'Rüstungsteil', e.name, { maxlength: 80 }), hinweis = eingabe('hinweis', 'Anmerkung', e.hinweis);
+-  const weg = knopf('✕', () => { el.remove(); entfernt(); }, { class: 'klein', 'aria-label': 'Entfernen' });
+-  let el, daten;
+-  if (was === 'waffen') {
+-    const an = h('div', { class: 'angriffe' }), dazu = x => an.append(angriffszeile(x, z => z.remove()));
+-    (e.angriffe.length ? e.angriffe : [{}]).forEach(dazu);
+-    el = h('div', { class: 'gegenstand' }, h('div', { class: 'reihe' }, name, gruppe, hinweis, weg), an, h('div', { class: 'reihe' }, knopf('+ Angriff', () => { dazu({}); an.lastChild.querySelector('input').focus(); }, { class: 'klein', title: 'Weiterer AW und Schaden, z.B. Stoß und Wurf' }), eig.el));
+-    daten = () => ({ angriffe: [...an.children].map(z => ({ name: wertVon(z, 'aname'), wert: wertVon(z, 'wert'), schaden: wertVon(z, 'schaden') })) });
+-  } else {
+-    const rw = eingabe('rw', 'RW', e.rw, { class: 'kurz', inputmode: 'numeric' }), m = h('input', { type: 'checkbox', checked: e.meisterhaft });
+-    el = h('div', { class: 'gegenstand' }, h('div', { class: 'reihe' }, gruppe, name, rw, h('label', { class: 'haken' }, m, 'meisterhaft'), weg), h('div', { class: 'reihe' }, eig.el, hinweis));
+-    daten = () => ({ rw: rw.value.trim(), meisterhaft: m.checked });
+-    // Eigenschaften gibt es nur für Schilde
+-    const nurSchild = () => { eig.el.hidden = gruppe.value !== 'schild' && !eig.lies().length; };
+-    gruppe.addEventListener('change', nurSchild); nurSchild();
++
++/* db: true zeigt Sortierköpfe und Einzelexport, sonst einen Knopf zum Ablegen in der Datenbank */
++function tabelle(was, eintraege, { db = false, geaendert = () => {} } = {}) {
++  const a = ARTEN[was], el = h('div', { class: 'tabellenrahmen' }), kopf = h('tr', {}), tab = h('table', { class: 'ausruestungstabelle ' + was }, h('thead', {}, kopf));
++  let alle = [], sort = { nach: null, ab: false }, sucht = '';
++  const kopie = e => { const n = JSON.parse(JSON.stringify(a.norm(e))); if (was === 'waffen' && !n.angriffe.length) n.angriffe.push(neuerAngriff()); return n; };
++  const feld = (o, k, t, attr = {}) => h('input', { 'aria-label': t, placeholder: db ? null : t, value: o[k] ?? '', 'data-k': k, oninput: e => { o[k] = e.target.value; }, onchange: geaendert, ...attr });
++  const zahlfeld = (o, k, t) => feld(o, k, t, { class: 'zahl', inputmode: 'numeric', onchange: e => { const w = e.target.value.trim(), n = Logik.zahl(w); if (w && n === null) { UI.melde(t + ' muss eine Zahl sein.', 'fehler'); e.target.value = ''; } o[k] = n; geaendert(); } });
++  function gegenstand(e) {
++    const el = h('tbody', {}), neu = fokus => { zeichne(); geaendert(); const f = fokus && el.querySelector(fokus); if (f) f.focus(); };
++    const gruppe = () => auswahl([['', '–'], ...Object.entries(a.gruppen)], e[a.gruppe] || '', { 'aria-label': was === 'waffen' ? 'Typ' : 'Slot', onchange: x => { e[a.gruppe] = x.target.value || null; neu('select'); } });
++    const ende = () => h('td', { class: 'knoepfe' },
++      was === 'waffen' && knopf('+ Angriff', () => { e.angriffe.push(neuerAngriff()); neu('tr:last-child input'); }, { title: 'Weiterer Angriff mit eigenem AW, Schaden und Eigenschaften', 'aria-label': 'Angriff hinzufügen' }),
++      db ? knopf('⤓', () => Daten.exportiereEintrag(was, a.norm(e)), { title: 'Als JSON exportieren', 'aria-label': e.name + ' exportieren' })
++        : knopf('→ DB', () => { const n = a.norm(e); if (!n.name) { UI.melde('Der Eintrag braucht einen Namen.', 'fehler'); return; } if (n.angriffe) n.angriffe.forEach(x => { x.wert = null; }); Daten.lege(was, n); }, { title: 'In die ' + Daten.ARTEN[was].lang + ' übernehmen' + (was === 'waffen' ? ' (ohne AW, der gehört zum Char)' : ''), 'aria-label': 'In Datenbank übernehmen' }),
++      knopf('✕', () => { const weg = () => { alle = alle.filter(x => x.e !== e); el.remove(); geaendert(); }; if (db && e.name) UI.frage('Eintrag löschen?', '„' + e.name + '“ wird aus der ' + Daten.ARTEN[was].lang + ' gelöscht.', weg, 'Löschen'); else weg(); }, { title: 'Entfernen', 'aria-label': (e.name || 'Eintrag') + ' entfernen' }));
++    function zeichne() {
++      const name = feld(e, 'name', a.titel, { maxlength: 80, class: 'breit' });
++      if (was === 'ruestung') {
++        const mitEig = e.slot === 'schild' || e.eigenschaften.length > 0;
++        el.replaceChildren(h('tr', {}, h('td', {}, name), h('td', {}, gruppe()), h('td', {}, zahlfeld(e, 'rw', 'RW')), h('td', { class: 'mitte' }, h('input', { type: 'checkbox', checked: e.meisterhaft, 'aria-label': 'meisterhaft', onchange: x => { e.meisterhaft = x.target.checked; geaendert(); } })), h('td', {}, mitEig && eigenschaften(e, geaendert)), h('td', {}, feld(e, 'hinweis', 'Anmerkung')), ende()));
++        return;
++      }
++      el.replaceChildren(...e.angriffe.map((x, i) => h('tr', { class: i ? 'folge' : null },
++        h('td', {}, !i && h('span', { class: 'mitsymbol' }, UI.zeichen(e.kategorie) || h('span', { class: 'waffe' }), name)), h('td', {}, !i && gruppe()),
++        h('td', {}, h('span', { class: 'mitsymbol' }, feld(x, 'name', 'Angriff', { 'data-k': 'aname', placeholder: e.angriffe.length > 1 ? 'z.B. Dorn' : db ? null : 'Angriff' }), e.angriffe.length > 1 && knopf('✕', () => { e.angriffe.splice(i, 1); neu(); }, { class: 'weg', 'aria-label': 'Angriff entfernen', title: 'Angriff entfernen' }))),
++        h('td', {}, zahlfeld(x, 'wert', 'AW')), h('td', {}, feld(x, 'schaden', 'Schaden', { class: 'zahl', title: 'z.B. 5W10' })), h('td', {}, eigenschaften(x, geaendert)), h('td', {}, !i && feld(e, 'hinweis', 'Anmerkung')), i ? h('td', {}) : ende())));
++    }
++    zeichne();
++    return { e, el };
+   }
+-  return { el, lies: () => a.norm({ name: name.value.trim(), [a.gruppe]: gruppe.value, eigenschaften: eig.lies(), hinweis: hinweis.value.trim(), ...daten() }) };
+-}
+-/* Liste zum Bearbeiten. Mit ausDb gibt es eine Auswahl, die fertige Gegenstände als Kopie einfügt. */
+-function editor(was, eintraege, { titel = ARTEN[was].titel, ausDb = true } = {}) {
+-  const a = ARTEN[was], box = h('div', { class: 'listeneditor' });
+-  let alle = [];
+-  const dazu = (e, vorn) => { const x = eintrag(was, a.norm(e), () => { alle = alle.filter(y => y !== x); }); if (vorn) { alle.unshift(x); box.prepend(x.el); } else { alle.push(x); box.append(x.el); } return x; };
+-  eintraege.forEach(e => dazu(e));
+-  const db = ausDb ? lies(was).sort((x, y) => x.name.localeCompare(y.name, 'de')) : [];
+-  const gruppen = [...Object.entries(a.gruppen), [null, 'Ohne Zuordnung']].map(([k, t]) => [t, db.filter(e => e[a.gruppe] === k)]).filter(g => g[1].length);
+-  const wahl = h('select', { 'aria-label': a.titel + ' aus der Datenbank', onchange: () => { if (wahl.value !== '') { dazu(db[Number(wahl.value)]); wahl.value = ''; } } }, h('option', { value: '' }, 'Aus Datenbank hinzufügen …'), gruppen.map(([t, l]) => h('optgroup', { label: t }, l.map(e => h('option', { value: db.indexOf(e) }, e.name)))));
+-  return {
+-    el: h('fieldset', {}, h('legend', {}, titel), !ausDb && knopf('+ Neuer Eintrag', () => dazu({}, true).el.querySelector('input').focus(), { class: 'klein' }), box, ausDb && h('div', { class: 'reihe' }, wahl, knopf('+ Eigener Eintrag', () => dazu({}).el.querySelector('input').focus(), { class: 'klein' }))),
+-    lies: () => alle.map(x => x.lies()).filter(e => e.name), ersetze: l => { alle = []; box.replaceChildren(); l.forEach(e => dazu(e)); },
+-  };
++  function zeichneKopf() {
++    kopf.replaceChildren(...a.spalten.map(([k, t]) => h('th', { 'aria-sort': sort.nach === k ? (sort.ab ? 'descending' : 'ascending') : null }, db ? knopf(t + (sort.nach === k ? (sort.ab ? ' ▾' : ' ▴') : ''), () => sortiere(k), { title: 'Nach ' + t + ' sortieren' }) : t)), h('th', {}));
++  }
++  function sortiere(k, ab = sort.nach === k && !sort.ab) {
++    sort = { nach: k, ab };
++    const w = x => SORTWERT[k](x.e, a), vgl = (x, y) => (typeof x === 'string' ? x.localeCompare(y, 'de') : x - y);
++    // leere Werte immer ans Ende
++    alle.sort((x, y) => { const p = w(x), q = w(y); return p === null || q === null ? (p === null) - (q === null) : (ab ? -1 : 1) * vgl(p, q) || x.e.name.localeCompare(y.e.name, 'de'); });
++    alle.forEach(x => tab.append(x.el)); zeichneKopf();
++  }
++  function suche(t) {
++    sucht = t; const klein = t.trim().toLowerCase();
++    for (const x of alle) x.el.hidden = !!klein && !Logik.passt(t, x.e.name) && ![a.gruppen[x.e[a.gruppe]] || '', ...[x.e, ...(x.e.angriffe || [])].flatMap(y => y.eigenschaften || [])].some(y => y.toLowerCase().includes(klein));
++  }
++  const dazu = (e, vorn) => { const x = gegenstand(kopie(e)); if (vorn) { alle.unshift(x); tab.tHead.after(x.el); } else { alle.push(x); tab.append(x.el); } return x; };
++  const neuerEintrag = () => { const x = dazu({}, db); x.el.querySelector('[data-k=name]').focus(); geaendert(); };
++  const ersetze = l => { for (const x of alle) x.el.remove(); alle = []; l.forEach(e => dazu(e)); if (sort.nach) sortiere(sort.nach, sort.ab); suche(sucht); };
++  ersetze(eintraege); zeichneKopf(); if (db) sortiere('name', false);
++  el.append(tab);
++  return { el, dazu: e => { dazu(e); geaendert(); }, neu: neuerEintrag, ersetze, suche, lies: () => alle.map(x => a.norm(x.e)).filter(e => e.name) };
+ }
+-function oeffne(was) {
+-  const a = ARTEN[was], e = editor(was, lies(was), { titel: 'Einträge', ausDb: false });
+-  dialog(a.titel + '-Datenbank', [
+-    h('div', { class: 'reihe' },
+-      knopf('Importieren', () => UI.dateiWaehlen(d => { const l = Logik.normAusruestungDb(d, a.art)[was]; e.ersetze(l); melde(l.length + ' Einträge geladen. „Speichern“ übernimmt sie.'); })),
+-      knopf('Exportieren', () => UI.herunterladen(a.datei, Logik.normAusruestungDb(e.lies(), a.art))),
+-      knopf('Vorgaben laden', () => { e.ersetze(Logik.normAusruestungDb(VORGABEN[was], a.art)[was]); melde('Vorgaben geladen. „Speichern“ übernimmt sie.'); })),
+-    e.el, h('p', { class: 'hinweis' }, 'Chars bekommen Kopien. Änderungen hier wirken nicht auf Chars, die den Gegenstand schon haben.')], () => sichere(was, e.lies())).classList.add('breit');
++
++/* Feld im Char-Formular: Tabelle und Auswahl aus der Datenbank. Eingefügt werden Kopien. */
++function editor(was, eintraege, titel) {
++  const a = ARTEN[was], t = tabelle(was, eintraege), wahl = h('select', { 'aria-label': (was === 'waffen' ? 'Waffen' : 'Rüstung') + ' aus der Datenbank', onchange: () => { if (wahl.value !== '') t.dazu(db[Number(wahl.value)]); wahl.value = ''; } });
++  const db = [...Daten.lies(was)].sort((x, y) => x.name.localeCompare(y.name, 'de'));
++  const gruppen = [...Object.entries(a.gruppen), [null, 'Ohne Zuordnung']].map(([k, n]) => [n, db.filter(e => e[a.gruppe] === k)]).filter(g => g[1].length);
++  wahl.append(h('option', { value: '' }, 'Aus Datenbank hinzufügen …'), ...gruppen.map(([n, l]) => h('optgroup', { label: n }, l.map(e => h('option', { value: db.indexOf(e) }, e.name)))));
++  return { el: h('fieldset', {}, h('legend', {}, titel), t.el, h('div', { class: 'reihe' }, wahl, knopf('+ Eigener Eintrag', t.neu, { class: 'klein' }))), lies: t.lies };
+ }
+-window.Ausruestung = { editor, oeffne };
++window.Ausruestung = { editor, tabelle };
+ })();
+diff --git a/docs/js/chardb.js b/docs/js/chardb.js
+index 39c9b22..17ddea5 100644
+--- a/docs/js/chardb.js
++++ b/docs/js/chardb.js
+@@ -1,10 +1,7 @@
+-/* Char-Formular und Char-Datenbank. Die Datenbank liegt nur in diesem Browser. */
++/* Formular für Chars, im Kampf und in der Char-DB */
+ (function () {
+ 'use strict';
+ const { h, knopf, feld, auswahl, dialog, melde } = UI, F = Codebuch.felder;
+-let db = Logik.normDb(VORGABEN.chars); // gilt, bis im Browser eine eigene Char-DB liegt
+-try { const roh = UI.speicher.lies('db'); if (roh) db = Logik.normDb(roh); } catch (e) { melde(e.message, 'fehler'); }
+-const sichere = () => UI.speicher.schreib('db', db);
+ 
+ function listeneditor(titel, eintraege, spalten) {
+   const box = h('div', { class: 'listeneditor' });
+@@ -29,7 +26,7 @@ function formular(c, { imKampf = false, titel, fertig }) {
+   const haken = (optionen, gewaehlt) => { const el = optionen.map(([w, t]) => h('label', { class: 'haken' }, h('input', { type: 'checkbox', value: w, checked: gewaehlt.includes(w) }), t)); return { el, lies: () => el.map(l => l.firstChild).filter(i => i.checked).map(i => i.value) }; };
+   const token = UI.tokenwahl(c.token);
+   const kategorien = haken([...new Set([...Codebuch.kategorien, ...c.kategorien])].map(k => [k, k]), c.kategorien);
+-  const waffen = Ausruestung.editor('waffen', c.waffen), ruestung = Ausruestung.editor('ruestung', c.ruestung, { titel: 'Rüstung (RM wird berechnet: RW/3, meisterhaft RW/6)' });
++  const waffen = Ausruestung.editor('waffen', c.waffen, 'Waffen'), ruestung = Ausruestung.editor('ruestung', c.ruestung, 'Rüstung (RM wird berechnet: RW/3, meisterhaft RW/6)');
+   const faehigkeiten = listeneditor('Fertigkeiten und Zauber', c.faehigkeiten, [['name', 'Name'], ['wert', 'FW', 'kurz'], ['hinweis', 'Anmerkung']]);
+   const unfaehig = h('input', { type: 'checkbox', checked: !!c.handlungsunfaehig }), summe = h('p', { class: 'hinweis' });
+   const rechne = () => {
+@@ -67,48 +64,6 @@ function formular(c, { imKampf = false, titel, fertig }) {
+   rechne();
+ }
+ 
+-function speichereChar(c) {
+-  const neu = Logik.normChar({ ...c, id: null }), alt = db.chars.find(x => x.name.toLowerCase() === neu.name.toLowerCase());
+-  const ablegen = () => { sichere(); melde(neu.name + ' liegt in der Char-DB.'); };
+-  if (!alt) { db.chars.push(neu); ablegen(); return; }
+-  UI.frage('Eintrag ersetzen?', '„' + alt.name + '“ gibt es in der Char-DB schon. Mit den Werten aus dem Kampf überschreiben?', () => { db.chars[db.chars.indexOf(alt)] = { ...neu, id: alt.id }; ablegen(); }, 'Überschreiben');
+-}
+-
+-function oeffne(inDenKampf) {
+-  const suche = h('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Chars suchen', oninput: () => zeichne() });
+-  const filter = new Set(), filterEl = h('div', { class: 'marken' }), listeEl = h('ul', { class: 'dbliste' });
+-  function zeichne() {
+-    const alle = [...new Set([...Codebuch.kategorien, ...db.chars.flatMap(c => c.kategorien)])].filter(k => db.chars.some(c => c.kategorien.includes(k)));
+-    filterEl.replaceChildren(...alle.map(k => knopf(k, () => { if (!filter.delete(k)) filter.add(k); zeichne(); }, { class: 'klein', 'aria-pressed': String(filter.has(k)) })));
+-    const treffer = db.chars.filter(c => (!filter.size || c.kategorien.some(k => filter.has(k))) && Logik.passt(suche.value, c.name)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+-    listeEl.replaceChildren(...treffer.map(c => {
+-      const anzahl = h('input', { type: 'number', min: 1, max: 30, value: 1, class: 'kurz', 'aria-label': 'Anzahl ' + c.name });
+-      const ini = h('input', { class: 'kurz', placeholder: 'würfeln', 'aria-label': 'Ini ' + c.name, title: 'Leer lassen, um 1W10 + Handeln - RM zu würfeln' });
+-      return h('li', { class: 'zeile ' + c.gruppe }, h('span', { class: 'name' }, UI.token(c.token), c.name, ' ', UI.ausruestung({ waffen: Logik.waffenarten(c), klasse: Logik.ruestungsklasse(c) }), h('small', {}, ' ' + c.kategorien.join(', '))),
+-        h('span', { class: 'reihe' }, h('label', {}, 'Anzahl ', anzahl), h('label', {}, 'Ini ', ini),
+-          knopf('In den Kampf', () => {
+-            if (ini.value.trim() && Logik.zahl(ini.value) === null) { melde('Ini muss eine Zahl sein.', 'fehler'); return; }
+-            inDenKampf(c, Math.max(1, Math.min(30, Math.round(Logik.zahl(anzahl.value) ?? 1))), Logik.zahl(ini.value));
+-          }, { class: 'haupt' }),
+-          knopf('Bearbeiten', () => formular(c, { titel: 'Char bearbeiten', fertig: n => { db.chars[db.chars.findIndex(x => x.id === c.id)] = n; sichere(); zeichne(); } })),
+-          knopf('Export', () => UI.herunterladen('char_' + UI.dateiname(c.name) + '.json', { schemaVersion: Logik.SCHEMA, art: 'char', ...c })),
+-          knopf('✕', () => UI.frage('Char löschen?', '„' + c.name + '“ wird aus der Char-DB gelöscht.', () => { db.chars = db.chars.filter(x => x.id !== c.id); sichere(); zeichne(); }, 'Löschen'), { 'aria-label': c.name + ' löschen' })));
+-    }));
+-    if (!treffer.length) listeEl.append(h('li', { class: 'leer' }, db.chars.length ? 'Kein Treffer.' : 'Die Char-DB ist leer. Lege einen Char an oder importiere eine Datei.'));
+-  }
+-  const importiere = d => {
+-    const einzeln = d && !Array.isArray(d) && !d.chars && typeof d.name === 'string' && !d.kaempfer;
+-    const neu = einzeln ? [Logik.ohneDoppelt(Logik.normChar(d), d.schemaVersion)] : Logik.normDb(d).chars;
+-    for (const c of neu) { const i = db.chars.findIndex(x => x.id === c.id); if (i >= 0) db.chars[i] = c; else db.chars.push(c); }
+-    sichere(); zeichne(); melde(neu.length + (neu.length === 1 ? ' Char' : ' Chars') + ' importiert. Einträge mit gleicher ID wurden ersetzt.');
+-  };
+-  dialog('Char-Datenbank', [
+-    h('div', { class: 'reihe' }, suche, knopf('+ Neuer Char', () => formular(Logik.normChar({}), { titel: 'Neuer Char', fertig: n => { db.chars.push(n); sichere(); zeichne(); } }), { class: 'haupt' }),
+-      knopf('Importieren', () => UI.dateiWaehlen(importiere)), knopf('DB exportieren', () => UI.herunterladen('db_chars.json', db)),
+-      knopf('Beispiele laden', () => importiere(VORGABEN.chars), { title: 'Beispiel-Chars ergänzen, eigene bleiben erhalten' }),
+-      h('span', { class: 'gruppe' }, knopf('Waffen-DB', () => Ausruestung.oeffne('waffen')), knopf('Rüstungs-DB', () => Ausruestung.oeffne('ruestung')))),
+-    filterEl, listeEl, h('p', { class: 'hinweis' }, 'Die Char-DB liegt nur in diesem Browser. Exportiere sie regelmäßig als Datei.')]).classList.add('breit');
+-  zeichne();
+-}
+-window.CharDb = { oeffne, formular, speichereChar };
++const speichereChar = c => Daten.lege('chars', Logik.normChar({ ...c, id: null }));
++window.CharDb = { formular, speichereChar };
+ })();
+diff --git a/docs/js/codebuch.js b/docs/js/codebuch.js
+index 394e795..10ffd0d 100644
+--- a/docs/js/codebuch.js
++++ b/docs/js/codebuch.js
+@@ -19,19 +19,19 @@ window.Codebuch = {
+     anonym: { lang: 'anonym (???)', tipp: 'Spieler:innen sehen nur ??? und den Ini-Wert.' },
+     unsichtbar: { lang: 'ganz unsichtbar', tipp: 'Spieler:innen sehen nichts. Neue Aktionen sind automatisch geheim.' },
+   },
+-  // Tokens: gegner = nummerierte Standard-Tokens, groß mit Totenkopf. Die übrigen sind Platzhalter für die Klassen der SC.
+   token: {
+-    schwerter: { lang: 'Gekreuzte Schwerter', gegner: true }, pfeile: { lang: 'Gekreuzte Pfeile', gegner: true }, speere: { lang: 'Gekreuzte Speere', gegner: true }, totenkopf: { lang: 'Totenkopf', gegner: true },
+-    schild: { lang: 'Schild (Klasse, Platzhalter)' }, bogen: { lang: 'Bogen (Klasse, Platzhalter)' }, stern: { lang: 'Stern (Klasse, Platzhalter)' }, krone: { lang: 'Krone (Klasse, Platzhalter)' },
++    schwerter: 'Gekreuzte Schwerter', pfeile: 'Zwei Pfeile', speere: 'Gekreuzte Speere', wolf: 'Wolf', schaedel: 'Schädel', schaedel2: 'Zwei Schädel', schaedel3: 'Drei Schädel', hornschaedel: 'Gehörnter Schädel (groß)', riesenschaedel: 'Vampirschädel mit Hörnern (riesig)', troll: 'Troll (groß)',
++    kreuz: 'Heiliges Kreuz', auge: 'Auge', faust: 'Faust', schild: 'Schild', zauberstab: 'Zauberstab', kapuze: 'Kapuze', hexenhut: 'Hexenhut', blaetter: 'Drei Blätter', fluegel: 'Geflügeltes Schwert', pfote: 'Pfote', doppelaxt: 'Doppelaxt', laute: 'Laute',
+   },
+   waffenkategorien: {
+-    klingen: { zeichen: '🗡️', lang: 'Dolche & Schwerter' }, aexte: { zeichen: '🪓', lang: 'Äxte und Hämmer' }, stangen: { zeichen: '🔱', lang: 'Stangenwaffen' }, hybrid: { zeichen: '⚔️', lang: 'Hybridwaffen' }, nahkampf: { zeichen: '👊', lang: 'Sonstiges, Nahkampf' },
+-    armbrust: { zeichen: '🎯', lang: 'Armbrüste' }, bogen: { zeichen: '🏹', lang: 'Bögen' }, schleuder: { zeichen: '🪃', lang: 'Schleudern' }, schuss: { zeichen: '🔫', lang: 'Schusswaffen' }, fernkampf: { zeichen: '☄️', lang: 'Sonstiges, Fernkampf' },
++    klingen: { lang: 'Dolche & Schwerter' }, aexte: { lang: 'Äxte und Hämmer' }, stangen: { lang: 'Stab- und Stangenwaffen' }, hybrid: { lang: 'Hybridwaffen' }, nahkampf: { lang: 'Sonstiges, Nahkampf' },
++    armbrust: { lang: 'Armbrüste' }, bogen: { lang: 'Bögen' }, schleuder: { lang: 'Schleudern' }, schuss: { lang: 'Schusswaffen' }, fernkampf: { lang: 'Sonstiges, Fernkampf' },
+   },
+   slots: { kopf: 'Kopf', rumpf: 'Rumpf', arme: 'Arme', beine: 'Beine', mantel: 'Mantel', schild: 'Schild' },
+   ruestungsklassen: { leicht: 'RW 1 bis 10', mittel: 'RW 11 bis 20', schwer: 'RW ab 21' },
+   spalten: { token: 'Token', name: 'Name', tp: 'TP', gp: 'GP', zustand: 'Zustand', ausruestung: 'Ausrüstung', ini: 'Ini', sicht: 'Sichtbarkeit' },
+-  zustandsTipp: ['Einstufung nach übrigen TP:', 'quasi unversehrt: 75 bis 100 %', 'leicht verletzt: 50 bis unter 75 %', 'verletzt: 25 bis unter 50 %', 'schwer verletzt: 10 bis unter 25 %', 'dem Tode nahe: unter 10 %', 'tot: 0 TP oder weniger', 'Für GP gilt dieselbe Skala (entmutigt), bei 0 GP kampfunfähig.'].join('\n'),
++  // Spalten: übrige TP bzw. GP, Zustand nach TP, Zustand nach GP
++  zustaende: [['90–100 %', 'unversehrt', 'unversehrt'], ['60–<90 %', 'leicht verletzt', 'leicht entmutigt'], ['40–<60 %', 'verletzt', 'entmutigt'], ['10–<40 %', 'schwer verletzt', 'schwer entmutigt'], ['<10 %', 'dem Tode nahe', 'der Verzweiflung nahe'], ['0', 'tot', 'kampfunfähig']],
+   zeige: { zustand: 'Zustand (z.B. „leicht verletzt“)', werte: 'Werte und Zahlen', waffen: 'Waffen', ruestung: 'Rüstung', faehigkeiten: 'Fertigkeiten und Zauber' },
+   wertarten: [['tp-', 'TP Schaden'], ['tp+', 'TP Heilung'], ['gp-', 'GP Schaden'], ['gp+', 'GP Heilung']],
+   wertTipp: 'Zahl oder Wurf, z.B. „16“, „5W10“, „5W10+3“, kritisch „5W10x2“',
+diff --git a/docs/js/csv.js b/docs/js/csv.js
+new file mode 100644
+index 0000000..f633779
+--- /dev/null
++++ b/docs/js/csv.js
+@@ -0,0 +1,72 @@
++/* CSV für Char-, Waffen- und Rüstungs-DB. Trennzeichen ist das Semikolon, damit Excel und LibreOffice die Datei auf Deutsch direkt öffnen. */
++(function () {
++'use strict';
++const L = typeof Logik !== 'undefined' ? Logik : require('./logik.js'), B = typeof Codebuch !== 'undefined' ? Codebuch : null;
++/* Texte, die eine Tabellenkalkulation als Formel lesen würde, bekommen ein ' davor */
++const schutz = t => (/^[=+@\t\r]/.test(t) || (t[0] === '-' && L.zahl(t) === null) || t[0] === "'" ? "'" + t : t);
++const zelle = w => { const t = schutz(w === null || w === undefined ? '' : String(w)); return /[";\n\r]/.test(t) || t !== t.trim() ? '"' + t.replace(/"/g, '""') + '"' : t; };
++const schreibe = zeilen => '\ufeff' + zeilen.map(z => z.map(zelle).join(';')).join('\r\n') + '\r\n';
++function lies(t) {
++  t = t.replace(/^\ufeff/, '');
++  const kopf = t.split(/\r?\n/, 1)[0], tr = [';', '\t', ','].sort((a, b) => kopf.split(b).length - kopf.split(a).length)[0], aus = [[]];
++  let z = '', quote = false;
++  const ende = () => { aus[aus.length - 1].push(/^'[=+@\-\t\r']/.test(z) ? z.slice(1) : z); z = ''; };
++  for (let i = 0; i < t.length; i++) {
++    const c = t[i];
++    if (quote) { if (c === '"' && t[i + 1] === '"') { z += '"'; i++; } else if (c === '"') quote = false; else z += c; }
++    else if (c === '"' && !z) quote = true;
++    else if (c === tr) ende();
++    else if (c === '\n') { ende(); aus.push([]); }
++    else if (c !== '\r') z += c;
++  }
++  if (z || aus[aus.length - 1].length) ende(); else aus.pop();
++  return aus.filter(r => r.some(x => x.trim()));
++}
++const schluessel = (karte, t) => { t = (t || '').trim().toLowerCase(); const e = Object.entries(karte).find(([k, w]) => k.toLowerCase() === t || w.toLowerCase() === t); return e ? e[0] : null; };
++const kategorien = () => Object.fromEntries(L.WAFFENKATEGORIEN.map(k => [k, B ? B.waffenkategorien[k].lang : k])), slots = () => (B ? B.slots : Object.fromEntries(L.SLOTS.map(s => [s, s])));
++const gruppen = () => (B ? B.gruppen : Object.fromEntries(L.GRUPPEN.map(g => [g, g])));
++const ja = t => /^(ja|j|x|1|true|wahr|yes)$/i.test((t || '').trim()), teile = t => (t || '').split(',').map(x => x.trim()).filter(Boolean);
++const CHARZAHLEN = [['TP', 'tp'], ['TP max', 'tpMax'], ['GP', 'gp'], ['GP max', 'gpMax'], ['Handeln', 'handeln'], ['RW', 'ruestungswert'], ['RM', 'ruestungsmalus']];
++const LISTEN = [['Waffen (JSON)', 'waffen'], ['Rüstung (JSON)', 'ruestung'], ['Fertigkeiten (JSON)', 'faehigkeiten']];
++const KOPF = {
++  waffen: ['Name', 'Kategorie', 'Angriff', 'AW', 'Schaden', 'Eigenschaften', 'Anmerkung'],
++  ruestung: ['Name', 'Slot', 'RW', 'Meisterhaft', 'Eigenschaften', 'Anmerkung'],
++  chars: ['Name', 'Gruppe', 'Kategorien', 'Token', 'Nummer', ...CHARZAHLEN.map(z => z[0]), 'Farbe', 'Notiz', ...LISTEN.map(z => z[0]), 'ID'],
++};
++const ZEILEN = {
++  // eine Zeile je Angriff, Name und Kategorie stehen in jeder Zeile, damit Sortieren im Tabellenprogramm nichts zerreißt
++  waffen: w => (w.angriffe.length ? w.angriffe : [{ name: '', wert: null, schaden: '', eigenschaften: [] }]).map(a => [w.name, kategorien()[w.kategorie], a.name, a.wert, a.schaden, a.eigenschaften.join(', '), w.hinweis]),
++  ruestung: t => [[t.name, slots()[t.slot], t.rw, t.meisterhaft ? 'ja' : '', t.eigenschaften.join(', '), t.hinweis]],
++  chars: c => [[c.name, gruppen()[c.gruppe], c.kategorien.join(', '), c.token && c.token.symbol, c.token && c.token.nummer, ...CHARZAHLEN.map(z => c[z[1]]), c.farbe, c.notiz, ...LISTEN.map(z => (c[z[1]].length ? JSON.stringify(c[z[1]]) : '')), c.id]],
++};
++const alsCsv = (was, eintraege) => schreibe([KOPF[was], ...eintraege.flatMap(ZEILEN[was])]);
++/* Erkennt die Tabelle an ihrer Kopfzeile und liefert dasselbe wie Logik.deuteImport */
++function ausCsv(t) {
++  const [kopf = [], ...zeilen] = lies(t), k = kopf.map(x => x.trim().toLowerCase()), hat = x => k.includes(x.toLowerCase());
++  const was = hat('Gruppe') ? 'chars' : hat('Slot') ? 'ruestung' : hat('Angriff') || hat('Schaden') ? 'waffen' : null;
++  if (!hat('Name') || !was) throw new Error('Die CSV-Datei passt zu keiner Datenbank. Die erste Zeile muss die Spaltennamen enthalten, wie beim Export.');
++  const objekte = zeilen.map((z, i) => Object.assign(n => (z[k.indexOf(n.toLowerCase())] || '').trim(), { nr: i + 2 }));
++  const zahl = (o, n) => { const w = o(n); if (w && L.zahl(w) === null) throw new Error('Zeile ' + o.nr + ': „' + w + '“ in Spalte ' + n + ' ist keine Zahl.'); return w; };
++  const wahl = (o, n, karte) => { const w = o(n), s = schluessel(karte, w); if (w && !s) throw new Error('Zeile ' + o.nr + ': „' + w + '“ in Spalte ' + n + ' ist unbekannt.'); return s; };
++  if (was === 'waffen') {
++    const aus = [];
++    for (const o of objekte) {
++      let w = o('Name') ? aus.find(x => x.name.toLowerCase() === o('Name').toLowerCase()) : aus[aus.length - 1];
++      if (!w) { if (!o('Name')) continue; aus.push(w = { name: o('Name'), kategorie: null, hinweis: '', angriffe: [] }); }
++      w.kategorie = w.kategorie || wahl(o, 'Kategorie', kategorien()); w.hinweis = w.hinweis || o('Anmerkung');
++      w.angriffe.push({ name: o('Angriff'), wert: zahl(o, 'AW'), schaden: o('Schaden'), eigenschaften: teile(o('Eigenschaften')) });
++    }
++    return L.deuteImport({ art: 'waffen-db', waffen: aus });
++  }
++  const mitName = objekte.filter(o => o('Name'));
++  if (was === 'ruestung') return L.deuteImport({ art: 'ruestung-db', ruestung: mitName.map(o => ({ name: o('Name'), slot: wahl(o, 'Slot', slots()), rw: zahl(o, 'RW'), meisterhaft: ja(o('Meisterhaft')), eigenschaften: teile(o('Eigenschaften')), hinweis: o('Anmerkung') })) });
++  return L.deuteImport({ schemaVersion: L.SCHEMA, art: 'char-db', chars: mitName.map(o => {
++    const c = { id: o('ID'), name: o('Name'), gruppe: wahl(o, 'Gruppe', gruppen()), kategorien: teile(o('Kategorien')), token: o('Token') ? { symbol: o('Token'), nummer: o('Nummer') } : null, farbe: o('Farbe'), notiz: o('Notiz') };
++    for (const [n, f] of CHARZAHLEN) c[f] = zahl(o, n);
++    for (const [n, f] of LISTEN) { try { c[f] = o(n) ? JSON.parse(o(n)) : []; } catch { throw new Error('Zeile ' + o.nr + ': Die Spalte ' + n + ' enthält kein gültiges JSON.'); } }
++    return c;
++  }) });
++}
++const api = { alsCsv, ausCsv };
++if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.Csv = api;
++})();
+diff --git a/docs/js/daten.js b/docs/js/daten.js
+new file mode 100644
+index 0000000..5400234
+--- /dev/null
++++ b/docs/js/daten.js
+@@ -0,0 +1,39 @@
++/* Char-, Waffen- und Rüstungs-DB. Liegen im Browser, vorgeladen wird aus docs/data/. */
++(function () {
++'use strict';
++const ARTEN = {
++  chars: { platz: 'db', art: 'char-db', einzeln: 'char', feld: 'chars', lang: 'Char-DB', eins: 'Char', mehr: 'Chars' },
++  waffen: { platz: 'waffen', art: 'waffen-db', einzeln: 'waffe', feld: 'waffen', lang: 'Waffen-DB', eins: 'Waffe', mehr: 'Waffen' },
++  ruestung: { platz: 'ruestung', art: 'ruestung-db', einzeln: 'ruestungsteil', feld: 'ruestung', lang: 'Rüstungs-DB', eins: 'Rüstungsteil', mehr: 'Rüstungsteile' },
++};
++const norm = (was, d) => (was === 'chars' ? Logik.normDb(d) : Logik.normAusruestungDb(d, ARTEN[was].art));
++const stand = {};
++for (const was in ARTEN) {
++  const a = ARTEN[was], roh = UI.speicher.lies(a.platz);
++  try { if (roh) stand[was] = norm(was, roh)[a.feld]; } catch (e) { UI.melde(a.lang + ': ' + e.message, 'fehler'); }
++  if (!stand[was]) stand[was] = norm(was, VORGABEN.gesamt[a.art])[a.feld];
++}
++const alsDb = was => norm(was, { schemaVersion: Logik.SCHEMA, [ARTEN[was].feld]: stand[was] });
++const lies = was => stand[was];
++function schreib(was, liste) { stand[was] = liste; return UI.speicher.schreib(ARTEN[was].platz, alsDb(was)); }
++const alsGesamt = () => ({ schemaVersion: Logik.SCHEMA, art: 'gesamt-db', ...Object.fromEntries(Object.keys(ARTEN).map(was => [ARTEN[was].art, alsDb(was)])) });
++function exportiere(was, format) {
++  if (was === 'gesamt') UI.herunterladen('gesamt-db.json', alsGesamt());
++  else if (format === 'csv') UI.herunterladen(ARTEN[was].art + '.csv', Csv.alsCsv(was, stand[was]), 'text/csv;charset=utf-8');
++  else UI.herunterladen(ARTEN[was].art + '.json', alsDb(was));
++}
++const exportiereEintrag = (was, e) => UI.herunterladen(ARTEN[was].einzeln + '_' + UI.dateiname(e.name) + '.json', { schemaVersion: Logik.SCHEMA, art: ARTEN[was].einzeln, ...e });
++/* teile: Ergebnis von Logik.deuteImport. ersetzen leert die betroffenen Datenbanken vorher. */
++function uebernimm(teile, ersetzen) {
++  for (const was in ARTEN) if (teile[was]) schreib(was, Logik.fuegeEin(ersetzen ? [] : stand[was], teile[was], teile.ohneId));
++}
++const zaehle = (was, n) => n + ' ' + (n === 1 ? ARTEN[was].eins : ARTEN[was].mehr);
++/* Einzelnen Gegenstand oder Char ablegen, bei gleichem Namen nachfragen */
++function lege(was, e, fertig = () => {}) {
++  const alt = stand[was].find(x => x.name.trim().toLowerCase() === e.name.trim().toLowerCase());
++  const ablegen = () => { schreib(was, alt ? stand[was].map(x => (x === alt ? (alt.id ? { ...e, id: alt.id } : e) : x)) : [...stand[was], e]); UI.melde(e.name + ' liegt in der ' + ARTEN[was].lang + '.'); fertig(); };
++  if (alt) UI.frage('Eintrag ersetzen?', '„' + alt.name + '“ gibt es in der ' + ARTEN[was].lang + ' schon. Mit den aktuellen Werten überschreiben?', ablegen, 'Überschreiben');
++  else ablegen();
++}
++window.Daten = { ARTEN, lies, schreib, exportiere, exportiereEintrag, uebernimm, zaehle, lege };
++})();
+diff --git a/docs/js/datenbank.js b/docs/js/datenbank.js
+new file mode 100644
+index 0000000..3f77d97
+--- /dev/null
++++ b/docs/js/datenbank.js
+@@ -0,0 +1,69 @@
++/* Fenster „Datenbank“ mit den Tabs Chars, Waffen und Rüstung. Änderungen werden sofort im Browser gespeichert. */
++(function () {
++'use strict';
++const { h, knopf, dialog, melde } = UI;
++const TABS = [['chars', 'Chars'], ['waffen', 'Waffen'], ['ruestung', 'Rüstung']];
++
++function charliste(inDenKampf, filterEl) {
++  const el = h('ul', { class: 'dbliste' }), filter = new Set();
++  let sucht = '';
++  function zeichne() {
++    const chars = Daten.lies('chars'), alle = [...new Set([...Codebuch.kategorien, ...chars.flatMap(c => c.kategorien)])].filter(k => chars.some(c => c.kategorien.includes(k)));
++    filterEl.replaceChildren(...alle.map(k => knopf(k, () => { if (!filter.delete(k)) filter.add(k); zeichne(); }, { class: 'klein', 'aria-pressed': String(filter.has(k)) })));
++    const treffer = chars.filter(c => (!filter.size || c.kategorien.some(k => filter.has(k))) && Logik.passt(sucht, c.name)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
++    const bearbeite = c => CharDb.formular(c, { titel: 'Char bearbeiten', fertig: n => { Daten.schreib('chars', Daten.lies('chars').map(x => (x.id === c.id ? n : x))); zeichne(); } });
++    el.replaceChildren(...treffer.map(c => {
++      const anzahl = h('input', { type: 'number', min: 1, max: 30, value: 1, class: 'kurz', 'aria-label': 'Anzahl ' + c.name });
++      const ini = h('input', { class: 'kurz', placeholder: 'würfeln', 'aria-label': 'Ini ' + c.name, title: 'Leer lassen, um 1W10 + Handeln - RM zu würfeln' });
++      return h('li', { class: 'zeile ' + c.gruppe, ondblclick: e => { if (!e.target.closest('input,button')) bearbeite(c); } }, h('span', { class: 'name' }, UI.token(c.token), c.name, ' ', UI.ausruestung({ waffen: Logik.waffenarten(c), klasse: Logik.ruestungsklasse(c) }), h('small', {}, ' ' + c.kategorien.join(', '))),
++        h('span', { class: 'reihe' }, h('label', {}, 'Anzahl ', anzahl), h('label', {}, 'Ini ', ini),
++          knopf('In den Kampf', () => {
++            if (ini.value.trim() && Logik.zahl(ini.value) === null) { melde('Ini muss eine Zahl sein.', 'fehler'); return; }
++            inDenKampf(c, Math.max(1, Math.min(30, Math.round(Logik.zahl(anzahl.value) ?? 1))), Logik.zahl(ini.value));
++          }, { class: 'haupt' }),
++          knopf('Bearbeiten', () => bearbeite(c)), knopf('⤓', () => Daten.exportiereEintrag('chars', c), { title: 'Als JSON exportieren', 'aria-label': c.name + ' exportieren' }),
++          knopf('✕', () => UI.frage('Char löschen?', '„' + c.name + '“ wird aus der Char-DB gelöscht.', () => { Daten.schreib('chars', Daten.lies('chars').filter(x => x.id !== c.id)); zeichne(); }, 'Löschen'), { 'aria-label': c.name + ' löschen' })));
++    }));
++    if (!treffer.length) el.append(h('li', { class: 'leer' }, chars.length ? 'Kein Treffer.' : 'Die Char-DB ist leer. Lege einen Char an oder importiere eine Datei.'));
++  }
++  return { el, ersetze: zeichne, suche: t => { sucht = t; zeichne(); }, neu: () => CharDb.formular(Logik.normChar({}), { titel: 'Neuer Char', fertig: n => { Daten.schreib('chars', [...Daten.lies('chars'), n]); zeichne(); } }) };
++}
++
++function oeffne(inDenKampf) {
++  let tab = 'chars';
++  const filterEl = h('div', { class: 'marken' }), suche = h('input', { type: 'search', placeholder: 'Suchen …', 'aria-label': 'Suchen', oninput: () => ansichten[tab].suche(suche.value) });
++  const gegenstaende = was => { const t = Ausruestung.tabelle(was, Daten.lies(was), { db: true, geaendert: () => Daten.schreib(was, t.lies()) }); return t; };
++  const ansichten = { chars: charliste(inDenKampf, filterEl), waffen: gegenstaende('waffen'), ruestung: gegenstaende('ruestung') };
++  const reiter = TABS.map(([was, t]) => h('button', { type: 'button', role: 'tab', 'data-tab': was, onclick: () => zeige(was), onkeydown: e => { const d = { ArrowLeft: 2, ArrowRight: 1 }[e.key]; if (d) { const i = (TABS.findIndex(x => x[0] === was) + d) % 3; zeige(TABS[i][0]); reiter[i].focus(); } } }, t));
++  const neu = knopf('', () => ansichten[tab].neu(), { class: 'haupt' });
++  function zeige(was) {
++    tab = was;
++    reiter.forEach(r => { const an = r.dataset.tab === was; r.setAttribute('aria-selected', String(an)); r.tabIndex = an ? 0 : -1; });
++    for (const [w] of TABS) ansichten[w].el.hidden = w !== was;
++    filterEl.hidden = was !== 'chars';
++    neu.textContent = '+ ' + { chars: 'Neuer Char', waffen: 'Neue Waffe', ruestung: 'Neues Rüstungsteil' }[was];
++    ansichten[was].suche(suche.value);
++  }
++  const allesNeu = () => { for (const [was] of TABS) ansichten[was].ersetze(Daten.lies(was)); ansichten[tab].suche(suche.value); };
++  function uebernimm(teile, titel) {
++    const da = TABS.map(t => t[0]).filter(was => teile[was]), text = da.map(was => Daten.zaehle(was, teile[was].length)).join(', ');
++    const fertig = ersetzen => { Daten.uebernimm(teile, ersetzen); allesNeu(); if (da.length === 1) zeige(da[0]); melde(text + ' übernommen.'); };
++    const art = UI.auswahl([['dazu', 'Ergänzen, gleiche Einträge werden ersetzt'], ['ersetzen', 'Bisherigen Inhalt vorher löschen']], 'dazu', { 'aria-label': 'Art des Imports' });
++    dialog(titel, [h('p', {}, 'Die Datei enthält: ' + text + '.'), UI.feld('Übernehmen', art), h('p', { class: 'hinweis' }, 'Betroffen: ' + da.map(was => Daten.ARTEN[was].lang).join(', ') + '. Gleich heißt bei Chars gleiche ID, sonst gleicher Name.')], () => fertig(art.value === 'ersetzen'), 'Übernehmen');
++  }
++  const posten = (t, was, format) => knopf(t, e => { e.target.closest('details').open = false; Daten.exportiere(was, format); });
++  const menue = h('details', { class: 'menue exportmenue' }, h('summary', {}, 'Exportieren ▾'), h('div', {}, posten('Gesamt-DB (JSON)', 'gesamt'), TABS.map(([was]) => [posten(Daten.ARTEN[was].lang + ' (JSON)', was), posten(Daten.ARTEN[was].lang + ' (CSV)', was, 'csv')])));
++  const d = dialog('Datenbank', [
++    h('div', { class: 'reihe dbkopf' }, h('div', { class: 'reiter', role: 'tablist' }, reiter), suche, neu,
++      knopf('Importieren', () => UI.dateiWaehlen((x, istText) => uebernimm(istText ? Csv.ausCsv(x) : Logik.deuteImport(x), 'Importieren'), true), { title: 'JSON oder CSV: Gesamt-DB, einzelne Datenbank oder einzelner Eintrag. Was drinsteht, wird erkannt.' }),
++      menue, knopf('Beispiele', () => uebernimm(Logik.deuteImport(VORGABEN.gesamt), 'Beispiele laden'), { title: 'Mitgelieferte Beispiele laden' })),
++    filterEl, TABS.map(([was]) => ansichten[was].el),
++    h('p', { class: 'hinweis' }, 'Änderungen werden sofort in diesem Browser gespeichert. Chars im Kampf und in der Char-DB haben eigene Kopien ihrer Waffen und Rüstung. Exportiere regelmäßig eine Gesamt-DB als Sicherung.')]);
++  d.classList.add('breit', 'datenbank');
++  d.addEventListener('click', e => { if (!menue.contains(e.target)) menue.open = false; });
++  // Enter übernimmt ein Feld und schließt nicht das Fenster
++  d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); e.target.blur(); } });
++  zeige('chars');
++}
++window.Datenbank = { oeffne };
++})();
+diff --git a/docs/js/legende.js b/docs/js/legende.js
+new file mode 100644
+index 0000000..d442e3c
+--- /dev/null
++++ b/docs/js/legende.js
+@@ -0,0 +1,39 @@
++/* Legende: vollständig im Fenster, als Kurzlegende im Randfeld nur mit dem, was gerade vorkommt. Beide nutzen dieselben Texte. */
++(function () {
++'use strict';
++const { h, knopf } = UI;
++const punkt = (z, t) => h('li', {}, h('span', { class: 'symbol' }, z), h('span', {}, t));
++/* an: { waffen, klassen, tokens, gruppen, zeilen } als Sets. Ohne an wird alles gezeigt. */
++const ZEILEN = { dran: ['▮', 'gefüllt: ist dran'], ausfall: [null, 'durchgestrichen: tot oder kampfunfähig'], tot: ['▯', 'durchsichtig: tot'], verborgen: ['┇', 'Farbstreifen gestrichelt: für Spieler:innen verborgen (??? oder unsichtbar)'], ereignis: ['⏱', 'Ereignis'] };
++function abschnitte(an, sl) {
++  const nur = (menge, alle) => alle.filter(x => !an || an[menge].has(x)), teil = (titel, punkte) => punkte.length > 0 && h('section', {}, h('h4', {}, titel), h('ul', {}, punkte));
++  return [
++    teil('Waffen', nur('waffen', Logik.WAFFENKATEGORIEN).map(k => punkt(UI.zeichen(k), Codebuch.waffenkategorien[k].lang))),
++    teil('Rüstung', nur('klassen', Object.keys(Codebuch.ruestungsklassen)).map(k => punkt('🛡️', k + ': ' + Codebuch.ruestungsklassen[k]))),
++    ...[['Gegner-Tokens', true], ['Charakter-Tokens', false]].map(([titel, g]) => teil(titel, nur('tokens', Logik.TOKEN).filter(t => Logik.GEGNERTOKEN.includes(t) === g).map(t => punkt(UI.token({ symbol: t, nummer: null }), Codebuch.token[t])))),
++    teil('Farben', nur('gruppen', Logik.GRUPPEN).map(g => punkt(h('span', { class: 'farbfeld ' + g }), Codebuch.gruppen[g]))),
++    teil('Zeilen', nur('zeilen', Object.keys(ZEILEN).filter(z => sl || z !== 'verborgen')).map(z => punkt(ZEILEN[z][0] || h('s', {}, 'Ab'), ZEILEN[z][1]))),
++    h('section', {}, h('h4', {}, 'Zustand nach übrigen TP bzw. GP'), UI.skala()),
++  ];
++}
++function fenster(zurueck, sl) {
++  const d = UI.dialog('Legende', [h('div', { class: 'erklaerung' }, abschnitte(null, sl)), zurueck && h('p', { class: 'hinweis' }, 'Spalten verschiebst du in der Kopfzeile durch Ziehen oder mit den Pfeiltasten.'), zurueck && h('div', { class: 'reihe' }, knopf('Reihenfolge zurücksetzen', () => { zurueck(); d.close(); }))]);
++  d.classList.add('breit'); d.scrollTop = 0;
++}
++/* chars: [{ art, gruppe, token, ausruestung: { waffen, klasse }, tot, besiegt, verborgen, dran }] */
++function kurz(chars, sl) {
++  const an = { waffen: new Set(), klassen: new Set(), tokens: new Set(), gruppen: new Set(), zeilen: new Set() };
++  for (const c of chars) {
++    if (c.dran) an.zeilen.add('dran');
++    if (c.verborgen) an.zeilen.add('verborgen');
++    if (c.art === 'ereignis') { an.zeilen.add('ereignis'); continue; }
++    if (c.gruppe) an.gruppen.add(c.gruppe);
++    if (c.token) an.tokens.add(c.token.symbol);
++    if (c.ausruestung) { c.ausruestung.waffen.forEach(w => an.waffen.add(w)); if (c.ausruestung.klasse) an.klassen.add(c.ausruestung.klasse); }
++    if (c.besiegt) an.zeilen.add('ausfall');
++    if (c.tot) an.zeilen.add('tot');
++  }
++  return [h('div', { class: 'kurzlegende' }, abschnitte(an, sl)), h('p', {}, knopf('Ganze Legende', () => fenster(null, sl), { class: 'klein' }))];
++}
++UI.legende = { fenster, kurz };
++})();
+diff --git a/docs/js/logik.js b/docs/js/logik.js
+index bb1185a..c4ee6ac 100644
+--- a/docs/js/logik.js
++++ b/docs/js/logik.js
+@@ -2,11 +2,12 @@
+ (function (wurzel) {
+ 'use strict';
+ 
+-const SCHEMA = 3; // 3: Token statt Typ, Waffen mit Kategorie und mehreren Angriffen, Rüstungsslots
++const SCHEMA = 4; // 3: Token statt Typ, Waffen mit Kategorie und mehreren Angriffen. 4: neue Tokens, Eigenschaften je Angriff
+ const GRUPPEN = ['sc', 'verbuendet', 'gegner'];
+ const SICHTBARKEITEN = ['sichtbar', 'anonym', 'unsichtbar'];
+-// zuerst die nummerierten Gegner-Tokens, dann die Klassen-Tokens der SC (Dummies)
+-const TOKEN = ['schwerter', 'pfeile', 'speere', 'totenkopf', 'schild', 'bogen', 'stern', 'krone'];
++const GEGNERTOKEN = ['schwerter', 'pfeile', 'speere', 'wolf', 'schaedel', 'schaedel2', 'schaedel3', 'hornschaedel', 'riesenschaedel', 'troll'];
++const TOKEN = [...GEGNERTOKEN, 'kreuz', 'auge', 'faust', 'schild', 'zauberstab', 'kapuze', 'hexenhut', 'blaetter', 'fluegel', 'pfote', 'doppelaxt', 'laute'];
++const NUMMERIERT = ['schwerter', 'pfeile', 'speere', 'wolf', 'troll'];
+ const WAFFENKATEGORIEN = ['klingen', 'aexte', 'stangen', 'hybrid', 'nahkampf', 'armbrust', 'bogen', 'schleuder', 'schuss', 'fernkampf'];
+ const SLOTS = ['kopf', 'rumpf', 'arme', 'beine', 'mantel', 'schild'];
+ const STANDARDFARBEN = { sc: '#3f7fe0', verbuendet: '#a5dbff', gegner: '#f0862a' };
+@@ -27,20 +28,27 @@ const liste = w => (Array.isArray(w) ? w : []);
+ const farbe = w => (/^#[0-9a-f]{6}$/i.test(w) ? w : null);
+ const mitLegacy = (o, neu, alt) => Object.prototype.hasOwnProperty.call(o, neu) ? o[neu] : o[alt];
+ 
+-/* Bis Version 2 gab es statt des Tokens einen Typ */
+-const TOKEN_AUS_TYP = [['boss', 'krone'], ['fernkampf', 'bogen'], ['magie', 'stern'], ['nahkampf', 'schwerter']];
++/* Bis Version 2 gab es statt des Tokens einen Typ, in Version 3 Platzhalter. Werte: [Gegner, SC und Verbündete] */
++const TOKEN_ALT = { boss: ['hornschaedel', 'fluegel'], fernkampf: ['pfeile', 'pfote'], magie: ['schaedel', 'zauberstab'], nahkampf: ['schwerter', 'schild'], totenkopf: ['schaedel', 'schaedel'], bogen: ['pfeile', 'pfote'], stern: ['schaedel', 'zauberstab'], krone: ['hornschaedel', 'fluegel'] };
+ function normToken(c) {
+-  if (c.token === undefined) { const t = TOKEN_AUS_TYP.find(([typ]) => liste(c.typen).includes(typ)); return t ? { symbol: t[1] === 'bogen' && c.gruppe !== 'sc' && c.gruppe !== 'verbuendet' ? 'pfeile' : t[1], nummer: null } : null; }
+-  if (!c.token || !TOKEN.includes(c.token.symbol)) return null;
+-  const n = zahl(c.token.nummer);
+-  return { symbol: c.token.symbol, nummer: n !== null && n >= 0 && n <= 99 ? Math.round(n) : null };
++  const alt = s => (TOKEN_ALT[s] || [])[c.gruppe === 'sc' || c.gruppe === 'verbuendet' ? 1 : 0];
++  const roh = c.token === undefined ? ['boss', 'fernkampf', 'magie', 'nahkampf'].find(t => liste(c.typen).includes(t)) : c.token && c.token.symbol;
++  const symbol = TOKEN.includes(roh) ? roh : alt(roh), n = zahl(c.token && c.token.nummer);
++  if (!symbol) return null;
++  return { symbol, nummer: NUMMERIERT.includes(symbol) && n !== null && n >= 1 && n <= 99 ? Math.round(n) : null };
++}
++function roemisch(n) {
++  let t = '';
++  for (const [w, z] of [[90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= w) { t += z; n -= w; }
++  return t;
+ }
+ const namen = w => [...new Set(liste(w).map(e => text(e, 40).trim()).filter(Boolean))];
+ function normWaffe(w) {
+   w = w && typeof w === 'object' ? w : {};
+-  // bis Version 2 standen AW und Schaden direkt an der Waffe
+-  const angriffe = (Array.isArray(w.angriffe) ? w.angriffe : [{ wert: w.wert, schaden: w.schaden }]).map(a => ({ name: text(a && a.name, 40), wert: zahl(a && a.wert), schaden: text(a && a.schaden, 40) }));
+-  return { name: text(w.name, 80), kategorie: ausListe(w.kategorie, WAFFENKATEGORIEN, null), angriffe: angriffe.filter(a => a.name || a.wert !== null || a.schaden), eigenschaften: namen(w.eigenschaften), hinweis: text(w.hinweis, 200) };
++  // bis Version 2 standen AW und Schaden direkt an der Waffe, bis Version 3 auch die Eigenschaften
++  const alle = namen(w.eigenschaften);
++  const angriffe = (Array.isArray(w.angriffe) && (w.angriffe.length || !alle.length) ? w.angriffe : [{ wert: w.wert, schaden: w.schaden }]).map(a => { a = a || {}; return { name: text(a.name, 40), wert: zahl(a.wert), schaden: text(a.schaden, 40), eigenschaften: namen([...alle, ...liste(a.eigenschaften)]) }; });
++  return { name: text(w.name, 80), kategorie: ausListe(w.kategorie, WAFFENKATEGORIEN, null), angriffe: angriffe.filter(a => a.name || a.wert !== null || a.schaden || a.eigenschaften.length), hinweis: text(w.hinweis, 200) };
+ }
+ function normRuestung(t) {
+   t = t && typeof t === 'object' ? t : {};
+@@ -148,6 +156,35 @@ function normAusruestungDb(d, art) {
+ const ordnung = k => k.kaempfer.map((c, i) => [c, i]).sort((a, b) => b[0].ini - a[0].ini || a[1] - b[1]).map(p => p[0]);
+ const finde = (k, id) => k.kaempfer.find(c => c.id === id) || null;
+ const findetStatt = (c, runde) => c.art !== 'ereignis' || c.nurRunde === null || c.nurRunde === runde;
++/* Erkennt am Inhalt, was eine JSON-Datei enthält. Liefert { chars, waffen, ruestung } mit den vorhandenen Teilen. */
++function deuteImport(d) {
++  if (!d || typeof d !== 'object') throw new Error('Die Datei enthält keine Datenbank und keinen Eintrag.');
++  if (d.kaempfer) throw new Error('Das ist ein gespeicherter Kampf. Öffne ihn über „Laden“.');
++  if (zahl(d.schemaVersion) > SCHEMA) throw new Error('Die Datei stammt aus einer neueren Version des Combat Managers.');
++  // Chars ohne eigene ID werden später über den Namen zugeordnet
++  const chars = l => { const n = normDb({ schemaVersion: d.schemaVersion, chars: l }).chars; return { chars: n, ohneId: n.filter((c, i) => !(l[i] && l[i].id)).map(c => c.id) }; };
++  const waffen = l => ({ waffen: normAusruestungDb(l, 'waffen-db').waffen }), ruestung = l => ({ ruestung: normAusruestungDb(l, 'ruestung-db').ruestung });
++  if (d.art === 'gesamt-db' || d['char-db'] || d['waffen-db'] || d['ruestung-db']) {
++    const teil = (n, f) => d[n] && deuteImport({ schemaVersion: d.schemaVersion, art: n, ...(Array.isArray(d[n]) ? { [f]: d[n] } : d[n]) });
++    return { ...teil('char-db', 'chars'), ...teil('waffen-db', 'waffen'), ...teil('ruestung-db', 'ruestung') };
++  }
++  if (Array.isArray(d) || Array.isArray(d.chars)) return chars(Array.isArray(d) ? d : d.chars);
++  if (d.art === 'waffe' || (!d.art && typeof d.name === 'string' && d.angriffe)) return waffen([d]);
++  if (d.art === 'ruestungsteil' || (!d.art && typeof d.name === 'string' && 'slot' in d)) return ruestung([d]);
++  if (d.art === 'char' || typeof d.name === 'string') return chars([d]);
++  if (Array.isArray(d.waffen)) return waffen(d.waffen);
++  if (Array.isArray(d.ruestung)) return ruestung(d.ruestung);
++  throw new Error('Die Datei enthält keine Datenbank und keinen Eintrag.');
++}
++/* Neue Einträge ergänzen. Gleiche ID (Chars) oder gleicher Name (Waffen, Rüstung) ersetzt den alten Eintrag. */
++function fuegeEin(alt, neu, ohneId) {
++  const aus = [...alt], name = x => x.name.trim().toLowerCase();
++  for (const n of neu) {
++    const i = aus.findIndex(a => (n.id && !(ohneId || []).includes(n.id) ? a.id === n.id : name(a) === name(n)));
++    if (i < 0) aus.push(n); else aus[i] = n.id ? { ...n, id: aus[i].id } : n;
++  }
++  return aus;
++}
+ const setztAus = (c, runde) => (c.art === 'ereignis' ? !findetStatt(c, runde) : c.tp !== null && c.tp <= 0);
+ 
+ function zugVor(k) {
+@@ -198,20 +235,11 @@ function entferne(k, id) {
+ 
+ /* ---------- Zustände ---------- */
+ 
+-function zustandTp(c) {
+-  if (c.tp === null) return null;
+-  if (c.tp <= 0) return 'tot';
+-  if (!c.tpMax || c.tpMax <= 0) return null;
+-  const verlust = (c.tpMax - c.tp) / c.tpMax * 100;
+-  return verlust <= 25 ? 'quasi unversehrt' : verlust <= 50 ? 'leicht verletzt' : verlust <= 75 ? 'verletzt' : verlust <= 90 ? 'schwer verletzt' : 'dem Tode nahe';
+-}
+-function zustandGp(c) {
+-  if (c.gp === null) return null;
+-  if (c.gp <= 0) return 'kampfunfähig';
+-  if (!c.gpMax || c.gpMax <= 0) return null;
+-  const verlust = (c.gpMax - c.gp) / c.gpMax * 100;
+-  return verlust <= 25 ? null : verlust <= 50 ? 'leicht entmutigt' : verlust <= 75 ? 'entmutigt' : verlust <= 90 ? 'schwer entmutigt' : 'der Verzweiflung nahe';
+-}
++/* Einstufung nach übrigen TP bzw. GP in Prozent: ab, TP-Text, GP-Text */
++const ZUSTAENDE = [[90, 'unversehrt', null], [60, 'leicht verletzt', 'leicht entmutigt'], [40, 'verletzt', 'entmutigt'], [10, 'schwer verletzt', 'schwer entmutigt'], [0, 'dem Tode nahe', 'der Verzweiflung nahe']];
++const stufe = (w, max, i) => (!max || max <= 0 ? null : ZUSTAENDE.find(z => w / max * 100 >= z[0])[i]);
++const zustandTp = c => (c.tp === null ? null : c.tp <= 0 ? 'tot' : stufe(c.tp, c.tpMax, 1));
++const zustandGp = c => (c.gp === null ? null : c.gp <= 0 ? 'kampfunfähig' : stufe(c.gp, c.gpMax, 2));
+ const besiegt = c => c.art === 'char' && ((c.tp !== null && c.tp <= 0) || (c.gp !== null && c.gp <= 0));
+ /* Tot, kampf- oder handlungsunfähig, sonst null */
+ const ausfall = c => (c.art !== 'char' ? null : c.tp !== null && c.tp <= 0 ? 'tot' : c.gp !== null && c.gp <= 0 ? 'kampfunfähig' : c.handlungsunfaehig ? 'handlungsunfähig' : null);
+@@ -498,8 +526,7 @@ function inKampf(k, vorlage, anzahl = 1, ini = null) {
+     if (c.tp === null) c.tp = c.tpMax;
+     if (c.gp === null) c.gp = c.gpMax;
+     if (!c.token && c.gruppe === 'gegner') c.token = { symbol: 'schwerter', nummer: null };
+-    // Klassen-Tokens der SC tragen keine Nummer
+-    if (c.token && TOKEN.indexOf(c.token.symbol) < 4 && (c.token.nummer === null || k.kaempfer.some(x => gleich(x.token, c.token)))) c.token.nummer = freieNummer(k, c.token.symbol);
++    if (c.token && NUMMERIERT.includes(c.token.symbol) && (c.token.nummer === null || k.kaempfer.some(x => gleich(x.token, c.token)))) c.token.nummer = freieNummer(k, c.token.symbol);
+     c.ini = ini ?? wuerfle(10) + (c.handeln ?? 0) - (gesamtRuestung(c).rm ?? 0);
+     k.kaempfer.push(c); neu.push(c);
+   }
+@@ -516,7 +543,7 @@ function passt(suche, ziel) {
+ }
+ 
+ const Logik = {
+-  SCHEMA, ohneDoppelt, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
++  SCHEMA, ohneDoppelt, deuteImport, fuegeEin, GEGNERTOKEN, NUMMERIERT, ZUSTAENDE, roemisch, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
+   zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, schutzwert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
+   logText, logKopf, logNummern, iniText, aktion, setzeGeheim, deckeAllesAuf, spielerSicht, inKampf, passt,
+ };
+diff --git a/docs/js/oberflaeche.js b/docs/js/oberflaeche.js
+index 5c0ac1d..3f3f86a 100644
+--- a/docs/js/oberflaeche.js
++++ b/docs/js/oberflaeche.js
+@@ -35,18 +35,20 @@ const frage = (titel, text, ja, knopftext) => dialog(titel, h('p', {}, text), ()
+ const feld = (beschriftung, eingabe, tipp) => h('label', { class: 'feld', title: tipp || null }, h('span', {}, beschriftung), eingabe);
+ const auswahl = (optionen, wert, attr = {}) => { const s = h('select', attr, optionen.map(([w, t]) => h('option', { value: w }, t))); s.value = wert; return s; };
+ 
+-function herunterladen(name, daten) {
+-  const url = URL.createObjectURL(new Blob([JSON.stringify(daten, null, 2)], { type: 'application/json' }));
++function herunterladen(name, daten, typ = 'application/json') {
++  const url = URL.createObjectURL(new Blob([typeof daten === 'string' ? daten : JSON.stringify(daten, null, 2)], { type: typ }));
+   const a = h('a', { href: url, download: name });
+   document.body.append(a); a.click(); a.remove();
+   setTimeout(() => URL.revokeObjectURL(url), 1000);
+ }
+ const dateiname = s => s.trim().toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'unbenannt';
+-function dateiWaehlen(fertig) {
+-  const i = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
++/* Mit csv: true sind auch CSV-Dateien erlaubt, dann heißt es fertig(text, true). Excel speichert CSV oft nicht als UTF-8. */
++const alsText = async f => { const b = await f.arrayBuffer(); try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1252').decode(b); } };
++function dateiWaehlen(fertig, csv = false) {
++  const i = h('input', { type: 'file', accept: '.json,application/json' + (csv ? ',.csv,text/csv' : ''), hidden: true, onchange: async () => {
+     const f = i.files[0]; i.remove();
+     if (!f) return;
+-    try { fertig(JSON.parse(await f.text())); } catch (e) { melde(e instanceof SyntaxError ? 'Die Datei enthält kein gültiges JSON.' : e.message, 'fehler'); }
++    try { const t = await alsText(f); if (csv && /\.csv$/i.test(f.name)) fertig(t, true); else fertig(JSON.parse(t.replace(/^\ufeff/, ''))); } catch (e) { melde(e instanceof SyntaxError ? 'Die Datei enthält kein gültiges JSON.' : e.message, 'fehler'); }
+   } });
+   document.body.append(i); i.click();
+ }
+@@ -79,13 +81,8 @@ function markdown(md) {
+   return aus;
+ }
+ function farbenSetzen(f) { for (const g of Logik.GRUPPEN) if (f && /^#[0-9a-f]{6}$/i.test(f[g])) document.documentElement.style.setProperty('--' + g, f[g]); }
+-/* Waffen-Emojis und Rüstungsklasse für die Ini-Reihenfolge */
+-const zeichen = k => { const w = Codebuch.waffenkategorien[k]; return w && h('span', { role: 'img', title: w.lang, 'aria-label': w.lang }, w.zeichen); };
+-const ausruestung = a => h('span', { class: 'ausruestung' }, a && a.waffen.map(zeichen), a && a.klasse && h('small', { title: 'Rüstung ' + a.klasse + ' (' + Codebuch.ruestungsklassen[a.klasse] + ')' }, '🛡️\u202f' + a.klasse));
+-
+-/* Farbstreifen am linken Rand, mit Gruppe als Tooltip */
+-const streifen = gruppe => h('span', { class: 'streifen', role: 'img', title: Codebuch.gruppen[gruppe] || 'unbekannt', 'aria-label': Codebuch.gruppen[gruppe] || 'unbekannt' });
+-const zustand = t => h('span', { class: 'zustand', title: t ? Codebuch.zustandsTipp : null, 'data-tipp': t ? Codebuch.zustandsTipp : null }, t || '');
++/* Farbstreifen am linken Rand, mit Gruppe als Tooltip. Gestrichelt heißt: für Spieler:innen verborgen. */
++const streifen = (gruppe, sichtbarkeit) => { const t = (Codebuch.gruppen[gruppe] || (gruppe === undefined ? 'Ereignis' : 'unbekannt')) + ({ anonym: ', für Spieler:innen ???', unsichtbar: ', für Spieler:innen unsichtbar' }[sichtbarkeit] || ''); return h('span', { class: 'streifen', role: 'img', title: t, 'aria-label': t }); };
+ /* Liste neu füllen und nur mitscrollen, wenn der bisher letzte Eintrag zu sehen war */
+ function logFuellen(box, liste, eintraege) {
+   const letzte = liste.lastElementChild, unten = !letzte || !box.clientHeight || letzte.getBoundingClientRect().top < box.getBoundingClientRect().bottom - 4, vorher = box.scrollTop;
+@@ -99,9 +96,9 @@ function logHaften(box) {
+   new ResizeObserver(() => { if (unten) box.scrollTop = box.scrollHeight; }).observe(box);
+ }
+ /* Tippen auf einen Text mit Tooltip soll ihn zeigen, nicht die Zeile auswählen */
+-const tippGemeint = e => !!e.pointerType && e.pointerType !== 'mouse' && !!e.target.closest('[data-tipp]');
++const tippGemeint = e => !!e.pointerType && e.pointerType !== 'mouse' && !!e.target.closest('[data-tipp],[data-blase]');
+ // Tooltips gibt es auf Touchscreens nicht, dort zeigt Antippen den Text
+ document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { const t = e.target.closest('[data-tipp]'); if (t) melde(t.dataset.tipp); } });
+ 
+-window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, zeichen, ausruestung, streifen, zustand, logFuellen, logHaften, tippGemeint };
++window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, streifen, logFuellen, logHaften, tippGemeint };
+ })();
+diff --git a/docs/js/sl.js b/docs/js/sl.js
+index 0113004..5c07733 100644
+--- a/docs/js/sl.js
++++ b/docs/js/sl.js
+@@ -2,7 +2,7 @@
+ (function () {
+ 'use strict';
+ const { h, knopf, feld, auswahl, dialog, frage, melde, speicher } = UI, F = Codebuch.felder, L = Logik;
+-const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['effekte', 'Effekte und Ereignisse'], ['regeln', 'Kurzregeln']];
++const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['effekte', 'Effekte und Ereignisse'], ['regeln', 'Kurzregeln'], ['legende', 'Legende']];
+ const SCHRITTE = 50;
+ let k = L.neuerKampf(), zurueck = [], vor = [], gewaehlt = null, app, raum = null, sitzung = null, sendeTisch = () => {}, netz = { text: 'Keine Sitzung', offen: false, personen: [] };
+ const layout = Object.assign({ offen: { stats: true, log: true, effekte: false, regeln: false }, links: 58, hoehe: {} }, speicher.lies('layout'));
+@@ -45,10 +45,10 @@ function zeile(c) {
+     knopf('Entfernen', () => { if (gewaehlt === c.id) gewaehlt = null; aendere(() => L.entferne(k, c.id)); })));
+   const li = h('li', {
+     class: ['zeile', ereignis ? 'ereignis' : c.gruppe, c.id === k.amZug && 'aktuell', c.id === gewaehlt && 'gewaehlt', L.besiegt(c) && 'besiegt', L.ausfall(c) === 'tot' && 'tot', c.sichtbarkeit !== 'sichtbar' && 'verborgen'].filter(Boolean).join(' '),
+-    'aria-current': c.id === k.amZug ? 'true' : null,
++    'aria-current': c.id === k.amZug ? 'true' : null, 'data-id': c.id,
+     onclick: e => { if (UI.tippGemeint(e) || e.target.closest('input,select,button,details')) return; gewaehlt = gewaehlt === c.id ? null : c.id; plane(); },
+   },
+-    UI.streifen(ereignis ? null : c.gruppe),
++    UI.streifen(ereignis ? undefined : c.gruppe, c.sichtbarkeit),
+     el.spalten.ordne({
+       token: ereignis ? h('span', { class: 'token leer' }, '⏱') : UI.token(c.token),
+       name: h('span', { class: 'name' }, eingabe(c.id, 'name', c.name, w => aend(x => { if (w.trim()) x.name = w.trim(); }), { 'aria-label': 'Name', size: Math.max(6, c.name.length) }), ereignis && c.nurRunde !== null && h('small', { class: 'lp' }, ' R' + c.nurRunde)),
+@@ -158,7 +158,7 @@ function statsInhalt() {
+   if (c.art === 'ereignis') return [h('h3', {}, c.name), c.effekt && h('p', {}, 'Löst aus: ', h('b', {}, c.effekt.name), ' (Dauer ' + (c.effekt.dauer === null ? 'unbegrenzt' : c.effekt.dauer + ' R') + ')'), c.notiz];
+   const paar = f => c[f] !== null && h('span', { title: F[f].tipp }, F[f].kurz + ' ', h('b', {}, c[f] + '/' + (c[f + 'Max'] ?? '–')));
+   return [h('h3', {}, c.name, ' ', UI.token(c.token), ' ', knopf('Bearbeiten', () => bearbeite(c), { class: 'klein' })),
+-    h('p', { class: 'zustand', title: Codebuch.zustandsTipp }, [Codebuch.gruppen[c.gruppe], L.zustand(c)].filter(Boolean).join(' · ')),
++    h('p', { class: 'zustand' }, Codebuch.gruppen[c.gruppe], L.zustand(c) && ' · ', UI.zustand(L.zustand(c))),
+     UI.stats({ werte: L.kampfwerte(c), waffen: c.waffen, ruestung: c.ruestung, faehigkeiten: c.faehigkeiten }, { paare: [paar('tp'), paar('gp')], uebernehmen: (n, schaden) => { form.was.value = n; if (schaden) { form.wert.value = L.wuerfelwert(schaden) ? schaden : ''; form.art.value = 'tp-'; } form.ergebnis.focus(); } }),
+     c.notiz && [h('h4', {}, 'Notiz (nur SL)'), h('p', { class: 'notiz' }, c.notiz)]];
+ }
+@@ -184,7 +184,8 @@ function effekteInhalt() {
+   return [h('h4', {}, 'Effekte'), an.length ? h('ul', { class: 'log' }, an.map(zeileE)) : h('p', { class: 'leer' }, 'Keine aktiven Effekte.'), aus.length > 0 && h('details', { class: 'alt' }, h('summary', {}, 'Inaktiv (' + aus.length + ')'), h('ul', { class: 'log' }, aus.map(zeileE))),
+     h('h4', {}, 'Ereignisse'), ereignisse.length ? h('ul', { class: 'log' }, ereignisse.map(zeileR)) : h('p', { class: 'leer' }, 'Keine Ereignisse.')];
+ }
+-const INHALT = { stats: statsInhalt, effekte: effekteInhalt };
++const legendeInhalt = () => UI.legende.kurz(k.kaempfer.filter(c => L.findetStatt(c, k.runde)).map(c => ({ ...c, ausruestung: { waffen: L.waffenarten(c), klasse: L.ruestungsklasse(c) }, tot: L.ausfall(c) === 'tot', besiegt: L.besiegt(c), verborgen: c.sichtbarkeit !== 'sichtbar', dran: c.id === k.amZug })), true);
++const INHALT = { stats: statsInhalt, effekte: effekteInhalt, legende: legendeInhalt };
+ 
+ function layoutAnwenden() {
+   el.raster.style.setProperty('--links', layout.links + '%');
+@@ -254,7 +255,7 @@ function einstellungen() {
+   const name = h('input', { value: k.name, maxlength: 80 }), farben = L.GRUPPEN.map(g => [g, h('input', { type: 'color', value: k.farben[g] })]);
+   const darf = h('input', { type: 'checkbox', checked: k.spielerEintraege });
+   dialog('Einstellungen', [feld('Name des Kampfs', name), h('label', { class: 'haken' }, darf, 'Spieler:innen dürfen Aktionen eintragen, wenn ein SC oder Verbündeter dran ist'), h('div', { class: 'reihe' }, farben.map(([g, i]) => feld(Codebuch.gruppen[g], i))), knopf('Standardfarben', () => farben.forEach(([g, i]) => { i.value = L.STANDARDFARBEN[g]; })),
+-    h('p', { class: 'hinweis' }, 'Tasten: N nächster Zug, V vorheriger Zug, 1 bis 4 Felder rechts, Strg+Z Undo, Strg+Y Redo.')], () => { aendere(() => { k.name = name.value.trim(); k.spielerEintraege = darf.checked; for (const [g, i] of farben) k.farben[g] = i.value; }); });
++    h('p', { class: 'hinweis' }, 'Tasten: N nächster Zug, V vorheriger Zug, 1 bis 5 Felder rechts, Doppelklick auf eine Zeile bearbeitet den Char, Strg+Z Undo, Strg+Y Redo.')], () => { aendere(() => { k.name = name.value.trim(); k.spielerEintraege = darf.checked; for (const [g, i] of farben) k.farben[g] = i.value; }); });
+ }
+ const runde = d => aendere(() => { k.runde = Math.max(1, k.runde + d); });
+ 
+@@ -278,13 +279,18 @@ function oeffne(ziel) {
+   app = ziel;
+   try { const roh = speicher.lies('kampf'); if (roh) k = L.normKampf(roh); } catch (e) { melde(e.message, 'fehler'); }
+   el.spalten = UI.spalten('sl', { token: '2.9rem', name: 'minmax(7.5rem,1.6fr)', tp: '6.3rem', gp: '6.1rem', zustand: 'minmax(4.6rem,1fr)', ausruestung: 'minmax(4.8rem,.8fr)', ini: '3.6rem', sicht: '6.6rem' }, '1.6rem', () => plane());
+-  el.ini = h('ol', { class: 'ini' }); el.runde = h('strong', {}); el.dran = h('span', { class: 'dran' }); el.netz = knopf('', sitzungDialog, { class: 'netz' });
++  // Doppelklick öffnet das Formular. In Zahlenfeldern markiert er weiter den Text.
++  el.ini = h('ol', { class: 'ini', ondblclick: e => {
++    const z = e.target.closest('.zeile'), c = z && L.finde(k, z.dataset.id);
++    if (!c || e.target.closest('button,select,details') || (e.target.matches('input') && !e.target.closest('.name'))) return;
++    e.preventDefault(); document.activeElement.blur(); gewaehlt = c.id; plane(); bearbeite(c);
++  } }); el.runde = h('strong', {}); el.dran = h('span', { class: 'dran' }); el.netz = knopf('', sitzungDialog, { class: 'netz' });
+   el.undo = knopf('Undo', undo, { title: 'Strg+Z' }); el.redo = knopf('Redo', redo, { title: 'Strg+Y oder Strg+Umschalt+Z' });
+   const trenner = h('div', { class: 'griff laengs', title: 'Breite ändern' });
+   ziehen(trenner, () => m => { const r = el.raster.getBoundingClientRect(); layout.links = Math.min(80, Math.max(30, (m.clientX - r.left) / r.width * 100)); layoutAnwenden(); });
+   el.raster = h('div', { class: 'raster' }, h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (gewaehlt && !e.target.closest('.zeile,.legende') && e.target.isConnected) { gewaehlt = null; plane(); } } }, el.spalten.el, el.ini), aktionsformular()), trenner, h('div', { class: 'rechts' }, felderBauen()));
+   app.replaceChildren(h('div', { class: 'sl' },
+-    h('header', { class: 'kopf' }, knopf('+ Char', neuerChar), knopf('Char-DB', () => CharDb.oeffne((v, n, ini) => { const c = aendere(() => L.inKampf(k, v, n, ini)); melde(c.map(x => x.name + ' (Ini ' + x.ini + ')').join(', ') + ' hinzugefügt.'); })), knopf('+ Ereignis', () => ereignisDialog(null)),
++    h('header', { class: 'kopf' }, knopf('+ Char', neuerChar), knopf('Datenbank', () => Datenbank.oeffne((v, n, ini) => { const c = aendere(() => L.inKampf(k, v, n, ini)); melde(c.map(x => x.name + ' (Ini ' + x.ini + ')').join(', ') + ' hinzugefügt.'); }), { title: 'Chars, Waffen und Rüstung' }), knopf('+ Ereignis', () => ereignisDialog(null)),
+       h('span', { class: 'gruppe' }, knopf('Speichern', () => Ablage.speichere(k), { title: 'Kampf als Datei sichern: im Session-Ordner, sonst als Download' }), knopf('Laden', laden), knopf('Neu', neu)), h('span', { class: 'gruppe' }, el.undo, el.redo),
+       h('span', { class: 'gruppe rundenwahl' }, knopf('-1', () => runde(-1), { 'aria-label': 'Runde zurück' }), el.runde, knopf('+1', () => runde(1), { 'aria-label': 'Runde vor' })),
+       h('span', { class: 'gruppe' }, el.netz, knopf('Spielerfenster', () => window.open(location.href.split('#')[0] + '#tisch', 'cm-tisch', 'width=1100,height=750'), { title: 'Für den zweiten Bildschirm' }), knopf('⚙', einstellungen, { 'aria-label': 'Einstellungen' }))),
+diff --git a/docs/js/spalten.js b/docs/js/spalten.js
+index 01b4d4b..23e9537 100644
+--- a/docs/js/spalten.js
++++ b/docs/js/spalten.js
+@@ -1,4 +1,4 @@
+-/* Kopfzeile der Ini-Reihenfolge: benennt die Spalten, ändert ihre Reihenfolge und öffnet die Zeichenerklärung. */
++/* Kopfzeile der Ini-Reihenfolge: benennt die Spalten, ändert ihre Reihenfolge und öffnet die Legende. */
+ (function () {
+ 'use strict';
+ const { h, knopf, speicher } = UI;
+@@ -16,22 +16,10 @@ function spalten(schluessel, breiten, fest, geaendert) {
+       onkeydown: e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); verschiebe(s, i + d); } },
+       ondragstart: e => { gezogen = s; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', s); }, ondragend: () => { gezogen = null; },
+       ondragover: e => { if (gezogen) e.preventDefault(); }, ondrop: e => { e.preventDefault(); if (gezogen) verschiebe(gezogen, i); } }, Codebuch.spalten[s])),
+-      knopf('?', () => erklaerung(() => setze([...alle])), { class: 'klein', title: 'Zeichenerklärung', 'aria-label': 'Zeichenerklärung' }));
++      knopf('?', () => UI.legende.fenster(() => setze([...alle]), schluessel === 'sl'), { class: 'klein', title: 'Legende', 'aria-label': 'Legende' }));
+   }
+   zeichne();
+   return { el, ordne: zellen => folge.map(s => zellen[s] || h('span', {})), breite: () => folge.map(s => breiten[s]).join(' ') + ' ' + fest };
+ }
+-function erklaerung(zurueck) {
+-  const punkt = (z, t) => h('li', {}, z, ' ', t), gruppe = g => punkt(h('span', { class: 'farbfeld ' + g }), Codebuch.gruppen[g]);
+-  const d = UI.dialog('Legende', [
+-    h('div', { class: 'erklaerung' },
+-      h('section', {}, h('h4', {}, 'Farben'), h('ul', {}, Logik.GRUPPEN.map(gruppe))),
+-      h('section', {}, h('h4', {}, 'Tokens'), h('ul', {}, Logik.TOKEN.map(s => punkt(UI.token({ symbol: s, nummer: null }), Codebuch.token[s].lang)))),
+-      h('section', {}, h('h4', {}, 'Waffen'), h('ul', {}, Logik.WAFFENKATEGORIEN.map(k => punkt(UI.zeichen(k), Codebuch.waffenkategorien[k].lang)))),
+-      h('section', {}, h('h4', {}, 'Rüstung'), h('ul', {}, Object.entries(Codebuch.ruestungsklassen).map(([k, t]) => punkt('🛡️ ' + k + ':', t))), h('h4', {}, 'Zeilen'), h('ul', {}, punkt('', 'Gefüllt: ist dran'), punkt('', 'Durchgestrichen: tot oder kampfunfähig'), punkt('', 'Durchsichtig: tot'), punkt('⏱', 'Ereignis'))),
+-      h('section', { class: 'quer' }, h('h4', {}, 'Zustand'), h('p', { class: 'notiz' }, Codebuch.zustandsTipp))),
+-    h('p', { class: 'hinweis' }, 'Spalten verschiebst du in der Kopfzeile durch Ziehen oder mit den Pfeiltasten.'), knopf('Reihenfolge zurücksetzen', () => { zurueck(); d.close(); })]);
+-  d.classList.add('breit');
+-}
+ UI.spalten = spalten;
+ })();
+diff --git a/docs/js/spieler.js b/docs/js/spieler.js
+index d45be20..5753f78 100644
+--- a/docs/js/spieler.js
++++ b/docs/js/spieler.js
+@@ -45,6 +45,7 @@ function ansicht(ziel, sende) {
+   const ini = h('ol', { class: 'ini gross' }), leer = h('p', { class: 'leer' }, 'Noch kein Kampf.'), flaechen = h('p', { class: 'marken' }), statsEl = h('section', { class: 'tafel statstafel' });
+   const log = h('ol', { class: 'log' }), logBox = h('div', { class: 'logbox', tabindex: 0, 'aria-label': 'Kampflog' }, log);
+   const spalten = UI.spalten('spieler', { token: '3rem', name: 'minmax(6rem,1.4fr)', zustand: 'minmax(5rem,1fr)', ausruestung: 'minmax(5rem,.9fr)', ini: '3.4rem' }, '1.8rem', () => zeichne());
++  const legende = h('div', {});
+   const aktion = sende ? aktionsfeld(sende) : null;
+   UI.logHaften(logBox);
+   let details = '';
+@@ -53,7 +54,8 @@ function ansicht(ziel, sende) {
+     h('div', { class: 'spielerraster' },
+       h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (!e.target.closest('.zeile,.legende')) abwaehlen(); } }, spalten.el, ini, leer, flaechen), aktion && aktion.el),
+       h('div', { class: 'rechts' }, statsEl, h('section', { class: 'tafel logtafel' }, h('h3', {}, 'Kampflog'), logBox),
+-        h('details', { class: 'tafel regeltafel' }, h('summary', {}, 'Kurzregeln'), h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN))))));
++        h('details', { class: 'tafel regeltafel' }, h('summary', {}, 'Kurzregeln'), h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN))),
++        h('details', { class: 'tafel regeltafel' }, h('summary', {}, 'Legende'), legende))));
+ 
+   function zeichne() {
+     if (!v) return;
+@@ -66,7 +68,7 @@ function ansicht(ziel, sende) {
+     for (const x of [ini, spalten.el]) x.style.setProperty('--spalten', spalten.breite());
+     ini.replaceChildren(...v.kaempfer.map(c => {
+       const li = h('li', { class: ['zeile', c.gruppe || 'unbekannt', c.id === v.amZug && 'aktuell', c.besiegt && 'besiegt', c.tot && 'tot', c.id === gewaehlt && 'gewaehlt', c.stats && 'klickbar'].filter(Boolean).join(' '), 'aria-current': c.id === v.amZug ? 'true' : null, onclick: c.stats ? e => { if (!UI.tippGemeint(e)) waehle(c); } : null },
+-        UI.streifen(c.gruppe), spalten.ordne({
++        UI.streifen(c.art === 'ereignis' ? undefined : c.gruppe), spalten.ordne({
+           token: c.art === 'ereignis' ? h('span', { class: 'token leer' }, '⏱') : UI.token(c.token), name: h('span', { class: 'name' }, c.name),
+           zustand: UI.zustand(c.zustand), ausruestung: UI.ausruestung(c.ausruestung), ini: h('span', { class: 'iniwert' }, Logik.iniText(c.ini)),
+         }), c.stats ? h('button', { type: 'button', class: 'statsknopf', title: 'Stats anzeigen', 'aria-label': 'Stats von ' + c.name, 'aria-pressed': String(c.id === gewaehlt) }, 'i') : h('span', {}),
+@@ -77,6 +79,7 @@ function ansicht(ziel, sende) {
+     leer.hidden = v.kaempfer.length > 0; flaechen.hidden = !v.flaechen.length; flaechen.replaceChildren('Fläche: ', ...v.flaechen.map(effektMarke));
+     statsEl.replaceChildren(...(gezeigt ? [h('h3', {}, UI.token(gezeigt.token), ' ', gezeigt.name), ...UI.stats(gezeigt.stats).flat(9).filter(Boolean)] : [h('p', { class: 'leer' }, 'Zeilen mit „i“ zeigen Stats, wenn du sie auswählst.')]));
+     UI.logFuellen(logBox, log, v.log.map(l => h('li', {}, h('small', {}, l.kopf + ' '), l.text)));
++    legende.replaceChildren(...UI.legende.kurz(v.kaempfer.map(c => ({ ...c, dran: c.id === v.amZug })), false));
+     if (aktion) aktion.zeige(v);
+   }
+   const warten = h('div', { class: 'warten' }, h('h1', {}, 'Combat Manager'), h('p', {}), h('p', { class: 'notiz hinweis' }));
+diff --git a/docs/js/stats.js b/docs/js/stats.js
+index 560a698..617afb6 100644
+--- a/docs/js/stats.js
++++ b/docs/js/stats.js
+@@ -8,10 +8,10 @@ function stats(s, { paare = [], uebernehmen } = {}) {
+   const wert = (f, w) => w !== null && w !== undefined && h('span', { title: F[f].tipp || F[f].lang }, F[f].kurz + ' ', h('b', {}, w));
+   const name = (n, schaden) => (uebernehmen ? h('button', { type: 'button', class: 'verweis', title: 'In das Aktionsfeld übernehmen', onclick: () => uebernehmen(n, schaden) }, n) : h('b', {}, n));
+   const eigenschaften = x => (x.eigenschaften || []).map(e => { const t = Codebuch.eigenschaft(e).text; return h('span', { class: 'eigenschaft', title: t, 'data-tipp': t && e + ': ' + t }, e); });
+-  const angriff = a => punkte(a.wert != null && 'AW ' + a.wert, a.schaden);
++  const angriff = a => [punkte(a.wert != null && 'AW ' + a.wert, a.schaden), ' ', eigenschaften(a)];
+   const waffe = x => {
+     const an = x.angriffe || [], eins = an.length === 1 && !an[0].name;
+-    return [Codebuch.waffenkategorien[x.kategorie] && [UI.zeichen(x.kategorie), ' '], name(x.name, eins ? an[0].schaden : ''), eins && angriff(an[0]), punkte(x.hinweis), ' ', eigenschaften(x),
++    return [Codebuch.waffenkategorien[x.kategorie] && [UI.zeichen(x.kategorie), ' '], name(x.name, eins ? an[0].schaden : ''), eins && angriff(an[0]), punkte(x.hinweis),
+       an.length > 0 && !eins && h('ul', {}, an.map(a => h('li', {}, a.name ? name(x.name + ' (' + a.name + ')', a.schaden) : 'Angriff', angriff(a))))];
+   };
+   const liste = (titel, eintraege, zeile) => eintraege.length > 0 && [h('h4', {}, titel), h('ul', {}, eintraege.map(e => h('li', {}, zeile(e))))];
+diff --git a/docs/js/token.js b/docs/js/token.js
+index 6da3b69..45573c7 100644
+--- a/docs/js/token.js
++++ b/docs/js/token.js
+@@ -1,60 +1,64 @@
+-/* Tokens als kleine Holzscheiben. Die Zeichnungen sind Platzhalter: BILDER austauschen genügt. */
++/* Tokens und Waffensymbole anzeigen. Die Zeichnungen stehen in zeichnungen.js. */
+ (function () {
+ 'use strict';
+ const { h, melde } = UI, NS = 'http://www.w3.org/2000/svg';
+-/* Alle Zeichnungen liegen in einem Feld von 48 x 48. l = Linie, f = Fläche, w = Aussparung */
+-const schaedel = [['f', 'M24 6C14 6 8 13 8 21c0 5 2 9 6 11v6h20v-6c4-2 6-6 6-11C40 13 34 6 24 6Z'], ['w', 'M17 18a4.5 4.5 0 1 0 .1 0ZM31 18a4.5 4.5 0 1 0 .1 0ZM24 27l-2.5 5h5Z'], ['r', 'M20 38v-4M24 38v-4M28 38v-4']];
+-const BILDER = {
+-  schwerter: [['l', 'M10 8 34 34M38 8 14 34'], ['l', 'M28 36 36 28M20 36 12 28M34 34l5 5M14 34l-5 5']],
+-  pfeile: [['r2', 'M10 10 38 38M38 10 10 38'], ['f', 'M5 5h11L5 16ZM43 5v11L32 5Z'], ['r2', 'M27 33h9M31 37h9M33 27v9M37 31v9M21 33h-9M17 37H8M15 27v9M11 31v9']],
+-  speere: [['l', 'M16 16 41 41M32 16 7 41'], ['f', 'M4 4 19 9 21 21 9 19ZM44 4 29 9 27 21 39 19Z']],
+-  totenkopf: schaedel,
+-  schild: [['f', 'M24 7 38 11v11c0 9-6 15-14 19C16 37 10 31 10 22V11Z'], ['r', 'M24 12v24M15 20h18']],
+-  bogen: [['l', 'M14 7c20 4 20 30 0 34'], ['r2', 'M14 7v34M8 24h30'], ['f', 'M42 24l-9-5v10Z']],
+-  stern: [['f', 'M24 6l5 13 13 5-13 5-5 13-5-13-13-5 13-5Z']],
+-  krone: [['f', 'M8 36V15l9 8 7-13 7 13 9-8v21Z']],
+-};
+-const s = (tag, attr, ...kinder) => { const e = document.createElementNS(NS, tag); for (const k in attr) e.setAttribute(k, attr[k]); e.append(...kinder); return e; };
+-const bild = teile => teile.map(([art, d]) => s('path', { d, class: 'z-' + art }));
+-/* gross: Gegner-Tokens zeigen dann wie auf der Battle Map einen Totenkopf mit dem Waffensymbol */
+-function scheibe(t, gross) {
+-  const mitKopf = gross && Codebuch.token[t.symbol].gegner && t.symbol !== 'totenkopf';
+-  const inhalt = mitKopf ? [s('g', { transform: 'translate(6 7) scale(1.08)' }, ...bild(BILDER[t.symbol])), s('g', { transform: 'translate(16 15) scale(.68)', class: 'kopf-vorn' }, ...bild(schaedel))] : [s('g', { transform: 'translate(10.5 10.5) scale(.9)' }, ...bild(BILDER[t.symbol]))];
+-  return s('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true' }, s('circle', { cx: 32, cy: 32, r: 30, class: 'holz' }), s('circle', { cx: 32, cy: 32, r: 26, class: 'ring' }), ...inhalt);
++const s = (tag, attr, ...kinder) => { const e = document.createElementNS(NS, tag); for (const k in attr) if (attr[k]) e.setAttribute(k, attr[k]); e.append(...kinder); return e; };
++const bild = (teile, p) => teile.map(x => (Array.isArray(x) ? s('path', { class: p + x[0], d: x[1], transform: x[2] }) : s('g', { transform: x.t }, ...bild(x.teile, p))));
++function scheibe(symbol, gross) {
++  const z = Zeichnungen.TOKEN[symbol];
++  return s('svg', { viewBox: '0 0 64 64', 'aria-hidden': 'true', class: 'scheibe' + (Logik.GEGNERTOKEN.includes(symbol) ? ' gegner' : '') }, s('circle', { cx: 32, cy: 32, r: 30, class: 'holz' }), ...bild((gross && z.gross) || z.klein, 'z-'));
+ }
+-const text = t => Codebuch.token[t.symbol].lang + (t.nummer !== null ? ' ' + t.nummer : '');
+-function vorschau(t) {
+-  return h('span', { class: 'token gross' }, scheibe(t, true), t.nummer !== null && h('b', {}, t.nummer));
+-}
+-let blase = null;
+-const weg = () => { if (blase) blase.remove(); blase = null; };
+-function zeige(e, t) {
++const nummer = t => t.nummer !== null && h('b', {}, Logik.roemisch(t.nummer));
++const text = t => Codebuch.token[t.symbol] + (t.nummer !== null ? ' ' + Logik.roemisch(t.nummer) : '');
++
++/* Blase neben einem Element, mit Maus beim Zeigen, mit Touch beim Antippen */
++let blase = null, quelle = null;
++const weg = () => { if (blase) blase.remove(); blase = quelle = null; };
++function zeige(el, inhalt) {
+   weg();
+-  const r = e.currentTarget.getBoundingClientRect();
+-  blase = h('div', { class: 'tokenblase', role: 'tooltip' }, vorschau(t), h('span', {}, text(t)));
+-  (e.currentTarget.closest('dialog') || document.body).append(blase);
+-  blase.style.setProperty('left', Math.min(r.right + 8, innerWidth - 170) + 'px');
+-  blase.style.setProperty('top', Math.max(8, Math.min(r.top - 40, innerHeight - 190)) + 'px');
++  const r = el.getBoundingClientRect();
++  quelle = el; blase = h('div', { class: 'blase', role: 'tooltip' }, inhalt());
++  (el.closest('dialog') || document.body).append(blase);
++  const b = blase.getBoundingClientRect(), rechts = r.right + 8 + b.width < innerWidth;
++  blase.style.setProperty('left', Math.max(8, rechts ? r.right + 8 : r.left - b.width - 8) + 'px');
++  blase.style.setProperty('top', Math.max(8, Math.min(r.top - 20, innerHeight - b.height - 8)) + 'px');
++}
++function mitBlase(el, inhalt) {
++  el.setAttribute('data-blase', '');
++  el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') zeige(el, inhalt); });
++  el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') weg(); });
++  el.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') zeige(el, inhalt); });
++  return el;
+ }
+ addEventListener('scroll', weg, true);
+-document.addEventListener('pointerdown', weg);
+-/* Das kleine Token in einer Zeile. Beim Zeigen darauf oder Antippen erscheint die große Variante. */
++document.addEventListener('pointerdown', weg, true);
++// Wird die Zeile neu gezeichnet, verschwindet auch ihre Blase
++document.addEventListener('pointermove', e => { if (quelle && !quelle.isConnected && e.pointerType === 'mouse') weg(); });
++
++/* Kleines Token in einer Zeile, die Blase zeigt die große Variante */
+ function token(t) {
+   if (!t || !Codebuch.token[t.symbol]) return h('span', { class: 'token leer' });
+-  return h('span', { class: 'token', role: 'img', 'aria-label': 'Token ' + text(t), onpointerenter: e => zeige(e, t), onpointerleave: e => { if (e.pointerType === 'mouse') weg(); } }, scheibe(t, false), t.nummer !== null && h('b', {}, t.nummer));
++  return mitBlase(h('span', { class: 'token', role: 'img', 'aria-label': 'Token ' + text(t) }, scheibe(t.symbol), nummer(t)), () => [h('span', { class: 'token gross' }, scheibe(t.symbol, true), nummer(t)), h('span', {}, text(t))]);
+ }
++const waffenbild = k => s('svg', { viewBox: '0 0 48 48', class: 'waffe', 'aria-hidden': 'true' }, ...bild(Zeichnungen.WAFFEN[k], 'w-'));
++/* Symbol eines Waffentyps */
++const zeichen = k => Codebuch.waffenkategorien[k] && mitBlase(h('span', { class: 'waffenzeichen', role: 'img', 'aria-label': Codebuch.waffenkategorien[k].lang }, waffenbild(k)), () => [h('span', { class: 'waffegross' }, waffenbild(k)), h('span', {}, Codebuch.waffenkategorien[k].lang)]);
++const ausruestung = a => h('span', { class: 'ausruestung' }, a && a.waffen.map(zeichen), a && a.klasse && h('small', { title: 'Rüstung ' + a.klasse + ' (' + Codebuch.ruestungsklassen[a.klasse] + ')' }, '🛡️\u202f' + a.klasse));
++const skala = () => h('table', { class: 'skala' }, h('tr', {}, h('th', {}, 'übrig'), h('th', {}, 'TP'), h('th', {}, 'GP')), Codebuch.zustaende.map(z => h('tr', {}, z.map(x => h('td', {}, x)))));
++const zustand = t => (t ? mitBlase(h('span', { class: 'zustand' }, t), () => skala()) : h('span', { class: 'zustand' }));
+ /* Auswahl im Formular */
+ function tokenwahl(alt) {
+   let symbol = alt ? alt.symbol : null;
+-  const nr = h('input', { class: 'kurz', inputmode: 'numeric', value: alt && alt.nummer !== null ? alt.nummer : '', placeholder: 'auto', 'aria-label': 'Token-Nummer' });
+-  const knoepfe = [null, ...Logik.TOKEN].map(w => h('button', { type: 'button', class: 'tokenknopf', title: w ? Codebuch.token[w].lang : 'Kein Token', 'aria-label': w ? Codebuch.token[w].lang : 'Kein Token', onclick: () => { symbol = w; zeichne(); } }, w ? h('span', { class: 'token' }, scheibe({ symbol: w }, false)) : '–'));
+-  const zeichne = () => knoepfe.forEach((k, i) => k.setAttribute('aria-pressed', String(symbol === (i ? Logik.TOKEN[i - 1] : null))));
++  const nr = h('input', { class: 'kurz', inputmode: 'numeric', value: alt && alt.nummer !== null ? alt.nummer : '', placeholder: 'auto', 'aria-label': 'Token-Nummer' }), nrFeld = h('label', {}, 'Nummer ', nr);
++  const waehlbar = w => h('button', { type: 'button', class: 'tokenknopf', 'data-symbol': w || '', title: w ? Codebuch.token[w] : 'Kein Token', 'aria-label': w ? Codebuch.token[w] : 'Kein Token', onclick: () => { symbol = w; zeichne(); } }, w ? h('span', { class: 'token' }, scheibe(w)) : '–');
++  const gegner = Logik.GEGNERTOKEN.map(waehlbar), chars = Logik.TOKEN.filter(t => !Logik.GEGNERTOKEN.includes(t)).map(waehlbar), ohne = waehlbar(null);
++  const zeichne = () => { for (const k of [ohne, ...gegner, ...chars]) k.setAttribute('aria-pressed', String((symbol || '') === k.dataset.symbol)); nrFeld.hidden = !Logik.NUMMERIERT.includes(symbol); };
+   zeichne();
+-  return { el: h('fieldset', {}, h('legend', {}, 'Token auf der Battle Map'), h('div', { class: 'reihe' }, knoepfe, h('label', {}, 'Nummer ', nr))), lies: () => {
++  return { el: h('fieldset', {}, h('legend', {}, 'Token auf der Battle Map'), h('div', { class: 'tokenreihe' }, ohne, gegner), h('div', { class: 'tokenreihe' }, chars), nrFeld), lies: () => {
+     const t = nr.value.trim(), n = Logik.zahl(t);
+-    if (t && (n === null || n < 0 || n > 99)) { melde('Die Token-Nummer muss zwischen 0 und 99 liegen.', 'fehler'); nr.focus(); return undefined; }
++    if (!nrFeld.hidden && t && (n === null || n < 1 || n > 99)) { melde('Die Token-Nummer muss zwischen 1 und 99 liegen.', 'fehler'); nr.focus(); return undefined; }
+     return symbol ? { symbol, nummer: n } : null;
+   } };
+ }
+-Object.assign(UI, { token, tokenwahl });
++Object.assign(UI, { token, tokenwahl, zeichen, ausruestung, zustand, skala });
+ })();
+diff --git a/docs/js/vorgaben.js b/docs/js/vorgaben.js
+index 2ab6421..594068e 100644
+--- a/docs/js/vorgaben.js
++++ b/docs/js/vorgaben.js
+@@ -1,2 +1,2 @@
+ /* Automatisch erzeugt aus docs/data/, nicht von Hand ändern. */
+-window.VORGABEN = {"chars":{"schemaVersion":3,"art":"char-db","chars":[{"id":"x000000000001","name":"Wachmann","gruppe":"gegner","kategorien":["Kämpfer:innen (Fern)"],"token":{"symbol":"pfeile","nummer":null},"tpMax":125,"handeln":40,"waffen":[{"name":"Kurzbogen","kategorie":"bogen","angriffe":[{"name":"","wert":55,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""},{"name":"Dolch","kategorie":"klingen","angriffe":[{"name":"","wert":45,"schaden":"3W10"}],"eigenschaften":[],"hinweis":""}],"ruestung":[{"name":"Eisenhelm","slot":"kopf","rw":4,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Kettenhemd","slot":"rumpf","rw":9,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"faehigkeiten":[],"notiz":"Beispielwerte"},{"id":"x000000000002","name":"Dieb","gruppe":"gegner","kategorien":["Heimliche"],"token":{"symbol":"schwerter","nummer":null},"tpMax":90,"handeln":50,"waffen":[{"name":"Kleine Armbrust","kategorie":"armbrust","angriffe":[{"name":"","wert":60,"schaden":"4W10"}],"eigenschaften":[],"hinweis":""}],"ruestung":[{"name":"Lederwams","slot":"rumpf","rw":5,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"faehigkeiten":[{"name":"Schleichen","wert":65,"hinweis":""}],"notiz":"Beispielwerte"},{"id":"x000000000003","name":"Schattenwesen","gruppe":"gegner","kategorien":["Mystische Kreaturen"],"token":{"symbol":"totenkopf","nummer":null},"tpMax":80,"handeln":45,"waffen":[],"ruestung":[],"faehigkeiten":[{"name":"Dunkelheit","wert":60,"hinweis":"4 R, Fläche"}],"notiz":"Beispielwerte"},{"id":"x000000000004","name":"Magierin","gruppe":"sc","kategorien":["SC","Magiewirker"],"token":{"symbol":"stern","nummer":null},"tpMax":100,"gpMax":100,"handeln":35,"waffen":[{"name":"Kampfstab","kategorie":"nahkampf","angriffe":[{"name":"","wert":40,"schaden":"3W10"}],"eigenschaften":[],"hinweis":""}],"ruestung":[{"name":"Reisemantel","slot":"mantel","rw":1,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"faehigkeiten":[{"name":"Solmarrs","wert":60,"hinweis":""},{"name":"Magierrüstung","wert":null,"hinweis":"10 R"}],"notiz":"Beispielwerte"},{"id":"x000000000005","name":"Speerträgerin","gruppe":"verbuendet","kategorien":["NSC","Kämpfer:innen (Nah)"],"token":{"symbol":"speere","nummer":null},"tpMax":110,"gpMax":80,"handeln":45,"waffen":[{"name":"Wurfspeer","kategorie":"hybrid","angriffe":[{"name":"Stoß","wert":60,"schaden":"4W10"},{"name":"Wurf","wert":50,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""}],"ruestung":[{"name":"Lederkappe","slot":"kopf","rw":2,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Lederwams","slot":"rumpf","rw":5,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Rundschild","slot":"schild","rw":6,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"faehigkeiten":[{"name":"Einschüchtern","wert":40,"hinweis":""}],"notiz":"Beispielwerte"}]},"waffen":{"schemaVersion":3,"art":"waffen-db","waffen":[{"name":"Dolch","kategorie":"klingen","angriffe":[{"name":"","wert":null,"schaden":"3W10"}],"eigenschaften":[],"hinweis":""},{"name":"Langschwert","kategorie":"klingen","angriffe":[{"name":"","wert":null,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""},{"name":"Streitaxt","kategorie":"aexte","angriffe":[{"name":"","wert":null,"schaden":"6W10"}],"eigenschaften":[],"hinweis":""},{"name":"Kriegshammer","kategorie":"aexte","angriffe":[{"name":"","wert":null,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""},{"name":"Speer","kategorie":"stangen","angriffe":[{"name":"","wert":null,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""},{"name":"Hellebarde","kategorie":"stangen","angriffe":[{"name":"","wert":null,"schaden":"6W10"}],"eigenschaften":[],"hinweis":""},{"name":"Wurfspeer","kategorie":"hybrid","angriffe":[{"name":"Stoß","wert":null,"schaden":"4W10"},{"name":"Wurf","wert":null,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""},{"name":"Kampfstab","kategorie":"nahkampf","angriffe":[{"name":"","wert":null,"schaden":"3W10"}],"eigenschaften":[],"hinweis":""},{"name":"Kleine Armbrust","kategorie":"armbrust","angriffe":[{"name":"","wert":null,"schaden":"4W10"}],"eigenschaften":[],"hinweis":""},{"name":"Kurzbogen","kategorie":"bogen","angriffe":[{"name":"","wert":null,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""},{"name":"Schleuder","kategorie":"schleuder","angriffe":[{"name":"","wert":null,"schaden":"3W10"}],"eigenschaften":[],"hinweis":""},{"name":"Steinschlosspistole","kategorie":"schuss","angriffe":[{"name":"","wert":null,"schaden":"6W10"}],"eigenschaften":[],"hinweis":""},{"name":"Wurfmesser","kategorie":"fernkampf","angriffe":[{"name":"","wert":null,"schaden":"2W10"}],"eigenschaften":[],"hinweis":""}]},"ruestung":{"schemaVersion":3,"art":"ruestung-db","ruestung":[{"name":"Lederkappe","slot":"kopf","rw":2,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Eisenhelm","slot":"kopf","rw":4,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Lederwams","slot":"rumpf","rw":5,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Kettenhemd","slot":"rumpf","rw":9,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Plattenharnisch","slot":"rumpf","rw":14,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Meisterhafter Harnisch","slot":"rumpf","rw":14,"meisterhaft":true,"eigenschaften":[],"hinweis":""},{"name":"Armschienen","slot":"arme","rw":3,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Beinschienen","slot":"beine","rw":3,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Reisemantel","slot":"mantel","rw":1,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Rundschild","slot":"schild","rw":6,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Turmschild","slot":"schild","rw":10,"meisterhaft":false,"eigenschaften":[],"hinweis":""}]},"beispiel":{"schemaVersion":3,"art":"kampf","name":"Beispielkampf","runde":1,"amZug":"xe4c468721e5f","farben":{"sc":"#3f7fe0","verbuendet":"#a5dbff","gegner":"#f0862a"},"spielerEintraege":true,"kaempfer":[{"id":"xd2ebb9f30a0d","name":"Magierin","gruppe":"sc","kategorien":["SC","Magiewirker"],"token":{"symbol":"stern","nummer":null},"waffen":[{"name":"Kampfstab","kategorie":"nahkampf","angriffe":[{"name":"","wert":40,"schaden":"3W10"}],"eigenschaften":[],"hinweis":""}],"faehigkeiten":[{"name":"Solmarrs","wert":60,"hinweis":""},{"name":"Magierrüstung","wert":null,"hinweis":"10 R"}],"ruestung":[{"name":"Reisemantel","slot":"mantel","rw":1,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"farbe":null,"notiz":"Beispielwerte","tp":100,"tpMax":100,"gp":100,"gpMax":100,"handeln":35,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":42,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"sichtbar","zeige":{"zustand":true,"werte":true,"waffen":true,"ruestung":true,"faehigkeiten":true}},{"id":"xd73906536853","name":"Speerträgerin","gruppe":"verbuendet","kategorien":["NSC","Kämpfer:innen (Nah)"],"token":{"symbol":"speere","nummer":1},"waffen":[{"name":"Wurfspeer","kategorie":"hybrid","angriffe":[{"name":"Stoß","wert":60,"schaden":"4W10"},{"name":"Wurf","wert":50,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""}],"faehigkeiten":[{"name":"Einschüchtern","wert":40,"hinweis":""}],"ruestung":[{"name":"Lederkappe","slot":"kopf","rw":2,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Lederwams","slot":"rumpf","rw":5,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Rundschild","slot":"schild","rw":6,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"farbe":null,"notiz":"Beispielwerte","tp":110,"tpMax":110,"gp":80,"gpMax":80,"handeln":45,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":47,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"sichtbar","zeige":{"zustand":true,"werte":true,"waffen":true,"ruestung":true,"faehigkeiten":true}},{"id":"x916fb41a63c5","name":"Wachmann 1","gruppe":"gegner","kategorien":["Kämpfer:innen (Fern)"],"token":{"symbol":"pfeile","nummer":1},"waffen":[{"name":"Kurzbogen","kategorie":"bogen","angriffe":[{"name":"","wert":55,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""},{"name":"Dolch","kategorie":"klingen","angriffe":[{"name":"","wert":45,"schaden":"3W10"}],"eigenschaften":[],"hinweis":""}],"faehigkeiten":[],"ruestung":[{"name":"Eisenhelm","slot":"kopf","rw":4,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Kettenhemd","slot":"rumpf","rw":9,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"farbe":null,"notiz":"Beispielwerte","tp":125,"tpMax":125,"gp":null,"gpMax":null,"handeln":40,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":38,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"sichtbar","zeige":{"zustand":true,"werte":false,"waffen":true,"ruestung":true,"faehigkeiten":false}},{"id":"x4f52782967c2","name":"Wachmann 2","gruppe":"gegner","kategorien":["Kämpfer:innen (Fern)"],"token":{"symbol":"pfeile","nummer":2},"waffen":[{"name":"Kurzbogen","kategorie":"bogen","angriffe":[{"name":"","wert":55,"schaden":"5W10"}],"eigenschaften":[],"hinweis":""},{"name":"Dolch","kategorie":"klingen","angriffe":[{"name":"","wert":45,"schaden":"3W10"}],"eigenschaften":[],"hinweis":""}],"faehigkeiten":[],"ruestung":[{"name":"Eisenhelm","slot":"kopf","rw":4,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Kettenhemd","slot":"rumpf","rw":9,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"farbe":null,"notiz":"Beispielwerte","tp":125,"tpMax":125,"gp":null,"gpMax":null,"handeln":40,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":36,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"sichtbar","zeige":{"zustand":true,"werte":false,"waffen":true,"ruestung":true,"faehigkeiten":false}},{"id":"xe4c468721e5f","name":"Schattenwesen","gruppe":"gegner","kategorien":["Mystische Kreaturen"],"token":{"symbol":"totenkopf","nummer":1},"waffen":[],"faehigkeiten":[{"name":"Dunkelheit","wert":60,"hinweis":"4 R, Fläche"}],"ruestung":[],"farbe":null,"notiz":"Beispielwerte","tp":80,"tpMax":80,"gp":null,"gpMax":null,"handeln":45,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":50,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"anonym","zeige":{"zustand":true,"werte":false,"waffen":true,"ruestung":true,"faehigkeiten":false}},{"id":"x896b03876829","name":"Nebel zieht auf","gruppe":"gegner","kategorien":[],"token":null,"waffen":[],"faehigkeiten":[],"ruestung":[],"farbe":null,"notiz":"","tp":null,"tpMax":null,"gp":null,"gpMax":null,"handeln":null,"ruestungswert":null,"ruestungsmalus":null,"art":"ereignis","ini":40,"nurRunde":2,"handlungsunfaehig":false,"effekt":{"name":"Schlechte Sicht","dauer":3,"ziele":[],"flaeche":true,"kommentar":""},"ausgeloest":null,"sichtbarkeit":"unsichtbar","zeige":{"zustand":true,"werte":false,"waffen":true,"ruestung":true,"faehigkeiten":false}}],"effekte":[],"log":[]}};
++window.VORGABEN = {"gesamt":{"schemaVersion":4,"art":"gesamt-db","char-db":{"schemaVersion":4,"art":"char-db","chars":[{"id":"x000000000001","name":"Wachmann","gruppe":"gegner","kategorien":["Kämpfer:innen (Fern)"],"token":{"symbol":"pfeile","nummer":null},"tpMax":125,"handeln":40,"waffen":[{"name":"Kurzbogen","kategorie":"bogen","angriffe":[{"name":"","wert":55,"schaden":"5W10","eigenschaften":[]}],"hinweis":""},{"name":"Dolch","kategorie":"klingen","angriffe":[{"name":"","wert":45,"schaden":"3W10","eigenschaften":[]}],"hinweis":""}],"ruestung":[{"name":"Eisenhelm","slot":"kopf","rw":4,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Kettenhemd","slot":"rumpf","rw":9,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"faehigkeiten":[],"notiz":"Beispielwerte"},{"id":"x000000000002","name":"Dieb","gruppe":"gegner","kategorien":["Heimliche"],"token":{"symbol":"schwerter","nummer":null},"tpMax":90,"handeln":50,"waffen":[{"name":"Kleine Armbrust","kategorie":"armbrust","angriffe":[{"name":"","wert":60,"schaden":"4W10","eigenschaften":[]}],"hinweis":""}],"ruestung":[{"name":"Lederwams","slot":"rumpf","rw":5,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"faehigkeiten":[{"name":"Schleichen","wert":65,"hinweis":""}],"notiz":"Beispielwerte"},{"id":"x000000000003","name":"Schattenwesen","gruppe":"gegner","kategorien":["Mystische Kreaturen"],"token":{"symbol":"schaedel","nummer":null},"tpMax":80,"handeln":45,"waffen":[],"ruestung":[],"faehigkeiten":[{"name":"Dunkelheit","wert":60,"hinweis":"4 R, Fläche"}],"notiz":"Beispielwerte"},{"id":"x000000000004","name":"Magierin","gruppe":"sc","kategorien":["SC","Magiewirker"],"token":{"symbol":"hexenhut","nummer":null},"tpMax":100,"gpMax":100,"handeln":35,"waffen":[{"name":"Kampfstab","kategorie":"stangen","angriffe":[{"name":"","wert":40,"schaden":"3W10","eigenschaften":[]}],"hinweis":""}],"ruestung":[{"name":"Reisemantel","slot":"mantel","rw":1,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"faehigkeiten":[{"name":"Solmarrs","wert":60,"hinweis":""},{"name":"Magierrüstung","wert":null,"hinweis":"10 R"}],"notiz":"Beispielwerte"},{"id":"x000000000005","name":"Speerträgerin","gruppe":"verbuendet","kategorien":["NSC","Kämpfer:innen (Nah)"],"token":{"symbol":"schild","nummer":null},"tpMax":110,"gpMax":80,"handeln":45,"waffen":[{"name":"Wurfspeer","kategorie":"hybrid","angriffe":[{"name":"Stoß","wert":60,"schaden":"4W10","eigenschaften":[]},{"name":"Wurf","wert":50,"schaden":"5W10","eigenschaften":[]}],"hinweis":""}],"ruestung":[{"name":"Lederkappe","slot":"kopf","rw":2,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Lederwams","slot":"rumpf","rw":5,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Rundschild","slot":"schild","rw":6,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"faehigkeiten":[{"name":"Einschüchtern","wert":40,"hinweis":""}],"notiz":"Beispielwerte"}]},"waffen-db":{"schemaVersion":4,"art":"waffen-db","waffen":[{"name":"Dolch","kategorie":"klingen","angriffe":[{"name":"","wert":null,"schaden":"3W10","eigenschaften":[]}],"hinweis":""},{"name":"Langschwert","kategorie":"klingen","angriffe":[{"name":"","wert":null,"schaden":"5W10","eigenschaften":[]}],"hinweis":""},{"name":"Streitaxt","kategorie":"aexte","angriffe":[{"name":"","wert":null,"schaden":"6W10","eigenschaften":[]}],"hinweis":""},{"name":"Kampfaxt","kategorie":"hybrid","angriffe":[{"name":"Axtblatt","wert":null,"schaden":"5W10","eigenschaften":["Flink 5"]},{"name":"Dorn","wert":null,"schaden":"4W10","eigenschaften":["Rüstungsbrechend 20"]}],"hinweis":""},{"name":"Kriegshammer","kategorie":"aexte","angriffe":[{"name":"","wert":null,"schaden":"5W10","eigenschaften":[]}],"hinweis":""},{"name":"Speer","kategorie":"stangen","angriffe":[{"name":"","wert":null,"schaden":"5W10","eigenschaften":[]}],"hinweis":""},{"name":"Hellebarde","kategorie":"stangen","angriffe":[{"name":"","wert":null,"schaden":"6W10","eigenschaften":[]}],"hinweis":""},{"name":"Wurfspeer","kategorie":"hybrid","angriffe":[{"name":"Stoß","wert":null,"schaden":"4W10","eigenschaften":[]},{"name":"Wurf","wert":null,"schaden":"5W10","eigenschaften":[]}],"hinweis":""},{"name":"Kampfstab","kategorie":"stangen","angriffe":[{"name":"","wert":null,"schaden":"3W10","eigenschaften":[]}],"hinweis":""},{"name":"Kleine Armbrust","kategorie":"armbrust","angriffe":[{"name":"","wert":null,"schaden":"4W10","eigenschaften":[]}],"hinweis":""},{"name":"Kurzbogen","kategorie":"bogen","angriffe":[{"name":"","wert":null,"schaden":"5W10","eigenschaften":[]}],"hinweis":""},{"name":"Schleuder","kategorie":"schleuder","angriffe":[{"name":"","wert":null,"schaden":"3W10","eigenschaften":[]}],"hinweis":""},{"name":"Steinschlosspistole","kategorie":"schuss","angriffe":[{"name":"","wert":null,"schaden":"6W10","eigenschaften":[]}],"hinweis":""},{"name":"Wurfmesser","kategorie":"fernkampf","angriffe":[{"name":"","wert":null,"schaden":"2W10","eigenschaften":[]}],"hinweis":""}]},"ruestung-db":{"schemaVersion":4,"art":"ruestung-db","ruestung":[{"name":"Lederkappe","slot":"kopf","rw":2,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Eisenhelm","slot":"kopf","rw":4,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Lederwams","slot":"rumpf","rw":5,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Kettenhemd","slot":"rumpf","rw":9,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Plattenharnisch","slot":"rumpf","rw":14,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Meisterhafter Harnisch","slot":"rumpf","rw":14,"meisterhaft":true,"eigenschaften":[],"hinweis":""},{"name":"Armschienen","slot":"arme","rw":3,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Beinschienen","slot":"beine","rw":3,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Reisemantel","slot":"mantel","rw":1,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Rundschild","slot":"schild","rw":6,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Turmschild","slot":"schild","rw":10,"meisterhaft":false,"eigenschaften":[],"hinweis":""}]}},"beispiel":{"schemaVersion":4,"art":"kampf","name":"Beispielkampf","runde":1,"amZug":"x71d043c4090c","farben":{"sc":"#3f7fe0","verbuendet":"#a5dbff","gegner":"#f0862a"},"spielerEintraege":true,"kaempfer":[{"id":"x888a20d88654","name":"Magierin","gruppe":"sc","kategorien":["SC","Magiewirker"],"token":{"symbol":"hexenhut","nummer":null},"waffen":[{"name":"Kampfstab","kategorie":"stangen","angriffe":[{"name":"","wert":40,"schaden":"3W10","eigenschaften":[]}],"hinweis":""}],"faehigkeiten":[{"name":"Solmarrs","wert":60,"hinweis":""},{"name":"Magierrüstung","wert":null,"hinweis":"10 R"}],"ruestung":[{"name":"Reisemantel","slot":"mantel","rw":1,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"farbe":null,"notiz":"Beispielwerte","tp":100,"tpMax":100,"gp":100,"gpMax":100,"handeln":35,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":42,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"sichtbar","zeige":{"zustand":true,"werte":true,"waffen":true,"ruestung":true,"faehigkeiten":true}},{"id":"x8ee66bd61026","name":"Speerträgerin","gruppe":"verbuendet","kategorien":["NSC","Kämpfer:innen (Nah)"],"token":{"symbol":"schild","nummer":null},"waffen":[{"name":"Wurfspeer","kategorie":"hybrid","angriffe":[{"name":"Stoß","wert":60,"schaden":"4W10","eigenschaften":[]},{"name":"Wurf","wert":50,"schaden":"5W10","eigenschaften":[]}],"hinweis":""}],"faehigkeiten":[{"name":"Einschüchtern","wert":40,"hinweis":""}],"ruestung":[{"name":"Lederkappe","slot":"kopf","rw":2,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Lederwams","slot":"rumpf","rw":5,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Rundschild","slot":"schild","rw":6,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"farbe":null,"notiz":"Beispielwerte","tp":110,"tpMax":110,"gp":80,"gpMax":80,"handeln":45,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":47,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"sichtbar","zeige":{"zustand":true,"werte":true,"waffen":true,"ruestung":true,"faehigkeiten":true}},{"id":"xc99d43aded1c","name":"Wachmann 1","gruppe":"gegner","kategorien":["Kämpfer:innen (Fern)"],"token":{"symbol":"pfeile","nummer":1},"waffen":[{"name":"Kurzbogen","kategorie":"bogen","angriffe":[{"name":"","wert":55,"schaden":"5W10","eigenschaften":[]}],"hinweis":""},{"name":"Dolch","kategorie":"klingen","angriffe":[{"name":"","wert":45,"schaden":"3W10","eigenschaften":[]}],"hinweis":""}],"faehigkeiten":[],"ruestung":[{"name":"Eisenhelm","slot":"kopf","rw":4,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Kettenhemd","slot":"rumpf","rw":9,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"farbe":null,"notiz":"Beispielwerte","tp":125,"tpMax":125,"gp":null,"gpMax":null,"handeln":40,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":38,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"sichtbar","zeige":{"zustand":true,"werte":false,"waffen":true,"ruestung":true,"faehigkeiten":false}},{"id":"x834d5452a26b","name":"Wachmann 2","gruppe":"gegner","kategorien":["Kämpfer:innen (Fern)"],"token":{"symbol":"pfeile","nummer":2},"waffen":[{"name":"Kurzbogen","kategorie":"bogen","angriffe":[{"name":"","wert":55,"schaden":"5W10","eigenschaften":[]}],"hinweis":""},{"name":"Dolch","kategorie":"klingen","angriffe":[{"name":"","wert":45,"schaden":"3W10","eigenschaften":[]}],"hinweis":""}],"faehigkeiten":[],"ruestung":[{"name":"Eisenhelm","slot":"kopf","rw":4,"meisterhaft":false,"eigenschaften":[],"hinweis":""},{"name":"Kettenhemd","slot":"rumpf","rw":9,"meisterhaft":false,"eigenschaften":[],"hinweis":""}],"farbe":null,"notiz":"Beispielwerte","tp":125,"tpMax":125,"gp":null,"gpMax":null,"handeln":40,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":36,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"sichtbar","zeige":{"zustand":true,"werte":false,"waffen":true,"ruestung":true,"faehigkeiten":false}},{"id":"x71d043c4090c","name":"Schattenwesen","gruppe":"gegner","kategorien":["Mystische Kreaturen"],"token":{"symbol":"schaedel","nummer":null},"waffen":[],"faehigkeiten":[{"name":"Dunkelheit","wert":60,"hinweis":"4 R, Fläche"}],"ruestung":[],"farbe":null,"notiz":"Beispielwerte","tp":80,"tpMax":80,"gp":null,"gpMax":null,"handeln":45,"ruestungswert":null,"ruestungsmalus":null,"art":"char","ini":50,"nurRunde":null,"handlungsunfaehig":false,"effekt":null,"ausgeloest":null,"sichtbarkeit":"anonym","zeige":{"zustand":true,"werte":false,"waffen":true,"ruestung":true,"faehigkeiten":false}},{"id":"x7afe89cfe2d2","name":"Nebel zieht auf","gruppe":"gegner","kategorien":[],"token":null,"waffen":[],"faehigkeiten":[],"ruestung":[],"farbe":null,"notiz":"","tp":null,"tpMax":null,"gp":null,"gpMax":null,"handeln":null,"ruestungswert":null,"ruestungsmalus":null,"art":"ereignis","ini":40,"nurRunde":2,"handlungsunfaehig":false,"effekt":{"name":"Schlechte Sicht","dauer":3,"ziele":[],"flaeche":true,"kommentar":""},"ausgeloest":null,"sichtbarkeit":"unsichtbar","zeige":{"zustand":true,"werte":false,"waffen":true,"ruestung":true,"faehigkeiten":false}}],"effekte":[],"log":[]}};
+diff --git a/docs/js/zeichnungen.js b/docs/js/zeichnungen.js
+new file mode 100644
+index 0000000..de58c58
+--- /dev/null
++++ b/docs/js/zeichnungen.js
+@@ -0,0 +1,67 @@
++/* Zeichnungen der Tokens (Feld 64 x 64) und Waffensymbole (Feld 48 x 48) als SVG-Pfade.
++   Ein Teil ist [Art, Pfad, transform]. Arten: f Fläche, l Linie, L dicke Linie in Zeichenfarbe;
++   w Fläche, r Linie in Untergrundfarbe; o Fläche in Zeichenfarbe mit Rand in Untergrundfarbe.
++   Eine Gruppe ist { t: transform, teile: [...] }. */
++(function () {
++'use strict';
++const spiegel = (art, d) => [[art, d], [art, d, 'translate(64 0) scale(-1 1)']];
++const g = (t, teile) => ({ t, teile });
++/* Grundformen um den Nullpunkt */
++const SCHWERT = [['o', 'M-2.8-11H2.8V16L0 23-2.8 16Z'], ['f', 'M-8-14H8V-10.6H-8Z'], ['f', 'M-1.7-21H1.7V-13H-1.7Z'], ['f', 'M0-25a2.7 2.7 0 1 0 .01 0Z'], ['r', 'M0-9V14']];
++const PFEIL = [['l2', 'M0-21V15'], ['f', 'M-5 11.5 0 24 5 11.5 0 14Z'], ['f', 'M-1.8-8-5.8-12.5V-24L-1.8-19.5ZM1.8-8 5.8-12.5V-24L1.8-19.5Z']];
++const SPEER = [['l2', 'M0 9V-25'], ['f', 'M0-41C5-33 5-28.5 2.2-24H-2.2C-5-28.5-5-33 0-41Z'], ['l', 'M-4-22.5H4']];
++const SCHAEDEL = [['o', 'M0-14C-8-14-12.5-8.5-12.5-2-12.5 2.5-10.5 5.5-8 7V12.5C-5 14.8 5 14.8 8 12.5V7C10.5 5.5 12.5 2.5 12.5-2 12.5-8.5 8-14 0-14Z'], ['w', 'M-5.6-5.2a3.7 4 0 1 0 .01 0ZM5.6-5.2a3.7 4 0 1 0 .01 0ZM0 3.2-2 7.2H2Z'], ['r', 'M-4 14V10.2M0 14.4V10.2M4 14V10.2']];
++const kreuz = (form, winkel, y = 32) => [g('translate(32 ' + y + ') rotate(' + winkel + ')', form), g('translate(32 ' + y + ') rotate(-' + winkel + ')', form)];
++const schaedel = (x, y, s) => g('translate(' + x + ' ' + y + ') scale(' + s + ')', SCHAEDEL);
++const stern4 = (x, y, r) => ['f', `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`];
++/* Zackenkranz des Auges: 12 Zacken, die beiden senkrechten etwas größer */
++const kranz = 'M' + Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, r = i % 2 ? 16.5 : i % 12 ? 22.5 : 26.5; return (32 + r * Math.sin(a)).toFixed(1) + ' ' + (32 - r * Math.cos(a)).toFixed(1); }).join('L') + 'Z';
++const strahlen = 'M' + Array.from({ length: 16 }, (_, i) => (i + .5) * Math.PI / 8).filter(a => Math.abs(a - Math.PI) > .3).map(a => [15, 20].map(r => (32 + r * Math.sin(a)).toFixed(1) + ' ' + (25 - r * Math.cos(a)).toFixed(1)).join('L')).join('M');
++const raute = (x, y, r) => `M${x} ${y - r}L${x + r} ${y} ${x} ${y + r} ${x - r} ${y}Z`;
++const finger = (x, y) => ['o', `M${x} ${y + 3.5}a3.5 3.5 0 0 1 3.5-3.5h2.6a3.5 3.5 0 0 1 3.5 3.5V38a3.5 3.5 0 0 1-3.5 3.5h-2.6A3.5 3.5 0 0 1 ${x} 38Z`];
++const BLATT = [['f', 'M0 0C-8-7-7.5-18 0-27 7.5-18 8-7 0 0Z'], ['r3', 'M0-3V-23M0-6-3-9.5M0-6 3-9.5M0-11-3.4-14.5M0-11 3.4-14.5M0-16-2.4-18.8M0-16 2.4-18.8']];
++const PFOTE = [['o', 'M32 31C26 31 20 37.5 20 43 20 48.5 26.5 48 32 46.5 37.5 48 44 48.5 44 43 44 37.5 38 31 32 31Z'], ...spiegel('o', 'M17.5 25a4.2 5.6 -15 1 0 .01 0Z'), ...spiegel('o', 'M26.4 15.5a4.4 6.3 0 1 0 .01 0Z')];
++
++/* klein und gross sind Listen von Teilen. Ohne gross gilt klein auch für die große Ansicht. */
++const TOKEN = {
++  schwerter: { klein: kreuz(SCHWERT, 42), gross: [g('translate(-4.5 -4.5) scale(1.14)', kreuz(SCHWERT, 42)), schaedel(32, 30, .88)] },
++  pfeile: { klein: [g('translate(20.5 32) rotate(17)', PFEIL), g('translate(43.5 32) rotate(-17)', PFEIL)], gross: [g('translate(19 32) rotate(17)', PFEIL), g('translate(45 32) rotate(-17)', PFEIL), schaedel(32, 36, .78)] },
++  speere: { klein: kreuz(SPEER, 30, 50), gross: [...kreuz(SPEER, 33, 51), schaedel(32, 24, .84)] },
++  wolf: { klein: [['f', 'M5.5 30.5 7 27.5 13 23.5 15.5 14.5 19.5 19.5 23.5 15.5 25 20.5 28.5 20 29 22.8 33 22.3 33.5 24.8C38 25.5 43 24.5 48 26 53 27.5 56.5 31 58.5 36 60 40 59 44.5 56.5 48 55.5 43.5 53 41 51.5 37.5 51 40 50 41.5 50.5 43.5L53 47.5 52.5 53H48.5L48 48.5 44.5 44C43 42 42 40 41.5 37.5 38 39 34.5 41 31.5 41.5L31 53H26.7L26.3 44 22.5 53H18L22.3 40.5C21 38.5 20.3 36.5 19.5 34.5L14 35.5 7.5 34.5Z'], ['w', 'M15.5 24.4a1.3 1.1 0 1 0 .01 0Z']] },
++  schaedel: { klein: [schaedel(32, 32, 1.55)] },
++  schaedel2: { klein: [schaedel(20, 32, .86), schaedel(44, 32, .86)] },
++  schaedel3: { klein: [schaedel(32, 20.5, .78), schaedel(20, 42, .78), schaedel(44, 42, .78)] },
++  hornschaedel: { klein: [...spiegel('f', 'M25 27C17 25 12.5 19 14.5 10.5 17 16.5 21 18.5 28 19Z'), ['o', 'M32 16.5C24.5 16.5 21 21 21 27.5 21 33 23 35.5 24.5 39L25.5 50 28.2 45.5 30 52 32 46.5 34 52 35.8 45.5 38.5 50 39.5 39C41 35.5 43 33 43 27.5 43 21 39.5 16.5 32 16.5Z'], ...spiegel('w', 'M22.8 26.5 30.2 31 28.6 34.6C25.4 34.8 23.2 31.5 22.8 26.5Z'), ['w', 'M32 35.5 30.2 40.5H33.8Z']] },
++  riesenschaedel: { klein: [...spiegel('f', 'M23 27C12 30 5 23 10 11.5 12 18.5 17 20.5 25 15Z'), ...spiegel('r', 'M14.5 19 11.5 22.5M18.5 20.3 16.5 25.5'), ['o', 'M32 11.5C22 11.5 16.5 18 16.5 26.5 16.5 31.5 18 34.5 20 37L21 44.5 24.5 43.5 26.6 55.5 29.6 45 31 47.5H33L34.4 45 37.4 55.5 39.5 43.5 43 44.5 44 37C46 34.5 47.5 31.5 47.5 26.5 47.5 18 42 11.5 32 11.5Z'], ...spiegel('w', 'M19 23.5 29.8 29.5 28 35C23 35.8 19.5 31.5 19 23.5Z'), ['w', 'M32 34 29 41 32 39.5 35 41Z'], ['r', 'M32 14V21M29 17.5 32 21 35 17.5']] },
++  troll: { klein: [...spiegel('f', 'M21 28C15 25.5 9 28 6 36.5 11.5 35 15 38.5 21 39Z'), ['f', 'M26 21 24.5 10.5 28.5 14.5 30 7 32.5 12 35.5 7 36 14.5 39.8 10.5 38 21Z'], ['o', 'M21 24C23 19.5 41 19.5 43 24 45 31 46.5 40 43.5 47 40 54.5 24 54.5 20.5 47 17.5 40 19 31 21 24Z'], ...spiegel('w', 'M23.5 28.5 30 31 28.8 34C25.8 34.2 24 32 23.5 28.5Z'), ['r', 'M22.5 26.5 30.5 29M41.5 26.5 33.5 29'], ['r', 'M29.5 33C26 40 29.5 41.5 32 40.5 34.5 41.5 38 40 34.5 33'], ['r', 'M24 47.5C28 45.3 36 45.3 40 47.5'], ...spiegel('o', 'M24.2 48.5 25.4 39.5 28.6 46.8Z'), ['r', 'M30.3 41.5a1.9 2.1 0 1 0 3.4 0'], ['l2', 'M13.5 37.5a3 3 0 1 0 .01 0']] },
++
++  kreuz: { klein: [['L', 'M32 13V57M20.5 25H43.5'], ['f', raute(32, 12.5, 5) + raute(20, 25, 5) + raute(44, 25, 5) + raute(32, 37.5, 4.5)]], gross: [['l2', strahlen], ['L', 'M32 13V57M20.5 25H43.5'], ['f', raute(32, 12.5, 4.5) + raute(20, 25, 4.5) + raute(44, 25, 4.5) + raute(32, 37.5, 4.5)]] },
++  auge: { klein: [['f', kranz], ['w', 'M32 18.5a13.5 13.5 0 1 0 .01 0Z'], ['f', 'M19.5 32C25 23.5 39 23.5 44.5 32 39 40.5 25 40.5 19.5 32Z'], ['w', 'M32 26.6a5.4 5.4 0 1 0 .01 0Z'], ['f', 'M32 29.2a2.8 2.8 0 1 0 .01 0Z']] },
++  faust: { klein: [['f', 'M19 38H45V50C45 53 42 55 32 55 22 55 19 53 19 50Z'], finger(12.4, 20), finger(22.2, 17), finger(32, 17), finger(41.8, 20), ['r', 'M14 28.5H20M24 26H30M34 26H40M44 28.5H50'], ['o', 'M15 38.5C20 35 30 36 38.5 39.5 42.5 41.5 42 47.5 37.5 47.5 30 47.5 26 46.5 20 47 14.5 47 12 42 15 38.5Z']] },
++  schild: { klein: [['f', 'M32 12 51 19C50.5 33 43 46 32 55 21 46 13.5 33 13 19Z'], ['r', 'M32 17 46.5 22.3C45.5 32.5 40 42 32 49.3 24 42 18.5 32.5 17.5 22.3Z']], gross: [g('translate(-4.5 -4.5) scale(1.14)', kreuz(SCHWERT, 42)), g('translate(11.5 10.5) scale(.64)', [['o', 'M32 12 51 19C50.5 33 43 46 32 55 21 46 13.5 33 13 19Z'], ['r', 'M32 17 46.5 22.3C45.5 32.5 40 42 32 49.3 24 42 18.5 32.5 17.5 22.3Z']])] },
++  zauberstab: { klein: [['L', 'M20 56 31 31'], ['f', 'M34 35C24 34.5 21 25.5 26.5 18.5 27 22 29 22.5 29.5 20.5 28 14.5 32 9.5 37.5 7 37 12 41.5 14 43 17.5 44 16.5 44 15 43.8 13.5 48 18 48.5 24 46 28.5 43.5 33 39.5 35.3 34 35Z'], ['w', 'M34.8 32.5C30 31.5 29.5 26.5 33 23.5 33.8 26 36 25.5 36.5 21 40.5 24 41 31.5 34.8 32.5Z']] },
++  kapuze: { klein: [['f', 'M33.5 8C22 11 13.5 24 13.5 39 13.5 45 15 50 18.5 54 26 50.5 38 50.5 45.5 54 49 50 50.5 45 50.5 39 50.5 25 44.5 12 33.5 8Z'], ['r', 'M32.5 17C24.5 21 20.5 30 21.5 39.5 24 46.5 40 46.5 42.5 39.5 43.5 30 40 21 32.5 17Z'], ...spiegel('w', 'M23.8 32 30.4 35 29.4 37.6C26.4 37.6 24.4 35.5 23.8 32Z')] },
++  hexenhut: { klein: [['f', 'M23 42C25 30 28 18 38 9 41 12.5 46 14 49.5 20.5 45 18.5 41.5 18.5 40 20 40 28 41.5 35 43 42 49 42.5 53 44.5 56 47.5 47 54.5 17 54.5 8 47.5 11 44.5 17 42.5 23 42Z'], ['R', 'M24 39.5C29 42.5 37 42.5 42 39.5']], gross: [['f', 'M23 42C25 30 28 18 38 9 41 12.5 46 14 49.5 20.5 45 18.5 41.5 18.5 40 20 40 28 41.5 35 43 42 49 42.5 53 44.5 56 47.5 47 54.5 17 54.5 8 47.5 11 44.5 17 42.5 23 42Z'], ['R', 'M24 39.5C29 42.5 37 42.5 42 39.5'], stern4(18, 30, 6), stern4(22.5, 15, 5), stern4(50, 31, 6), stern4(11.5, 39, 3)] },
++  blaetter: { klein: [['l', 'M32 36V56'], g('translate(32 36)', BLATT), g('translate(31 41) rotate(-62)', BLATT), g('translate(33 41) rotate(62)', BLATT)] },
++  fluegel: { klein: [...spiegel('f', 'M29 27C23 19 15 15 6.5 16.5 7.5 21 10.5 24 14 25.2 12.3 25.8 11 26 9.6 26 11.2 30 14.8 32.4 18.5 33 17.3 33.7 16.2 34 15 34.2 18 38 23.5 39.3 29 36.5Z'), ...spiegel('r', 'M14 25.2C19 25.5 23.5 27 27.5 30M18.5 33C22 32.6 25 33 27.5 34'), g('translate(32 33)', SCHWERT)] },
++  pfote: { klein: PFOTE, gross: [...kreuz(PFEIL, 45), g('translate(9.6 9.6) scale(.7)', PFOTE)] },
++  doppelaxt: { klein: [['L', 'M32 9V57'], ...spiegel('f', 'M30.5 17C25 17.5 20 14.5 15.5 9 7.5 18 7.5 31 15.5 40 20 34.5 25 31.5 30.5 32Z'), ...spiegel('r', 'M15.8 14.5C11.8 21 11.8 28 15.8 34.5'), ['f', 'M32 5.5 35 11H29Z']] },
++  laute: { klein: [g('translate(29 36) rotate(35)', [['f', 'M0 20C-13 20-14.5 7-10 0-7-5-3-7-2.6-11H2.6C3-7 7-5 10 0 14.5 7 13 20 0 20Z'], ['f', 'M-2.4-10V-25H2.4V-10Z'], ['f', 'M-3.6-24-2.6-32H2.6L3.6-24Z'], ['l2', 'M-6.5-26H6.5M-6-29.5H6'], ['w', 'M0 1a3.8 3.8 0 1 0 .01 0Z'], ['r', 'M-5 14.5H5'], ['r1', 'M-.9-22V14M.9-22V14']])], gross: [g('translate(26 38) rotate(35) scale(.92)', [['f', 'M0 20C-13 20-14.5 7-10 0-7-5-3-7-2.6-11H2.6C3-7 7-5 10 0 14.5 7 13 20 0 20Z'], ['f', 'M-2.4-10V-25H2.4V-10Z'], ['f', 'M-3.6-24-2.6-32H2.6L3.6-24Z'], ['l2', 'M-6.5-26H6.5M-6-29.5H6'], ['w', 'M0 1a3.8 3.8 0 1 0 .01 0Z'], ['r', 'M-5 14.5H5'], ['r1', 'M-.9-22V14M.9-22V14']]), ['f', 'M44 42.5a3.6 2.8 -20 1 0 .01 0ZM54 40a3.6 2.8 -20 1 0 .01 0Z'], ['l2', 'M47.2 44.5V33.5L57.2 31V42'], ['f', 'M46.2 33 58.2 30V33L46.2 36Z']] },
++};
++
++/* Waffensymbole. Arten: m Metall, h Holz, k Leder, s Stein, b Weiß, d dunkle Linie, x Sehne */
++const quer = teile => [{ t: 'translate(24 24) rotate(45)', teile }];
++const WAFFEN = {
++  klingen: quer([['m', 'M-3.4 8V-15L0-22 3.4-15V8Z'], ['d', 'M0-15V7'], ['h', 'M-8 7.5H8V11H-8Z'], ['k', 'M-2 11H2V18H-2Z'], ['h', 'M0 17.5a2.8 2.8 0 1 0 .01 0Z']]),
++  aexte: quer([['h', 'M-1.8-20H1.8V22H-1.8Z'], ['m', 'M-2.5-17H2.5V-5H-2.5Z'], ['m', 'M2.5-15C7-15.5 10-18 13-21.5 18-14 18-6 13 .5 10-4 7-6.5 2.5-7Z']]),
++  stangen: quer([['h', 'M-1.5-14H1.5V26H-1.5Z'], ['m', 'M0-27C5-20 5-16 2.4-11H-2.4C-5-16-5-20 0-27Z'], ['d', 'M0-23V-13']]),
++  hybrid: [['h', 'M22.2 13H25.8V46H22.2Z'], ['m', 'M24 1 27 13H21Z'], ['m', 'M21 11H27V22H21Z'], ['m', 'M21 13C16 12.5 12 10 9 6.5 3.5 13 3.5 21 9 27 12 23.5 16 21 21 20.5Z'], ['m', 'M27 13.5H35V11H42V23H35V20H27Z'], ['d', 'M35 13.5V20']],
++  nahkampf: [['b', 'M14 31V16.5a2.6 2.6 0 0 1 5.2 0V9.5a2.6 2.6 0 0 1 5.2 0V7.5a2.6 2.6 0 0 1 5.2 0V11a2.5 2.5 0 0 1 5 0V23C36 20 38.5 17.5 41 19 43 20.5 41 24 38.5 27.5 36.5 30.5 35 33 34.5 34.5L36.5 45H12L14.5 34Z'], ['d', 'M19.2 16.5V24M24.4 9.5V24M29.6 11V24M14 34.5H34.5M19 38 18 45M24.5 38V45M30 38 31 45']],
++  armbrust: quer([['h', 'M-2.2-15H2.2V16L4.5 23H-2.2Z'], ['hl', 'M-18-6C-12-17 12-17 18-6'], ['x', 'M-18-6 0 3 18-6'], ['m', 'M0-25 2.8-18H-2.8Z'], ['d', 'M0-17V3'], ['d', 'M2.5 7C6 8 6 11 2.5 12']]),
++  bogen: quer([['hl', 'M-19 5C-15-15 15-15 19 5'], ['x', 'M-19 5 0 15 19 5'], ['hd', 'M0 17V-17'], ['m', 'M0-25 3.4-16H-3.4Z'], ['b', 'M0 15-3.5 19V24L0 20.5 3.5 24V19Z']]),
++  schleuder: [['kl', 'M12.5 31 22.5 9M35.5 31 25.5 9'], ['kl', 'M22.5 9a4 4 0 1 1 3 0'], ['k', 'M10 30C15 35 33 35 38 30 39 40 31 45 24 45 17 45 9 40 10 30Z'], ['s', 'M24 23.5C30 23.5 33 27.5 32.5 33 28 35 20 35 15.5 33 15 27.5 18 23.5 24 23.5Z']],
++  schuss: [['m', 'M2 8H29V11.5H2Z'], ['h', 'M23 8H33L46 11.5V19L34 14.5H29L27 16H20L21 11.5H23Z'], ['d', 'M28 15.5C28 19 32 19 32 15'], ['m', 'M6 25H27V23.5H31L33 26 35 31H24V29.5H6Z'], ['m', 'M21 24.5H30V33.5H21Z'], ['d', 'M24 25V33M27 25V33M23 34C23 39 28 39 29 35'], ['h', 'M29 30 35.5 29C36 35 38 40 41 44L34 46C31 42 29.5 36 29 30Z']],
++  fernkampf: [['s', 'M6 31 12 17 24 10 36 14 43 27 39 38 24 41 10 39Z'], ['d', 'M12 17 21 23 36 14M21 23 18 33 6 31M18 33 24 41M21 23 33 28 43 27M33 28 30 40']],
++};
++window.Zeichnungen = { TOKEN, WAFFEN };
++})();
+diff --git a/tests/logik.test.js b/tests/logik.test.js
+index ab3e069..bb9fd88 100644
+--- a/tests/logik.test.js
++++ b/tests/logik.test.js
+@@ -194,13 +194,18 @@ test('Würfelangaben', () => {
+   assert.match(L.logText(k, k.log[0]), new RegExp('\\(5W10 = ' + (125 - w.tp) + ' Schaden\\)'));
+ });
+ test('Waffen: alte Dateien und mehrere Angriffe', () => {
+-  assert.deepEqual(L.normWaffe({ name: 'Bogen', wert: '55', schaden: '5W10' }).angriffe, [{ name: '', wert: 55, schaden: '5W10' }]);
++  assert.deepEqual(L.normWaffe({ name: 'Bogen', wert: '55', schaden: '5W10' }).angriffe, [{ name: '', wert: 55, schaden: '5W10', eigenschaften: [] }]);
+   const w = L.normWaffe({ name: 'Wurfspeer', kategorie: 'hybrid', angriffe: [{ name: 'Stoß', wert: 50 }, { name: 'Wurf', wert: 40, schaden: '3W10' }, {}] });
+   assert.equal(w.angriffe.length, 2); assert.equal(L.normWaffe({ kategorie: 'quatsch' }).kategorie, null);
++  // Version 3: Eigenschaften der Waffe gelten danach für jeden Angriff
++  assert.deepEqual(L.normWaffe({ name: 'Axt', eigenschaften: ['Flink 5'], angriffe: [{ name: 'Blatt' }, { name: 'Dorn', eigenschaften: ['Exakt'] }] }).angriffe.map(a => a.eigenschaften), [['Flink 5'], ['Flink 5', 'Exakt']]);
++  assert.equal(L.normWaffe({ name: 'Keule', eigenschaften: ['Grob 5'], angriffe: [] }).angriffe[0].eigenschaften[0], 'Grob 5');
+ });
+ test('Token: aus altem Typ, Nummern beim Hinzufügen eindeutig', () => {
+-  assert.deepEqual(L.normChar({ typen: ['magie', 'boss'] }).token, { symbol: 'krone', nummer: null });
+-  const k = L.neuerKampf(), v = { name: 'Wolf', token: { symbol: 'totenkopf', nummer: 1 } };
++  assert.deepEqual(L.normChar({ typen: ['magie', 'boss'] }).token, { symbol: 'hornschaedel', nummer: null });
++  assert.deepEqual(L.normChar({ gruppe: 'sc', token: { symbol: 'stern', nummer: 3 } }).token, { symbol: 'zauberstab', nummer: null });
++  assert.deepEqual([1, 4, 9, 10, 14, 49, 99].map(L.roemisch), ['I', 'IV', 'IX', 'X', 'XIV', 'XLIX', 'XCIX']);
++  const k = L.neuerKampf(), v = { name: 'Wolf', token: { symbol: 'wolf', nummer: 1 } };
+   L.inKampf(k, v, 2, 5); L.inKampf(k, v, 1, 5); L.inKampf(k, { name: 'Held', gruppe: 'sc' }, 1, 5);
+   assert.deepEqual(k.kaempfer.map(c => c.token && c.token.nummer), [1, 2, 3, null]);
+ });
+@@ -219,9 +224,14 @@ test('Vorgaben in docs/data sind gültig und passen zur eingebetteten Fassung',
+   let C; new Function('window', 'merke', fs.readFileSync(p.join(d, 'js/codebuch.js'), 'utf8').replace('window.Codebuch =', 'const Codebuch =') + ';merke(Codebuch)')(cb, c => { C = c; });
+   assert.deepEqual(Object.keys(C.eigenschaften), ['Flink', 'Grob', 'Exakt', 'Rüstungsbrechend', 'Nachsetzen', 'Taumeln', 'Umlenken', 'Abfangen', 'Stoßen']);
+   assert.deepEqual(C.eigenschaft('Flink 10'), { name: 'Flink', wert: '10', text: '+10 auf den AW.' }); assert.equal(C.eigenschaft('Exakt').wert, ''); assert.equal(C.eigenschaft('Eigenes 5').text, null);
+-  for (const e of [...waffen, ...ruestung].flatMap(x => x.eigenschaften)) assert.ok(C.eigenschaft(e).text, 'Eigenschaft fehlt in kurzregeln.md: ' + e);
++  for (const e of [...waffen.flatMap(w => w.angriffe), ...ruestung].flatMap(x => x.eigenschaften)) assert.ok(C.eigenschaft(e).text, 'Eigenschaft fehlt in kurzregeln.md: ' + e);
+   const g = {}; new Function('window', fs.readFileSync(p.join(d, 'js/vorgaben.js'), 'utf8'))(g);
+-  assert.deepEqual(g.VORGABEN, { chars: lies('char-db.json'), waffen: lies('waffen-db.json'), ruestung: lies('ruestung-db.json'), beispiel: lies('sessions/beispiel.json') }, 'node werkzeuge/einbetten.js ausführen');
++  const gesamt = lies('gesamt-db.json');
++  for (const n of ['char-db', 'waffen-db', 'ruestung-db']) assert.deepEqual(gesamt[n], lies(n + '.json'), 'node werkzeuge/einbetten.js ausführen');
++  const z = {}; new Function('window', fs.readFileSync(p.join(d, 'js/zeichnungen.js'), 'utf8'))(z);
++  assert.deepEqual(Object.keys(z.Zeichnungen.TOKEN), L.TOKEN); assert.deepEqual(Object.keys(C.token), L.TOKEN);
++  assert.deepEqual(Object.keys(z.Zeichnungen.WAFFEN), L.WAFFENKATEGORIEN); assert.deepEqual(Object.keys(C.waffenkategorien), L.WAFFENKATEGORIEN);
++  assert.deepEqual(g.VORGABEN, { gesamt, beispiel: lies('sessions/beispiel.json') }, 'node werkzeuge/einbetten.js ausführen');
+ });
+ test('Alte Dateien: Gesamtwert, der den Teilen entspricht, zählt nicht doppelt', () => {
+   const alt = { name: 'A', ruestungsbonus: 10, ruestungsmalus: 3, ruestung: [{ name: 'Helm', rb: 10 }] };
+@@ -229,3 +239,27 @@ test('Alte Dateien: Gesamtwert, der den Teilen entspricht, zählt nicht doppelt'
+   assert.equal(L.gesamtRuestung(L.normKampf({ schemaVersion: 2, kaempfer: [alt] }).kaempfer[0]).rw, 10);
+   assert.equal(L.gesamtRuestung(L.normDb({ schemaVersion: 3, chars: [alt] }).chars[0]).rw, 20);
+ });
++test('Zustand nach übrigen TP und GP', () => {
++  const tp = n => L.zustandTp({ tp: n, tpMax: 100 }), gp = n => L.zustandGp({ gp: n, gpMax: 100 });
++  assert.deepEqual([100, 90, 89, 60, 59, 40, 39, 10, 9, 1, 0].map(tp), ['unversehrt', 'unversehrt', 'leicht verletzt', 'leicht verletzt', 'verletzt', 'verletzt', 'schwer verletzt', 'schwer verletzt', 'dem Tode nahe', 'dem Tode nahe', 'tot']);
++  assert.deepEqual([90, 60, 40, 10, 9, 0].map(gp), [null, 'leicht entmutigt', 'entmutigt', 'schwer entmutigt', 'der Verzweiflung nahe', 'kampfunfähig']);
++});
++test('Import erkennt Gesamt-DB, einzelne Datenbanken und einzelne Einträge', () => {
++  const g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../docs/data/gesamt-db.json'), 'utf8')), t = L.deuteImport(g);
++  assert.deepEqual([t.chars.length, t.waffen.length, t.ruestung.length], [5, 14, 11]);
++  assert.deepEqual(L.deuteImport(g['waffen-db']), { waffen: t.waffen }); assert.deepEqual(L.deuteImport(g['ruestung-db']), { ruestung: t.ruestung }); assert.equal(L.deuteImport(g['char-db']).chars.length, 5);
++  assert.equal(L.deuteImport({ art: 'waffe', ...t.waffen[0] }).waffen.length, 1); assert.equal(L.deuteImport({ art: 'ruestungsteil', ...t.ruestung[0] }).ruestung.length, 1);
++  assert.equal(L.deuteImport({ name: 'Alt', waffen: [], ruestung: [] }).chars[0].name, 'Alt');
++  for (const x of [null, 5, {}, { kaempfer: [] }, { art: 'gesamt-db', schemaVersion: 99 }]) assert.throws(() => L.deuteImport(x));
++  const axt = { ...t.waffen[3], hinweis: 'neu' }; assert.equal(L.fuegeEin(t.waffen, [axt]).length, 14); assert.equal(L.fuegeEin(t.waffen, [axt])[3].hinweis, 'neu');
++  const o = L.deuteImport([{ name: 'dieb', tpMax: 7 }]), c = L.fuegeEin(t.chars, o.chars, o.ohneId); assert.equal(c.length, 5); assert.equal(c[1].tpMax, 7); assert.equal(c[1].id, t.chars[1].id);
++});
++test('CSV: Export und Import ergeben dieselben Daten', () => {
++  const C = require('../docs/js/csv.js'), g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../docs/data/gesamt-db.json'), 'utf8')), t = L.deuteImport(g);
++  t.waffen.push(L.normWaffe({ name: '=SUMME(A1); "böse"', hinweis: '-x\nzweite Zeile', angriffe: [{ name: "'s", schaden: '5W10' }] })); t.chars[0].notiz = 'a;b\n"c"';
++  for (const was of ['waffen', 'ruestung', 'chars']) assert.deepEqual(C.ausCsv(C.alsCsv(was, t[was]))[was], t[was], was);
++  assert.ok(C.alsCsv('waffen', t.waffen).includes("'=SUMME"), 'keine Formel im Tabellenprogramm');
++  const w = C.ausCsv('Name,Kategorie,Angriff,AW,Schaden,Eigenschaften\nAxt,hybrid,Blatt,50,5W10,"Flink 5, Exakt"\n,,Dorn,,4W10,\n').waffen;
++  assert.deepEqual(w[0].angriffe.map(a => [a.name, a.wert, a.eigenschaften.length]), [['Blatt', 50, 2], ['Dorn', null, 0]]);
++  assert.throws(() => C.ausCsv('Foo;Bar\n1;2')); assert.throws(() => C.ausCsv('Name;Slot;RW\nHelm;kopf;viel'), /Zeile 2/); assert.throws(() => C.ausCsv('Name;Slot\nHelm;Nase'), /unbekannt/);
++});
+diff --git a/todo.md b/todo.md
+index 0f08385..89d7388 100644
+--- a/todo.md
++++ b/todo.md
+@@ -72,18 +72,18 @@ Verbindung, Bug:
+ 	+ Sonstiges, Fernkampf
+ 
+ Offen aus der Umsetzung:
+-- [ ] Tokens: Platzhalter durch Zeichnungen nach dem Referenzbild (Holz-Tokens) ersetzen
++- [x] Tokens: Platzhalter durch Zeichnungen nach dem Referenzbild (Holz-Tokens) ersetzen
+ - [x] Waffen- und Schildeigenschaften in `kurzregeln.md` nach dem Regelblatt
+ - [ ] Eigenschaften den Waffen und Schilden in `docs/data/` zuordnen (Kataloge)
+ - [ ] Werte in `docs/data/waffen-db.json` und `ruestung-db.json` sind Beispielwerte
+ 
+ # ToDos 01.01.2027
+ 
+-- [ ] Doppelklick um "Char bearbeiten" zu öffnen
+-- [ ] Waffeneigenschaften je Waffenangriff, nicht je Waffe. z.B. Kampfaxt: Axtblatt Flink 5, 5W10; Dorn Rüstungsbrechend 20, 4W10
+-- [ ] Felder für Waffenangriffe schlanker gestalten und die Waffeneigenschaften dort einreihen mit einem [+] Button zum Hinzufügen einer Eigenschaft (Dropdown Auswahl an Eigenschaft), dann hinzufügen eines Feldes für die Waffeneigenschaft und (ggf.) ein Extrafeld für den zugehörigen Zahlenwert sowie ein [x] Button zum Entfernen der jeweiligen Eigenschaft. Gleiches gilt für Schildeigenschaften.
++- [x] Doppelklick um "Char bearbeiten" zu öffnen
++- [x] Waffeneigenschaften je Waffenangriff, nicht je Waffe. z.B. Kampfaxt: Axtblatt Flink 5, 5W10; Dorn Rüstungsbrechend 20, 4W10
++- [x] Felder für Waffenangriffe schlanker gestalten und die Waffeneigenschaften dort einreihen mit einem [+] Button zum Hinzufügen einer Eigenschaft (Dropdown Auswahl an Eigenschaft), dann hinzufügen eines Feldes für die Waffeneigenschaft und (ggf.) ein Extrafeld für den zugehörigen Zahlenwert sowie ein [x] Button zum Entfernen der jeweiligen Eigenschaft. Gleiches gilt für Schildeigenschaften.
+ 
+-- [ ] "Emojis" (Minitokens) für ausgerüstete Waffen nach Waffentyp, wenn mit min. einem solchen Waffentyp ausgestattet, müssen zu den Kategorien passen:
++- [x] "Emojis" (Minitokens) für ausgerüstete Waffen nach Waffentyp, wenn mit min. einem solchen Waffentyp ausgestattet, müssen zu den Kategorien passen:
+ 	+ Dolche & Schwerter -> Ein Kurzschwert
+ 	+ Äxte und Hämmer -> Eine Axt
+ 	+ Stab- und Stangenwaffen -> Ein Speer (Hier den Waffentyp umbenennen, Kampfstäbe gehören hier hinein)
+@@ -95,8 +95,8 @@ Offen aus der Umsetzung:
+ 	+ Schusswaffen -> Eine Schusswaffe (Revolver und Gewehr, keine Wasserpistole)
+ 	+ Sonstiges, Fernkampf -> Ein Stein 
+ 
+-- [ ] Die Char Tokens anpassen: (zwei Arten: Gegnertokens sind helle Symbole auf dunklem Hintergrund. Charaktertokens sind dunkle Symbole auf hellem Untergrund.)
+-	+ [ ] Gegnertokens: (Numerrierung, falls numerriert, von I bis X in römischen Ziffern)
++- [x] Die Char Tokens anpassen: (zwei Arten: Gegnertokens sind helle Symbole auf dunklem Hintergrund. Charaktertokens sind dunkle Symbole auf hellem Untergrund.)
++	+ [x] Gegnertokens: (Numerrierung, falls numerriert, von I bis X in römischen Ziffern)
+ 		* (nummeriert) klein: Gekreuzte Schwerter, groß: Schädel mit gekreuzten Schwertern -> klein: Gekreuzte Schwerter mit Klingen nach unten (x-förmig gekreuzt), groß: Schädel mittig davor 
+ 		* (nummeriert) klein: Gekreuzte Pfeile, groß: Schädel mit gekreuzten Pfeilen -> klein: zwei Pfeile mit Spitze nach unten ungefähr im Winkel wie ein Slash und ein Backslash "/ \" mit Abstand dazwischen, wo in groß der Schädel ist
+ 		* (nummeriert) klein: Gekreuzte Speere, groß zusätzlich mit Schädel -> klein: zwei Speere mit Spitze nach oben, etwas flacher als die Pfeile angewinkelt, mittig bei Großansicht der Schädel zwischen den Speeren*
+@@ -107,7 +107,7 @@ Offen aus der Umsetzung:
+ 		* ein großer Schädel, schmaler, mit mittellangen Hörern und eher spitzen Augenhöhlen, spitzen Oberkieferzähnen, ohne Unterkiefer (Token hätte nach D&D Maßstäben Größenkategorie groß)
+ 		* ein riesiger Schädel, markanter, mit Hörnern und Vampirzähnen ohne Unterkiefer (Token hätte nach D&D Maßstäben Größenkategorie riesig)
+ 		* (numerriert) ein Troll in groß (Nasenpiercing, Iro, Ohring, abstehende, schlappe, spitze Ohren, ausgepägte Unterkieferzähne, relativ flache Stirn)
+-	+ [ ] Charakter Tokens:
++	+ [x] Charakter Tokens:
+ 		* 1. heiliges Kreuz auf Stab. Rautenförmige Kreuzenden (und Übergang des einen Kreuzbalkens in den Stab auch rautenförmig verdickt). In groß mit radialen Strahlen.
+ 		* 2. offenes Auge mit einem 12-zackigen Kreis drumherum. Senkrechte Zacken etwas größer.
+ 		* 3. Faust von vorne (wo zugeschlagen würde)
+@@ -120,8 +120,11 @@ Offen aus der Umsetzung:
+ 		* 10. Ein Pfotenabdruck mit 4 Pfoten, dahinter (in Großansicht) zwei x-förmig gekreuzte Pfeile mit Spitze nach unten.
+ 		* 11. Eine schwere Doppelaxt.
+ 		* 12. Eine Laute von oben (in Groß zwei mit Balken verbundene Achtelnoten dazu)
+-- [ ] Waffenexport von Chars in Waffen-DB, respektive Rüstungsexport für Rüstungs-DB
+-- [ ] Sortieren in Waffen-DB/Rüstungs-DB
+-- [ ] Einzeilige Einträge in Waffen-DB/Rüstungs-DB, übersichtlicher, eher wie Exceltabelle
+-- [ ] Warum Farbe gestrichelt? (Bug?)
+-- [ ] Datenbank -> Char-DB, Waffen-DB, Rüstungs-DB als "Unter"-Datenbänke. Möglichkeiten jeweils einzeln oder gebündelt alle drei als Gesamt-DB zu exportieren/importieren, auch einheitlicher vom Menü 
+\ No newline at end of file
++- [x] Waffenexport von Chars in Waffen-DB, respektive Rüstungsexport für Rüstungs-DB
++- [x] Sortieren in Waffen-DB/Rüstungs-DB
++- [x] Einzeilige Einträge in Waffen-DB/Rüstungs-DB, übersichtlicher, eher wie Exceltabelle
++- [x] Warum Farbe gestrichelt? (Bug?) (Nachtrag: Kein Bug. Gestrichelt heißt, dass der Eintrag für Spieler:innen verborgen ist. Steht jetzt in der Legende und im Tooltip.)
++- [x] Datenbank -> Char-DB, Waffen-DB, Rüstungs-DB als "Unter"-Datenbänke. Möglichkeiten jeweils einzeln oder gebündelt alle drei als Gesamt-DB zu exportieren/importieren, auch einheitlicher vom Menü
++- [x] Legende als Extrafeld nach den Kurzregeln, als Kurzlegende nur mit Elementen, die gerade vorkommen
++- [x] Zustände nach TP/GP: neue Stufen (90/60/40/10 %), Tooltip als ausgerichtete Tabelle
++- [x] Import/Export: Gesamt-DB (JSON), einzelne DBs (JSON und CSV), einzelne Einträge (JSON)
+diff --git a/werkzeuge/einbetten.js b/werkzeuge/einbetten.js
+index 4826020..365332d 100644
+--- a/werkzeuge/einbetten.js
++++ b/werkzeuge/einbetten.js
+@@ -2,6 +2,8 @@
+ // Nach jeder Änderung daran aufrufen: node werkzeuge/einbetten.js
+ const fs = require('fs'), path = require('path'), w = path.join(__dirname, '..');
+ const lies = p => fs.readFileSync(path.join(w, p), 'utf8'), json = n => JSON.parse(lies('docs/data/' + n));
++// gesamt-db.json fasst die drei Datenbanken zusammen und wird hier erzeugt
++fs.writeFileSync(path.join(w, 'docs/data/gesamt-db.json'), JSON.stringify({ schemaVersion: json('char-db.json').schemaVersion, art: 'gesamt-db', 'char-db': json('char-db.json'), 'waffen-db': json('waffen-db.json'), 'ruestung-db': json('ruestung-db.json') }, null, 2) + '\n');
+ const schreib = (datei, quelle, name, wert) => fs.writeFileSync(path.join(w, 'docs/js', datei), '/* Automatisch erzeugt aus ' + quelle + ', nicht von Hand ändern. */\nwindow.' + name + ' = ' + JSON.stringify(wert) + ';\n');
+ schreib('kurzregeln.js', 'kurzregeln.md', 'KURZREGELN', lies('kurzregeln.md'));
+-schreib('vorgaben.js', 'docs/data/', 'VORGABEN', { chars: json('char-db.json'), waffen: json('waffen-db.json'), ruestung: json('ruestung-db.json'), beispiel: json('sessions/beispiel.json') });
++schreib('vorgaben.js', 'docs/data/', 'VORGABEN', { gesamt: json('gesamt-db.json'), beispiel: json('sessions/beispiel.json') });
+-- 
+2.43.0
+

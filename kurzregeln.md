@@ -32,7 +32,7 @@ Klassenloses System mit 4 **Fertigkeitengruppen**:
 
 **Fertigkeitswerte** (FW):
 - FW-Gruppenwert = 10 % der Summe aller Skillpunkte einer Fertigkeitengruppe
-- FW = Skillpunkte + FW-Gruppenwert
+- FW = Skillpunkte + FW-Gruppenwert + Sonstige Modifikatoren
 
 Bei Proben wird mit einem spezifischen FW gewürfelt. 
 Falls keine passende Fertigkeit trainiert ist, wird mit dem passenden FW der FW-Gruppe gewürfelt.
