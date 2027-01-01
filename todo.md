@@ -136,6 +136,7 @@ Offen aus der Umsetzung:
 - [x] AW (Angriffswert) = FW (Fertigkeitswert) zum Angreifen, d.h. _Handeln_ + _Skillpunkte_ (Nahkampf o. Fernkampf) + _Sonstige Boni_ (z.B. durch Waffeneigenschaften), d.h. AW ist keine Waffeneigenschaft und gehört nicht in die Waffen-DB
 - [x] Beim Feld zum Effekte Eintragen: Ziele ausgrauen, wenn diese tot/kampfunfähig sind. Oder durchstreichen o. ä.. Eventuell wie die Einträge mit transparenter Hintergrundfarbe und nur noch dünn umstrichelt (Nachtrag: durchsichtig, gestrichelt umrandet und durchgestrichen, bleibt für Heilung anklickbar)
 - [ ] Offene Regelfrage (muss extern noch abgestimmt werden): Wenn mehrere Ziele betroffen sind, einzeln Schaden würfeln oder einmal für alle? (Nachtrag: Das Programm würfelt derzeit einmal für alle Ziele.)
+	+ Nachtrag: Einmal würfeln, alle betroffenen erhalten den gleichen Schaden. (Bitte umsetzen)
 - [ ] Langfristig (noch nicht umsetzen): Zauber-DB, Überlegungen zu Feldern für Zauber: 
 	+ art: Solmarrs | Nemarrs
 	+ grad: 1 | 2 | 3
@@ -151,7 +152,7 @@ Offen aus der Umsetzung:
 Aus der Umsetzung:
 - [x] Eigenschaften für alle Rüstungsteile auswählbar, nicht nur für Schilde (z.B. Enterarmzeug mit Abfangen)
 - [x] Beispielchar nach Charakterbogen in der Char-DB (Finn Thorwald)
-- [ ] Regelfrage: RM bei RW 22. Katalog und Charakterbogen nennen 8, kaufmännisch gerundet sind es 7 (22/3 = 7,33)
+- [ ] Regelfrage: RM bei RW 22. Katalog und Charakterbogen nennen 8, kaufmännisch gerundet sind es 7 (22/3 = 7,33) -> Nachtrag: War ein Tipp- oder Rechenfehler. Müssten eigentlich 7 sein. Beim Charakterbogen könnte es sein, dass meisterhafte Gegenstände dabei sind oder es sich um einen Übertragungsfehler handelt. 
 
 # ToDos 01.01.2027, dritte
 
@@ -187,6 +188,13 @@ Aus der Umsetzung:
 
 Aus der Umsetzung:
 - [ ] Regelfrage: Gilt der RM auch für die Initiative? Die Exceltabelle nimmt Initiative, Parade, Lauschen und Trinken aus, das Programm rechnet Ini = 1W10 + Handeln - RM.
-- [ ] Damaskusmesser: "20 Flink" laut Tabelle noch prüfen, eingetragen als Flink 20
+	+ Antwort: Kein Einfluss. 
+- [x] Damaskusmesser: "20 Flink" laut Tabelle noch prüfen, eingetragen als Flink 20 (Nachtrag: passt.)
 - [ ] Panzerbrecher: Waffentyp offen
+	+ Nachtrag: Ist ein Degen (Rapiere u. ä. werden zu Dolchen und Schwertern gezählt.)
 - [ ] Kurzbogen: "Genau +5" ist keine Eigenschaft aus den Kurzregeln, steht nur in der Anmerkung
+	+ Nachtrag: Legacy-Relikt, sollte geändert werden und eigentlich "Flink +5" heißen. Bitte korrigieren.
+
+# ToDos 01.01.2027, sechste
+
+- Bitte die geklärten offenen Fragen (s. Nachträge oben) abarbeiten.
