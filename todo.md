@@ -74,8 +74,10 @@ Verbindung, Bug:
 Offen aus der Umsetzung:
 - [x] Tokens: Platzhalter durch Zeichnungen nach dem Referenzbild (Holz-Tokens) ersetzen
 - [x] Waffen- und Schildeigenschaften in `kurzregeln.md` nach dem Regelblatt
-- [ ] Eigenschaften den Waffen und Schilden in `docs/data/` zuordnen (Kataloge)
-- [ ] Werte in `docs/data/waffen-db.json` und `ruestung-db.json` sind Beispielwerte
+- [x] Eigenschaften den Schilden in `docs/data/` zuordnen (nach dem Katalog der Wandelkammer: Buckler, Fechtschild, Großschild)
+- [ ] Eigenschaften den Waffen in `docs/data/` zuordnen (braucht einen Waffenkatalog, bisher nur Kampfaxt)
+- [x] Werte in `docs/data/ruestung-db.json` an typische Werte anpassen (etwas unter dem Katalog der Wandelkammer)
+- [ ] Werte in `docs/data/waffen-db.json` sind Beispielwerte (braucht einen Waffenkatalog)
 
 # ToDos 01.01.2027
 
@@ -131,17 +133,22 @@ Offen aus der Umsetzung:
 
 # ToDos 01.01.2027, zweite
 
-- [ ] AW (Angriffswert) = FW (Fertigkeitswert) zum Angreifen, d.h. _Handeln_ + _Skillpunkte_ (Nahkampf o. Fernkampf) + _Sonstige Boni_ (z.B. durch Waffeneigenschaften), d.h. AW ist keine Waffeneigenschaft und gehört nicht in die Waffen-DB
-- [ ] Beim Feld zum Effekte Eintragen: Ziele ausgrauen, wenn diese tot/kampfunfähig sind. Oder durchstreichen o. ä.. Eventuell wie die Einträge mit transparenter Hintergrundfarbe und nur noch dünn umstrichelt
-- [ ] Offene Regelfrage (muss extern noch abgestimmt werden): Wenn mehrere Ziele betroffen sind, einzeln Schaden würfeln oder einmal für alle?
+- [x] AW (Angriffswert) = FW (Fertigkeitswert) zum Angreifen, d.h. _Handeln_ + _Skillpunkte_ (Nahkampf o. Fernkampf) + _Sonstige Boni_ (z.B. durch Waffeneigenschaften), d.h. AW ist keine Waffeneigenschaft und gehört nicht in die Waffen-DB
+- [x] Beim Feld zum Effekte Eintragen: Ziele ausgrauen, wenn diese tot/kampfunfähig sind. Oder durchstreichen o. ä.. Eventuell wie die Einträge mit transparenter Hintergrundfarbe und nur noch dünn umstrichelt (Nachtrag: durchsichtig, gestrichelt umrandet und durchgestrichen, bleibt für Heilung anklickbar)
+- [ ] Offene Regelfrage (muss extern noch abgestimmt werden): Wenn mehrere Ziele betroffen sind, einzeln Schaden würfeln oder einmal für alle? (Nachtrag: Das Programm würfelt derzeit einmal für alle Ziele.)
 - [ ] Langfristig (noch nicht umsetzen): Zauber-DB, Überlegungen zu Feldern für Zauber: 
 	+ art: Solmarrs | Nemarrs
 	+ grad: 1 | 2 | 3
 	+ ziel: fläche | selbst | berührung | n ziel(e) | sonst
 	+ dauer: in R oder min
-- [ ] Zeitumrechnung: 1 min = 20 R; 1 R = 3 s; anders als z.B. in D&D
+- [x] Zeitumrechnung: 1 min = 20 R; 1 R = 3 s; anders als z.B. in D&D (Nachtrag: war mit 10 R je Minute falsch, in Kurzregeln und Programm korrigiert)
 - [ ] Offene Frage: Bewegungsrate (BR) typisch: muss extern noch geklärt werden
 - [ ] Offene Frage: Aktionen pro Runde, z.B. Waffe ziehen (vorbereiten); Angreifen; Rennen; was eher nicht geht ist voll bewegen und dann angreifen in einer Runde ... Muss extern noch geklärt werden.
-- [ ] Evaluieren, ob sinnvoll/übersichtlich: Wenn der Platz in der Ini Ansicht neben dem Waffentypentoken noch reicht, zusätzlich den Waffennamen anzeigen, außer ein Char hat mehrere Waffen (in dem Fall nur die Waffenarttokens anzeigen). Aktell sind das Waffentoken und das Schild token schön nebeneinander. 
-- [ ] Leichte Variation bei den Schildtokens für leichte, mittlere und schwere Rüstung. Eventuell von eher hölzern zu metallen zu schwarzmetallen? Erst Evaluieren, dann ggf. umsetzen. 
-- [ ] Eingeklappte Felder ander Seite in der Gesamtansicht ([1] Stats, [2] Kampflog, [3] Effekte und Ereignisse, [4] Kurzregeln, [5] Legende) nebeneinander positionieren, statt untereinander. Um weniger Platz wegzunehmen. Dafür die Bezeichnungen etwas abkürzen: [1] Stats, [2] Log, [3] Effekte & Ereignisse (hier sind Verbesserungsvorschläge willkommen, falls nötig/angebracht. Aktuell ist es zumindest eindeutig, wenn auch etwas lang.), [4] Regeln, [5] Legende. Bitte kurz evaluieren, ob der Vorschlag sinnvoll ist in der Form umgesetzt werden sollte. (Z.B. wegen dem Coding im Hintergrund. Bzw. der Übersichtlichkeit insgesamt. Klar muss sein, dass ie Felder ein-/ausklappbar sein sollen.) Möglicherweise auch doch Kampflog statt Log belassen. Hier bin ich etwas unschlüssig, was der beste Ansatz ist. Daher gerne auch erst einmal Vorschläge machen vor der Umsetzung.
+- [x] Evaluieren, ob sinnvoll/übersichtlich: Wenn der Platz in der Ini Ansicht neben dem Waffentypentoken noch reicht, zusätzlich den Waffennamen anzeigen, außer ein Char hat mehrere Waffen (in dem Fall nur die Waffenarttokens anzeigen). Aktell sind das Waffentoken und das Schild token schön nebeneinander. (Nachtrag: umgesetzt, der Name erscheint nur bei genau einer Waffe und ausreichender Spaltenbreite)
+- [x] Leichte Variation bei den Schildtokens für leichte, mittlere und schwere Rüstung. Eventuell von eher hölzern zu metallen zu schwarzmetallen? Erst Evaluieren, dann ggf. umsetzen. (Nachtrag: umgesetzt als runder Holzschild, Metallschild und schwarzer Großschild)
+- [x] Eingeklappte Felder ander Seite in der Gesamtansicht ([1] Stats, [2] Kampflog, [3] Effekte und Ereignisse, [4] Kurzregeln, [5] Legende) nebeneinander positionieren, statt untereinander. Um weniger Platz wegzunehmen. Dafür die Bezeichnungen etwas abkürzen: [1] Stats, [2] Log, [3] Effekte & Ereignisse (hier sind Verbesserungsvorschläge willkommen, falls nötig/angebracht. Aktuell ist es zumindest eindeutig, wenn auch etwas lang.), [4] Regeln, [5] Legende. Bitte kurz evaluieren, ob der Vorschlag sinnvoll ist in der Form umgesetzt werden sollte. (Z.B. wegen dem Coding im Hintergrund. Bzw. der Übersichtlichkeit insgesamt. Klar muss sein, dass ie Felder ein-/ausklappbar sein sollen.) Möglicherweise auch doch Kampflog statt Log belassen. Hier bin ich etwas unschlüssig, was der beste Ansatz ist. Daher gerne auch erst einmal Vorschläge machen vor der Umsetzung. (Nachtrag: umgesetzt. "Kampflog" bleibt, weil "Log" kaum Platz spart.)
+
+Aus der Umsetzung:
+- [x] Eigenschaften für alle Rüstungsteile auswählbar, nicht nur für Schilde (z.B. Enterarmzeug mit Abfangen)
+- [x] Beispielchar nach Charakterbogen in der Char-DB (Finn Thorwald)
+- [ ] Regelfrage: RM bei RW 22. Katalog und Charakterbogen nennen 8, kaufmännisch gerundet sind es 7 (22/3 = 7,33)

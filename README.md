@@ -63,7 +63,7 @@ Unter "Datenbank" gibt es die Tabs Chars, Waffen und Rüstung. "Importieren" erk
 | Char-DB, Waffen-DB, Rüstungs-DB | `char-db.json`, `waffen-db.json`, `ruestung-db.json` | `char-db.csv`, `waffen-db.csv`, `ruestung-db.csv` |
 | Einzelner Eintrag | `char_*.json`, `waffe_*.json`, `ruestungsteil_*.json` | - |
 
-Die Waffen-CSV hat eine Zeile je Angriff. In der Char-CSV stehen Waffen, Rüstung und Fertigkeiten als JSON in
+Die Waffen-CSV hat eine Zeile je Angriff. Der AW steht nicht in der Waffen-DB, weil er zum Char gehört. In der Char-CSV stehen Waffen, Rüstung und Fertigkeiten als JSON in
 einer Zelle, weil ein Char davon beliebig viele haben kann.
 
 In Chrome und Edge (am Computer) lässt sich unter "Laden" einmal ein Session-Ordner wählen. "Speichern" schreibt dann
@@ -76,7 +76,7 @@ Für die Entwicklung:
 
 ## Abkürzungen
 
-- AW: Angriffswert (FW zum Angreifen)
+- AW: Angriffswert (FW zum Angreifen: Handeln + Skillpunkte + Sonstige Boni)
 - Char: Charakter (vgl. NSC u. SC)
 - FW: Fertigkeitswert
 - GP: Geistige Lebenspunkte (äquivalent zu TP)
@@ -156,9 +156,6 @@ Die Kopfzeile der Ini-Reihenfolge benennt die Spalten. Sie lassen sich ziehen od
 - TP/GP anrechnen (+ oder -, je nachdem, ob Heilung oder Schaden)
 - Fähigkeiten oder Waffen deaktivieren (z.B. bei Entwaffnen oder beim Zustand "stumm"
   für Zauber mit verbalem Zauberspruch)
-- Tooltips für Waffen- und Rüstungseigenschaften, Zustände, Abkürzungen und
-  Spielwerte (siehe Codebuch)
-- Anzeigbare Kurzregeln
 
 
 ## Entwürfe (ASCII-Skizzen) für verschiedene Anzeigen 
@@ -170,8 +167,7 @@ SL-Ansicht:
 [Speichern] [Laden] [Char +] [Effekt +] [Undo] [Redo]      [Runde -1] R3 [Runde +1]
 links: [Ini-Reihenfolge]    | rechts: [Stats]      (offen)
                             | rechts: [Kampflog]   (offen)
-                            | rechts: [Effekte]    (eingeklappt)
-                            | rechts: [Kurzregeln] (eingeklappt)
+                            | rechts: [Effekte & Ereignisse] [Regeln] [Legende] (eingeklappt, in einer Zeile)
 [vorheriger Zug]              Dran: Wachmann               [nächster Zug]
 ```
 
@@ -183,6 +179,7 @@ links: [Ini-Reihenfolge, große Schrift] | rechts: [Stats des SC]
 ```
 
 - Die rechten Felder lassen sich einzeln ein- und ausklappen (ähnlich wie bei `btop`).
+  Eingeklappte Felder liegen als Knöpfe in einer gemeinsamen Zeile unten.
   Offene Felder teilen sich die verfügbare Höhe, die Trennlinien sind verschiebbar.
 - Die Zugsteuerung liegt in einer festen Leiste, "nächster Zug" hat zusätzlich eine Taste.
 - Nach dem letzten Char beginnt mit "nächster Zug" automatisch die nächste Runde.

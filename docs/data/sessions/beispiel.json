@@ -3,7 +3,7 @@
   "art": "kampf",
   "name": "Beispielkampf",
   "runde": 1,
-  "amZug": "x71d043c4090c",
+  "amZug": "x321e915ffc2b",
   "farben": {
     "sc": "#3f7fe0",
     "verbuendet": "#a5dbff",
@@ -12,7 +12,7 @@
   "spielerEintraege": true,
   "kaempfer": [
     {
-      "id": "x888a20d88654",
+      "id": "x9591f2042bf2",
       "name": "Magierin",
       "gruppe": "sc",
       "kategorien": [
@@ -54,7 +54,7 @@
         {
           "name": "Reisemantel",
           "slot": "mantel",
-          "rw": 1,
+          "rw": 0,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -85,7 +85,7 @@
       }
     },
     {
-      "id": "x8ee66bd61026",
+      "id": "xce673f191e86",
       "name": "Speerträgerin",
       "gruppe": "verbuendet",
       "kategorien": [
@@ -136,7 +136,7 @@
         {
           "name": "Lederwams",
           "slot": "rumpf",
-          "rw": 5,
+          "rw": 3,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -144,7 +144,7 @@
         {
           "name": "Rundschild",
           "slot": "schild",
-          "rw": 6,
+          "rw": 3,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -175,7 +175,7 @@
       }
     },
     {
-      "id": "xc99d43aded1c",
+      "id": "x7d0e9302c006",
       "name": "Wachmann 1",
       "gruppe": "gegner",
       "kategorien": [
@@ -226,7 +226,7 @@
         {
           "name": "Kettenhemd",
           "slot": "rumpf",
-          "rw": 9,
+          "rw": 5,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -257,7 +257,7 @@
       }
     },
     {
-      "id": "x834d5452a26b",
+      "id": "xf9ec65076118",
       "name": "Wachmann 2",
       "gruppe": "gegner",
       "kategorien": [
@@ -308,7 +308,7 @@
         {
           "name": "Kettenhemd",
           "slot": "rumpf",
-          "rw": 9,
+          "rw": 5,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -339,7 +339,7 @@
       }
     },
     {
-      "id": "x71d043c4090c",
+      "id": "x321e915ffc2b",
       "name": "Schattenwesen",
       "gruppe": "gegner",
       "kategorien": [
@@ -383,7 +383,7 @@
       }
     },
     {
-      "id": "x7afe89cfe2d2",
+      "id": "x5554b82b381d",
       "name": "Nebel zieht auf",
       "gruppe": "gegner",
       "kategorien": [],

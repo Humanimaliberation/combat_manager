@@ -8,7 +8,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "3W10",
           "eigenschaften": []
         }
@@ -21,7 +20,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "5W10",
           "eigenschaften": []
         }
@@ -34,7 +32,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "6W10",
           "eigenschaften": []
         }
@@ -47,7 +44,6 @@
       "angriffe": [
         {
           "name": "Axtblatt",
-          "wert": null,
           "schaden": "5W10",
           "eigenschaften": [
             "Flink 5"
@@ -55,7 +51,6 @@
         },
         {
           "name": "Dorn",
-          "wert": null,
           "schaden": "4W10",
           "eigenschaften": [
             "Rüstungsbrechend 20"
@@ -70,7 +65,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "5W10",
           "eigenschaften": []
         }
@@ -83,7 +77,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "5W10",
           "eigenschaften": []
         }
@@ -96,7 +89,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "6W10",
           "eigenschaften": []
         }
@@ -109,13 +101,11 @@
       "angriffe": [
         {
           "name": "Stoß",
-          "wert": null,
           "schaden": "4W10",
           "eigenschaften": []
         },
         {
           "name": "Wurf",
-          "wert": null,
           "schaden": "5W10",
           "eigenschaften": []
         }
@@ -128,7 +118,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "3W10",
           "eigenschaften": []
         }
@@ -141,7 +130,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "4W10",
           "eigenschaften": []
         }
@@ -154,7 +142,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "5W10",
           "eigenschaften": []
         }
@@ -167,7 +154,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "3W10",
           "eigenschaften": []
         }
@@ -180,7 +166,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "6W10",
           "eigenschaften": []
         }
@@ -193,7 +178,6 @@
       "angriffe": [
         {
           "name": "",
-          "wert": null,
           "schaden": "2W10",
           "eigenschaften": []
         }

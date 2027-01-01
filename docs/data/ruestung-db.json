@@ -21,7 +21,7 @@
     {
       "name": "Lederwams",
       "slot": "rumpf",
-      "rw": 5,
+      "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
@@ -29,7 +29,7 @@
     {
       "name": "Kettenhemd",
       "slot": "rumpf",
-      "rw": 9,
+      "rw": 5,
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
@@ -37,7 +37,7 @@
     {
       "name": "Plattenharnisch",
       "slot": "rumpf",
-      "rw": 14,
+      "rw": 7,
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
@@ -45,8 +45,16 @@
     {
       "name": "Meisterhafter Harnisch",
       "slot": "rumpf",
-      "rw": 14,
+      "rw": 7,
       "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Lederhandschuhe",
+      "slot": "arme",
+      "rw": 1,
+      "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
     },
@@ -59,9 +67,17 @@
       "hinweis": ""
     },
     {
+      "name": "Schwere Stiefel",
+      "slot": "beine",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
       "name": "Beinschienen",
       "slot": "beine",
-      "rw": 3,
+      "rw": 4,
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
@@ -69,25 +85,47 @@
     {
       "name": "Reisemantel",
       "slot": "mantel",
-      "rw": 1,
+      "rw": 0,
       "meisterhaft": false,
       "eigenschaften": [],
+      "hinweis": ""
+    },
+    {
+      "name": "Buckler",
+      "slot": "schild",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Abfangen 5"
+      ],
       "hinweis": ""
     },
     {
       "name": "Rundschild",
       "slot": "schild",
-      "rw": 6,
+      "rw": 3,
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
     },
     {
-      "name": "Turmschild",
+      "name": "Fechtschild",
       "slot": "schild",
-      "rw": 10,
+      "rw": 4,
       "meisterhaft": false,
-      "eigenschaften": [],
+      "eigenschaften": [
+        "Umlenken 20"
+      ],
+      "hinweis": ""
+    },
+    {
+      "name": "Großschild",
+      "slot": "schild",
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Stoßen 1"
+      ],
       "hinweis": ""
     }
   ]

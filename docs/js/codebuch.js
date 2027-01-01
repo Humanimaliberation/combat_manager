@@ -35,7 +35,7 @@ window.Codebuch = {
   zeige: { zustand: 'Zustand (z.B. „leicht verletzt“)', werte: 'Werte und Zahlen', waffen: 'Waffen', ruestung: 'Rüstung', faehigkeiten: 'Fertigkeiten und Zauber' },
   wertarten: [['tp-', 'TP Schaden'], ['tp+', 'TP Heilung'], ['gp-', 'GP Schaden'], ['gp+', 'GP Heilung']],
   wertTipp: 'Zahl oder Wurf, z.B. „16“, „5W10“, „5W10+3“, kritisch „5W10x2“',
-  dauerTipp: '„3“ = 3 Runden, „10 min“, „1 h“, leer = unbegrenzt',
+  dauerTipp: '„3“ = 3 Runden, „10 min“, „1 h“ (1 min = 20 R), leer = unbegrenzt',
   kategorien: ['SC', 'Tiere', 'Mystische Kreaturen', 'Untote', 'Magiewirker', 'Kämpfer:innen (Nah)', 'Kämpfer:innen (Fern)', 'Heimliche', 'Sonstige'],
 };
 /* Waffen- und Schildeigenschaften stehen nur in kurzregeln.md. { Name: { text, x } }, x: hat eine Stärke wie „Flink 10“ */

@@ -9,7 +9,7 @@ function abschnitte(an, sl) {
   const nur = (menge, alle) => alle.filter(x => !an || an[menge].has(x)), teil = (titel, punkte) => punkte.length > 0 && h('section', {}, h('h4', {}, titel), h('ul', {}, punkte));
   return [
     teil('Waffen', nur('waffen', Logik.WAFFENKATEGORIEN).map(k => punkt(UI.zeichen(k), Codebuch.waffenkategorien[k].lang))),
-    teil('Rüstung', nur('klassen', Object.keys(Codebuch.ruestungsklassen)).map(k => punkt('🛡️', k + ': ' + Codebuch.ruestungsklassen[k]))),
+    teil('Rüstung', nur('klassen', Object.keys(Codebuch.ruestungsklassen)).map(k => punkt(UI.schild(k), k + ': ' + Codebuch.ruestungsklassen[k]))),
     ...[['Gegner-Tokens', true], ['Charakter-Tokens', false]].map(([titel, g]) => teil(titel, nur('tokens', Logik.TOKEN).filter(t => Logik.GEGNERTOKEN.includes(t) === g).map(t => punkt(UI.token({ symbol: t, nummer: null }), Codebuch.token[t])))),
     teil('Farben', nur('gruppen', Logik.GRUPPEN).map(g => punkt(h('span', { class: 'farbfeld ' + g }), Codebuch.gruppen[g]))),
     teil('Zeilen', nur('zeilen', Object.keys(ZEILEN).filter(z => sl || z !== 'verborgen')).map(z => punkt(ZEILEN[z][0] || h('s', {}, 'Ab'), ZEILEN[z][1]))),

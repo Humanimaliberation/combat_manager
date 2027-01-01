@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const { h, knopf, feld, auswahl, dialog, frage, melde, speicher } = UI, F = Codebuch.felder, L = Logik;
-const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['effekte', 'Effekte und Ereignisse'], ['regeln', 'Kurzregeln'], ['legende', 'Legende']];
+const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['effekte', 'Effekte & Ereignisse'], ['regeln', 'Regeln'], ['legende', 'Legende']];
 const SCHRITTE = 50;
 let k = L.neuerKampf(), zurueck = [], vor = [], gewaehlt = null, app, raum = null, sitzung = null, sendeTisch = () => {}, netz = { text: 'Keine Sitzung', offen: false, personen: [] };
 const layout = Object.assign({ offen: { stats: true, log: true, effekte: false, regeln: false }, links: 58, hoehe: {} }, speicher.lies('layout'));
@@ -54,7 +54,7 @@ function zeile(c) {
       name: h('span', { class: 'name' }, eingabe(c.id, 'name', c.name, w => aend(x => { if (w.trim()) x.name = w.trim(); }), { 'aria-label': 'Name', size: Math.max(6, c.name.length) }), ereignis && c.nurRunde !== null && h('small', { class: 'lp' }, ' R' + c.nurRunde)),
       tp: h('span', { class: 'lp' }, !ereignis && punkte('tp')), gp: h('span', { class: 'lp' }, !ereignis && c.gpMax !== null && punkte('gp')),
       zustand: UI.zustand(ereignis ? '' : L.zustand(c)),
-      ausruestung: ereignis ? h('small', {}, c.effekt && '→ ' + c.effekt.name) : UI.ausruestung({ waffen: L.waffenarten(c), klasse: L.ruestungsklasse(c) }),
+      ausruestung: ereignis ? h('small', {}, c.effekt && '→ ' + c.effekt.name) : UI.ausruestung({ waffen: L.waffenarten(c), klasse: L.ruestungsklasse(c) }, c.waffen),
       ini: eingabe(c.id, 'ini', L.iniText(c.ini), w => aend(x => { const n = L.zahl(w); if (n !== null) x.ini = n; }), { class: 'iniwert', title: F.ini.tipp, 'aria-label': 'Ini ' + c.name }),
       sicht: auswahl(L.SICHTBARKEITEN.map(s => [s, Codebuch.sichtbarkeit[s].lang]), c.sichtbarkeit, { class: 'sicht', 'data-f': c.id + '.sicht', title: Codebuch.sichtbarkeit[c.sichtbarkeit].tipp, 'aria-label': 'Sichtbarkeit ' + c.name, onchange: e => { const s = e.target.value; aend(x => { x.sichtbarkeit = s; }); } }),
     }),
@@ -71,12 +71,13 @@ function bearbeite(c) {
 function neuerChar() {
   CharDb.formular(L.normKaempfer({}), { imKampf: true, titel: 'Neuer Char im Kampf', fertig: n => { aendere(() => { if (n.tp === null) n.tp = n.tpMax; if (n.gp === null) n.gp = n.gpMax; if (n.token && n.token.nummer === null && n.gruppe === 'gegner') n.token.nummer = L.freieNummer(k, n.token.symbol); k.kaempfer.push(n); }); } });
 }
+const zielname = c => (L.besiegt(c) ? h('s', { class: 'leise', title: L.ausfall(c) }, c.name) : c.name);
 function ereignisDialog(c) {
   const name = h('input', { value: c ? c.name : '', required: true, maxlength: 80, placeholder: 'Die Decke stürzt ein' });
   const ini = h('input', { value: c ? c.ini : 10, class: 'kurz' }), r = h('input', { value: c ? c.nurRunde ?? '' : k.runde + 1, class: 'kurz' });
   const alt = (c && c.effekt) || { name: '', dauer: null, ziele: [], flaeche: false, kommentar: '' };
   const eName = h('input', { value: alt.name, maxlength: 80, placeholder: 'z.B. Schlechte Sicht' }), eDauer = h('input', { value: alt.dauer ?? '', placeholder: 'unbegrenzt', class: 'kurz' }), eKommentar = h('input', { value: alt.kommentar }), eFlaeche = h('input', { type: 'checkbox', checked: alt.flaeche });
-  const eZiele = L.ordnung(k).filter(x => x.art === 'char').map(x => h('label', { class: 'haken' }, h('input', { type: 'checkbox', value: x.id, checked: alt.ziele.includes(x.id) }), x.name));
+  const eZiele = L.ordnung(k).filter(x => x.art === 'char').map(x => h('label', { class: 'haken' }, h('input', { type: 'checkbox', value: x.id, checked: alt.ziele.includes(x.id) }), zielname(x)));
   dialog(c ? 'Ereignis bearbeiten' : 'Ereignis in der Ini-Reihenfolge', [feld('Was passiert?', name), h('div', { class: 'reihe' }, feld('Ini', ini), feld('Nur in Runde (leer = jede)', r)),
     h('fieldset', {}, h('legend', {}, 'Effekt, der dann beginnt (optional)'), h('div', { class: 'reihe' }, feld('Effekt', eName), feld('Dauer (3, 10 min, 1 h)', eDauer), feld('Kommentar (nur SL)', eKommentar)), h('div', {}, eZiele, h('label', { class: 'haken' }, eFlaeche, 'Fläche'))), !c && h('p', { class: 'hinweis' }, 'Neue Ereignisse sind für Spieler:innen zunächst unsichtbar.')], () => {
     if (L.zahl(ini.value) === null || (r.value.trim() && L.zahl(r.value) === null)) { melde('Ini und Runde müssen Zahlen sein.', 'fehler'); return false; }
@@ -91,7 +92,7 @@ function ereignisDialog(c) {
 function bearbeiteEffekt(e) {
   const name = h('input', { value: e.name, required: true }), dauer = h('input', { value: e.dauer ?? '', placeholder: 'unbegrenzt', class: 'kurz' }), start = h('input', { value: e.startRunde, class: 'kurz' });
   const kommentar = h('input', { value: e.kommentar }), geheim = h('input', { type: 'checkbox', checked: e.geheim }), flaeche = h('input', { type: 'checkbox', checked: e.flaeche });
-  const ziele = L.ordnung(k).filter(c => c.art === 'char').map(c => h('label', { class: 'haken' }, h('input', { type: 'checkbox', value: c.id, checked: e.ziele.includes(c.id) }), c.name));
+  const ziele = L.ordnung(k).filter(c => c.art === 'char').map(c => h('label', { class: 'haken' }, h('input', { type: 'checkbox', value: c.id, checked: e.ziele.includes(c.id) }), zielname(c)));
   dialog('Effekt bearbeiten', [feld('Name', name), h('div', { class: 'reihe' }, feld('Dauer (3, 10 min, 1 h)', dauer), feld('Beginn in Runde', start)), h('fieldset', {}, h('legend', {}, 'Ziele'), ziele, h('label', { class: 'haken' }, flaeche, 'Fläche')), feld('Kommentar (nur SL)', kommentar), h('label', { class: 'haken' }, geheim, 'Geheim')], () => {
     const d = L.parseDauer(dauer.value), s = L.zahl(start.value);
     if (d === undefined || s === null) { melde('Dauer bitte als „3“, „10 min“ oder „1 h“ und Beginn als Zahl angeben.', 'fehler'); return false; }
@@ -145,8 +146,8 @@ function zeichneAktion() {
   f.wer.textContent = c ? c.name + ':' : 'Ohne Char:';
   f.runde.placeholder = 'R' + k.runde;
   for (const z of f.ziele) if (z !== 'flaeche' && !L.finde(k, z)) f.ziele.delete(z);
-  const ziel = (id, name, klasse) => knopf(name, () => { if (!f.ziele.delete(id)) f.ziele.add(id); zeichneAktion(); }, { class: 'marke ' + klasse, title: Codebuch.gruppen[klasse] || null, 'aria-pressed': String(f.ziele.has(id)) });
-  f.zielEl.replaceChildren(...L.ordnung(k).filter(x => x.art === 'char').map(x => ziel(x.id, x.name, x.gruppe)), ziel('flaeche', 'Fläche', ''));
+  const ziel = (id, name, klasse, aus) => knopf(name, () => { if (!f.ziele.delete(id)) f.ziele.add(id); zeichneAktion(); }, { class: 'marke ' + klasse + (aus ? ' ausgefallen' : ''), title: [Codebuch.gruppen[klasse], aus].filter(Boolean).join(', ') || null, 'aria-pressed': String(f.ziele.has(id)) });
+  f.zielEl.replaceChildren(...L.ordnung(k).filter(x => x.art === 'char').map(x => ziel(x.id, x.name, x.gruppe, L.besiegt(x) && L.ausfall(x))), ziel('flaeche', 'Fläche', ''));
   const geheim = f.geheim ?? !!(c && c.sichtbarkeit === 'unsichtbar');
   f.augeEl.replaceChildren(auge(geheim, () => { f.geheim = !geheim; zeichneAktion(); }, 'die neue Aktion'));
 }
@@ -192,12 +193,13 @@ function layoutAnwenden() {
   const offen = FELDER.filter(([f]) => layout.offen[f]);
   for (const [f] of FELDER) {
     const p = el.felder[f], an = layout.offen[f];
-    p.wurzel.classList.toggle('zu', !an); p.kopf.setAttribute('aria-expanded', String(!!an));
+    p.wurzel.hidden = !an; p.marke.hidden = !!an;
     p.wurzel.style.flexGrow = an ? layout.hoehe[f] || 1 : 0;
     p.griff.hidden = !an || offen[offen.length - 1][0] === f;
   }
+  el.leiste.hidden = offen.length === FELDER.length;
 }
-const klappe = f => { layout.offen[f] = !layout.offen[f]; speicher.schreib('layout', layout); layoutAnwenden(); };
+const klappe = f => { layout.offen[f] = !layout.offen[f]; speicher.schreib('layout', layout); const fokus = [el.felder[f].kopf, el.felder[f].marke].includes(document.activeElement); layoutAnwenden(); if (fokus) el.felder[f][layout.offen[f] ? 'kopf' : 'marke'].focus(); };
 function ziehen(griff, start) {
   griff.addEventListener('pointerdown', e => {
     e.preventDefault(); griff.setPointerCapture(e.pointerId);
@@ -206,15 +208,19 @@ function ziehen(griff, start) {
   });
 }
 function felderBauen() {
-  return FELDER.map(([f, titel], i) => {
-    const kopf = knopf([h('kbd', {}, i + 1), ' ' + titel], () => klappe(f), { class: 'feldkopf', title: 'Taste ' + (i + 1) }), inhalt = h('div', { class: 'feldinhalt', tabindex: 0, 'aria-label': titel }), griff = h('div', { class: 'griff quer', title: 'Höhe ändern' });
+  const felder = FELDER.map(([f, titel], i) => {
+    const kopf = knopf([h('kbd', {}, i + 1), ' ' + titel], () => klappe(f), { class: 'feldkopf', title: 'Einklappen, Taste ' + (i + 1), 'aria-expanded': 'true' }), inhalt = h('div', { class: 'feldinhalt', tabindex: 0, 'aria-label': titel }), griff = h('div', { class: 'griff quer', title: 'Höhe ändern' });
     ziehen(griff, e => {
       const offen = FELDER.map(x => x[0]).filter(x => layout.offen[x]), unten = offen[offen.indexOf(f) + 1], a = el.felder[f].wurzel.offsetHeight, b = el.felder[unten].wurzel.offsetHeight, summe = (layout.hoehe[f] || 1) + (layout.hoehe[unten] || 1);
       return m => { const t = Math.min(0.9, Math.max(0.1, (a + m.clientY - e.clientY) / (a + b))); layout.hoehe[f] = summe * t; layout.hoehe[unten] = summe * (1 - t); layoutAnwenden(); };
     });
-    el.felder[f] = { kopf, inhalt, griff, wurzel: h('section', { class: 'tafel klappfeld' }, kopf, inhalt, griff) };
+    const marke = knopf([h('kbd', {}, i + 1), ' ' + titel], () => klappe(f), { class: 'feldmarke', title: 'Ausklappen, Taste ' + (i + 1), 'aria-expanded': 'false' });
+    el.felder[f] = { kopf, marke, inhalt, griff, wurzel: h('section', { class: 'tafel klappfeld' }, kopf, inhalt, griff) };
     return el.felder[f].wurzel;
   });
+  // eingeklappte Felder liegen als Knöpfe in einer gemeinsamen Zeile
+  el.leiste = h('div', { class: 'feldleiste' }, FELDER.map(([f]) => el.felder[f].marke));
+  return [felder, el.leiste];
 }
 
 /* ---------- Sitzung ---------- */

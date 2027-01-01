@@ -43,7 +43,11 @@ function token(t) {
 const waffenbild = k => s('svg', { viewBox: '0 0 48 48', class: 'waffe', 'aria-hidden': 'true' }, ...bild(Zeichnungen.WAFFEN[k], 'w-'));
 /* Symbol eines Waffentyps */
 const zeichen = k => Codebuch.waffenkategorien[k] && mitBlase(h('span', { class: 'waffenzeichen', role: 'img', 'aria-label': Codebuch.waffenkategorien[k].lang }, waffenbild(k)), () => [h('span', { class: 'waffegross' }, waffenbild(k)), h('span', {}, Codebuch.waffenkategorien[k].lang)]);
-const ausruestung = a => h('span', { class: 'ausruestung' }, a && a.waffen.map(zeichen), a && a.klasse && h('small', { title: 'Rüstung ' + a.klasse + ' (' + Codebuch.ruestungsklassen[a.klasse] + ')' }, '🛡️\u202f' + a.klasse));
+const schildbild = k => s('svg', { viewBox: '0 0 48 48', class: 'waffe', 'aria-hidden': 'true' }, ...bild(Zeichnungen.RUESTUNG[k], 'w-'));
+/* Schild je Rüstungsklasse */
+const schild = k => { const t = 'Rüstung ' + k + ' (' + Codebuch.ruestungsklassen[k] + ')'; return mitBlase(h('span', { class: 'waffenzeichen', role: 'img', 'aria-label': t }, schildbild(k)), () => [h('span', { class: 'waffegross' }, schildbild(k)), h('span', {}, t)]); };
+/* waffen: bei genau einer Waffe steht ihr Name daneben, wenn die Spalte breit genug ist (siehe app.css) */
+const ausruestung = (a, waffen) => { const name = a && waffen && waffen.length === 1 && waffen[0].name; return h('span', { class: 'ausruestung' + (name ? ' mitname' : '') }, h('span', { class: 'ausruestungszeile' }, a && a.waffen.map(zeichen), name && h('small', { class: 'waffenname', title: name }, name), a && a.klasse && [schild(a.klasse), h('small', { class: 'klasse' }, a.klasse)])); };
 const skala = () => h('table', { class: 'skala' }, h('tr', {}, h('th', {}, 'übrig'), h('th', {}, 'TP'), h('th', {}, 'GP')), Codebuch.zustaende.map(z => h('tr', {}, z.map(x => h('td', {}, x)))));
 const zustand = t => (t ? mitBlase(h('span', { class: 'zustand' }, t), () => skala()) : h('span', { class: 'zustand' }));
 /* Auswahl im Formular */
@@ -60,5 +64,5 @@ function tokenwahl(alt) {
     return symbol ? { symbol, nummer: n } : null;
   } };
 }
-Object.assign(UI, { token, tokenwahl, zeichen, ausruestung, zustand, skala });
+Object.assign(UI, { token, tokenwahl, zeichen, schild, ausruestung, zustand, skala });
 })();

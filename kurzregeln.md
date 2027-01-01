@@ -4,6 +4,7 @@ Basierend auf How-to-be-a-hero.
 
 ## Abkürzungen
 
+- AW: Angriffswert, der FW zum Angreifen (Handeln + Skillpunkte + Sonstige Boni, z.B. durch Waffeneigenschaften)
 - FW: Fertigkeitswert
 - GP: Geistige Lebenspunkte
 - Ini: Initiative
@@ -97,7 +98,7 @@ Glas 8 E (nur Grad 1 und 2), Platin 10 E, Iridium 14 E, Osmium 18 E.
 **Nemarrs-Umgebung**: ohne Dunkelheit -10 %, ohne Kälte -10 % auf den Nemarrswert; 
 ohne Vakuum nicht möglich.
 
-**Dauer**: 1 Minute = 10 Runden
+**Dauer**: 1 Minute = 20 Runden, 1 Runde = 3 Sekunden
 
 ## Gegenstands-Modifikatoren
 

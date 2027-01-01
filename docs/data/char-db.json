@@ -55,7 +55,7 @@
         {
           "name": "Kettenhemd",
           "slot": "rumpf",
-          "rw": 9,
+          "rw": 5,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -96,7 +96,7 @@
         {
           "name": "Lederwams",
           "slot": "rumpf",
-          "rw": 5,
+          "rw": 3,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -169,7 +169,7 @@
         {
           "name": "Reisemantel",
           "slot": "mantel",
-          "rw": 1,
+          "rw": 0,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -237,7 +237,7 @@
         {
           "name": "Lederwams",
           "slot": "rumpf",
-          "rw": 5,
+          "rw": 3,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -245,7 +245,7 @@
         {
           "name": "Rundschild",
           "slot": "schild",
-          "rw": 6,
+          "rw": 3,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -259,6 +259,266 @@
         }
       ],
       "notiz": "Beispielwerte"
+    },
+    {
+      "id": "x000000000006",
+      "name": "Finn Thorwald",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Kämpfer:innen (Nah)",
+        "Magiewirker"
+      ],
+      "token": {
+        "symbol": "doppelaxt",
+        "nummer": null
+      },
+      "tpMax": 100,
+      "handeln": 23,
+      "ruestungswert": 22,
+      "ruestungsmalus": 8,
+      "waffen": [
+        {
+          "name": "Großaxt",
+          "kategorie": "aexte",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 95,
+              "schaden": "6W10",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": "trifft 2 Gegner nebeneinander"
+        },
+        {
+          "name": "Neles Bogen",
+          "kategorie": "bogen",
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 30,
+              "schaden": "4W10+10",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": ""
+        }
+      ],
+      "ruestung": [],
+      "faehigkeiten": [
+        {
+          "name": "Axtkampf",
+          "wert": 95,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Bogen",
+          "wert": 30,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Faustkampf",
+          "wert": 20,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Körperkraft",
+          "wert": 35,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Artillerie",
+          "wert": 26,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Mechanik",
+          "wert": 55,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Schreinern",
+          "wert": 75,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Kunst der Marrs",
+          "wert": 101,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Nemarrs",
+          "wert": 104,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Solmarrs",
+          "wert": 34,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Wissen über Nemarrs",
+          "wert": 87,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Wissen über Solmarrs",
+          "wert": 34,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Gefrorenes Hindernis",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
+        },
+        {
+          "name": "Kalte Hand",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
+        },
+        {
+          "name": "Dunkelblick",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
+        },
+        {
+          "name": "Leersicht",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
+        },
+        {
+          "name": "Heilender Frost",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
+        },
+        {
+          "name": "Frostspiegel",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
+        },
+        {
+          "name": "Kälte der Seele",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
+        },
+        {
+          "name": "Weißer Fleck",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
+        },
+        {
+          "name": "Schwarze Flut",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
+        },
+        {
+          "name": "Absolute Nemarrs",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
+        },
+        {
+          "name": "Magnetische Anziehung",
+          "wert": null,
+          "hinweis": "Zauber, Solmarrs Grad 1"
+        },
+        {
+          "name": "Schattenfaden",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Raumfresser",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Reibungslose Hast",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Eisschloss",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Nemarrs Finsternis",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Stillfrost",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2"
+        },
+        {
+          "name": "Schleier der Illusion",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2"
+        },
+        {
+          "name": "Kältesphäre",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2"
+        },
+        {
+          "name": "Motiv erkennen",
+          "wert": 87,
+          "hinweis": "Soziales"
+        },
+        {
+          "name": "Bluffen",
+          "wert": 87,
+          "hinweis": "Soziales"
+        },
+        {
+          "name": "Debatieren",
+          "wert": 37,
+          "hinweis": "Soziales"
+        },
+        {
+          "name": "Feilschen",
+          "wert": 27,
+          "hinweis": "Soziales"
+        },
+        {
+          "name": "Handwerk",
+          "wert": 90,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Technik",
+          "wert": 60,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Rhodore",
+          "wert": 50,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Politik",
+          "wert": 45,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Naturkunde",
+          "wert": 40,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Schifffahrt",
+          "wert": 36,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Technische Zeichnung",
+          "wert": 21,
+          "hinweis": "Wissen"
+        }
+      ],
+      "notiz": "Mensch, 24, Student der Technik, aus Rhodore (Finsterwald).\nHandeln ohne RM 23, mit RM 15. Wissen 20, Soziales 17, Marrs 24. Die FW und AW enthalten den RM bereits.\nWetzstein: Schaden +2."
     }
   ]
 }

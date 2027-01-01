@@ -29,13 +29,13 @@ const ja = t => /^(ja|j|x|1|true|wahr|yes)$/i.test((t || '').trim()), teile = t 
 const CHARZAHLEN = [['TP', 'tp'], ['TP max', 'tpMax'], ['GP', 'gp'], ['GP max', 'gpMax'], ['Handeln', 'handeln'], ['RW', 'ruestungswert'], ['RM', 'ruestungsmalus']];
 const LISTEN = [['Waffen (JSON)', 'waffen'], ['Rüstung (JSON)', 'ruestung'], ['Fertigkeiten (JSON)', 'faehigkeiten']];
 const KOPF = {
-  waffen: ['Name', 'Kategorie', 'Angriff', 'AW', 'Schaden', 'Eigenschaften', 'Anmerkung'],
+  waffen: ['Name', 'Kategorie', 'Angriff', 'Schaden', 'Eigenschaften', 'Anmerkung'],
   ruestung: ['Name', 'Slot', 'RW', 'Meisterhaft', 'Eigenschaften', 'Anmerkung'],
   chars: ['Name', 'Gruppe', 'Kategorien', 'Token', 'Nummer', ...CHARZAHLEN.map(z => z[0]), 'Farbe', 'Notiz', ...LISTEN.map(z => z[0]), 'ID'],
 };
 const ZEILEN = {
   // eine Zeile je Angriff, Name und Kategorie stehen in jeder Zeile, damit Sortieren im Tabellenprogramm nichts zerreißt
-  waffen: w => (w.angriffe.length ? w.angriffe : [{ name: '', wert: null, schaden: '', eigenschaften: [] }]).map(a => [w.name, kategorien()[w.kategorie], a.name, a.wert, a.schaden, a.eigenschaften.join(', '), w.hinweis]),
+  waffen: w => (w.angriffe.length ? w.angriffe : [{ name: '', schaden: '', eigenschaften: [] }]).map(a => [w.name, kategorien()[w.kategorie], a.name, a.schaden, a.eigenschaften.join(', '), w.hinweis]),
   ruestung: t => [[t.name, slots()[t.slot], t.rw, t.meisterhaft ? 'ja' : '', t.eigenschaften.join(', '), t.hinweis]],
   chars: c => [[c.name, gruppen()[c.gruppe], c.kategorien.join(', '), c.token && c.token.symbol, c.token && c.token.nummer, ...CHARZAHLEN.map(z => c[z[1]]), c.farbe, c.notiz, ...LISTEN.map(z => (c[z[1]].length ? JSON.stringify(c[z[1]]) : '')), c.id]],
 };
@@ -54,7 +54,7 @@ function ausCsv(t) {
       let w = o('Name') ? aus.find(x => x.name.toLowerCase() === o('Name').toLowerCase()) : aus[aus.length - 1];
       if (!w) { if (!o('Name')) continue; aus.push(w = { name: o('Name'), kategorie: null, hinweis: '', angriffe: [] }); }
       w.kategorie = w.kategorie || wahl(o, 'Kategorie', kategorien()); w.hinweis = w.hinweis || o('Anmerkung');
-      w.angriffe.push({ name: o('Angriff'), wert: zahl(o, 'AW'), schaden: o('Schaden'), eigenschaften: teile(o('Eigenschaften')) });
+      w.angriffe.push({ name: o('Angriff'), schaden: o('Schaden'), eigenschaften: teile(o('Eigenschaften')) });
     }
     return L.deuteImport({ art: 'waffen-db', waffen: aus });
   }

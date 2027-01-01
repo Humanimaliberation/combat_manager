@@ -50,6 +50,12 @@ function normWaffe(w) {
   const angriffe = (Array.isArray(w.angriffe) && (w.angriffe.length || !alle.length) ? w.angriffe : [{ wert: w.wert, schaden: w.schaden }]).map(a => { a = a || {}; return { name: text(a.name, 40), wert: zahl(a.wert), schaden: text(a.schaden, 40), eigenschaften: namen([...alle, ...liste(a.eigenschaften)]) }; });
   return { name: text(w.name, 80), kategorie: ausListe(w.kategorie, WAFFENKATEGORIEN, null), angriffe: angriffe.filter(a => a.name || a.wert !== null || a.schaden || a.eigenschaften.length), hinweis: text(w.hinweis, 200) };
 }
+/* Waffe in der Datenbank: ohne AW, der gehört zum Char */
+function ohneAw(w) {
+  const n = normWaffe(w);
+  n.angriffe = n.angriffe.map(a => ({ name: a.name, schaden: a.schaden, eigenschaften: a.eigenschaften })).filter(a => a.name || a.schaden || a.eigenschaften.length);
+  return n;
+}
 function normRuestung(t) {
   t = t && typeof t === 'object' ? t : {};
   return { name: text(t.name, 80), slot: ausListe(t.slot, SLOTS, null), rw: zahl(mitLegacy(t, 'rw', 'rb')), meisterhaft: !!t.meisterhaft, eigenschaften: namen(t.eigenschaften), hinweis: text(t.hinweis, 200) };
@@ -148,7 +154,7 @@ function normAusruestungDb(d, art) {
   const feld = art === 'waffen-db' ? 'waffen' : 'ruestung', e = Array.isArray(d) ? d : d && d[feld];
   if (!Array.isArray(e)) throw new Error(art === 'waffen-db' ? 'Das ist keine Waffen-Datenbank.' : 'Das ist keine Rüstungs-Datenbank.');
   if (zahl(d.schemaVersion) > SCHEMA) throw new Error('Die Datei stammt aus einer neueren Version des Combat Managers.');
-  return { schemaVersion: SCHEMA, art, [feld]: e.map(art === 'waffen-db' ? normWaffe : normRuestung).filter(x => x.name) };
+  return { schemaVersion: SCHEMA, art, [feld]: e.map(art === 'waffen-db' ? ohneAw : normRuestung).filter(x => x.name) };
 }
 
 /* ---------- Reihenfolge und Züge ---------- */
@@ -286,13 +292,14 @@ function effektStatus(k, e) {
 }
 
 /* Dauer als Runden: "3", "3R", "10 min", "2 h". 1 Minute = 10 Runden. Leer = unbegrenzt. */
+/* 1 R = 3 s, also 1 min = 20 R */
 function parseDauer(t) {
   t = String(t ?? '').trim().toLowerCase();
   if (!t) return null;
   const m = t.match(/^(\d+)\s*(r|runden?|min|minuten?|h|std|stunden?)?$/);
   if (!m) return undefined;
   const e = m[2] || 'r';
-  return Number(m[1]) * (e.startsWith('r') ? 1 : e.startsWith('m') ? 10 : 600);
+  return Number(m[1]) * (e.startsWith('r') ? 1 : e.startsWith('m') ? 20 : 1200);
 }
 
 const wuerfle = seiten => 1 + Math.floor(Math.random() * seiten);
@@ -543,7 +550,7 @@ function passt(suche, ziel) {
 }
 
 const Logik = {
-  SCHEMA, ohneDoppelt, deuteImport, fuegeEin, GEGNERTOKEN, NUMMERIERT, ZUSTAENDE, roemisch, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
+  SCHEMA, ohneDoppelt, deuteImport, fuegeEin, GEGNERTOKEN, NUMMERIERT, ZUSTAENDE, roemisch, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, ohneAw, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
   zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, schutzwert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
   logText, logKopf, logNummern, iniText, aktion, setzeGeheim, deckeAllesAuf, spielerSicht, inKampf, passt,
 };

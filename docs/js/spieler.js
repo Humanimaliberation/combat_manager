@@ -32,8 +32,8 @@ function aktionsfeld(sende) {
     hinweis.textContent = laeuft ? 'Wird gesendet …' : an ? '' : 'Eintragen geht, wenn ein SC oder Verbündeter dran ist.';
     const alle = v ? v.kaempfer.filter(x => x.art === 'char') : [];
     for (const z of ziele) if (z !== 'flaeche' && !alle.some(x => x.id === z)) ziele.delete(z);
-    const ziel = (id, name, klasse) => knopf(name, () => { if (!ziele.delete(id)) ziele.add(id); zeichne(); }, { class: 'marke ' + klasse, 'aria-pressed': String(ziele.has(id)) });
-    zielEl.replaceChildren(...alle.map(x => ziel(x.id, x.name, x.gruppe || '')), ziel('flaeche', 'Fläche', ''));
+    const ziel = (id, name, klasse, aus) => knopf(name, () => { if (!ziele.delete(id)) ziele.add(id); zeichne(); }, { class: 'marke ' + klasse + (aus ? ' ausgefallen' : ''), title: aus ? 'tot oder kampfunfähig' : null, 'aria-pressed': String(ziele.has(id)) });
+    zielEl.replaceChildren(...alle.map(x => ziel(x.id, x.name, x.gruppe || '', x.besiegt)), ziel('flaeche', 'Fläche', ''));
   }
   return { el, zeige(neu) { v = neu; zeichne(); } };
 }
@@ -70,7 +70,7 @@ function ansicht(ziel, sende) {
       const li = h('li', { class: ['zeile', c.gruppe || 'unbekannt', c.id === v.amZug && 'aktuell', c.besiegt && 'besiegt', c.tot && 'tot', c.id === gewaehlt && 'gewaehlt', c.stats && 'klickbar'].filter(Boolean).join(' '), 'aria-current': c.id === v.amZug ? 'true' : null, onclick: c.stats ? e => { if (!UI.tippGemeint(e)) waehle(c); } : null },
         UI.streifen(c.art === 'ereignis' ? undefined : c.gruppe), spalten.ordne({
           token: c.art === 'ereignis' ? h('span', { class: 'token leer' }, '⏱') : UI.token(c.token), name: h('span', { class: 'name' }, c.name),
-          zustand: UI.zustand(c.zustand), ausruestung: UI.ausruestung(c.ausruestung), ini: h('span', { class: 'iniwert' }, Logik.iniText(c.ini)),
+          zustand: UI.zustand(c.zustand), ausruestung: UI.ausruestung(c.ausruestung, c.stats && c.stats.waffen), ini: h('span', { class: 'iniwert' }, Logik.iniText(c.ini)),
         }), c.stats ? h('button', { type: 'button', class: 'statsknopf', title: 'Stats anzeigen', 'aria-label': 'Stats von ' + c.name, 'aria-pressed': String(c.id === gewaehlt) }, 'i') : h('span', {}),
         c.effekte.length > 0 && h('span', { class: 'marken' }, c.effekte.map(effektMarke)));
       if (c.farbe) li.style.setProperty('--farbe', c.farbe);
