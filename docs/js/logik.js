@@ -191,6 +191,30 @@ function fuegeEin(alt, neu, ohneId) {
   }
   return aus;
 }
+/* Import einzeln entscheiden. Liefert je neuem Eintrag { neu, i, gleich }, i ist die Stelle des bisherigen Eintrags oder -1. */
+function vergleiche(alt, neu, ohneId) {
+  const name = x => x.name.trim().toLowerCase(), kern = x => JSON.stringify({ ...x, id: null });
+  return neu.map(n => {
+    let i = n.id && !(ohneId || []).includes(n.id) ? alt.findIndex(a => a.id === n.id) : -1;
+    if (i < 0) i = alt.findIndex(a => name(a) === name(n));
+    return { neu: n, i, gleich: i >= 0 && kern(alt[i]) === kern(n) };
+  });
+}
+/* wahl je Eintrag: 'alt' behält den bisherigen, 'neu' ersetzt ihn, 'beide' legt den neuen zusätzlich an */
+function entscheide(alt, liste, wahl) {
+  const aus = [...alt];
+  liste.forEach(({ neu, i, gleich }, n) => {
+    if (i < 0) aus.push(neu);
+    else if (gleich || wahl[n] === 'alt') return;
+    else if (wahl[n] === 'neu') aus[i] = neu.id ? { ...neu, id: aus[i].id } : neu;
+    else {
+      let name = neu.name + ' (Import)';
+      for (let z = 2; aus.some(x => x.name.toLowerCase() === name.toLowerCase()); z++) name = neu.name + ' (Import ' + z + ')';
+      aus.push({ ...neu, name, ...(neu.id ? { id: neueId() } : {}) });
+    }
+  });
+  return aus;
+}
 const setztAus = (c, runde) => (c.art === 'ereignis' ? !findetStatt(c, runde) : c.tp !== null && c.tp <= 0);
 
 function zugVor(k) {
@@ -550,7 +574,7 @@ function passt(suche, ziel) {
 }
 
 const Logik = {
-  SCHEMA, ohneDoppelt, deuteImport, fuegeEin, GEGNERTOKEN, NUMMERIERT, ZUSTAENDE, roemisch, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, ohneAw, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
+  SCHEMA, ohneDoppelt, deuteImport, fuegeEin, vergleiche, entscheide, GEGNERTOKEN, NUMMERIERT, ZUSTAENDE, roemisch, TOKEN, WAFFENKATEGORIEN, SLOTS, normWaffe, ohneAw, normRuestung, normAusruestungDb, wuerfelwert, gesamtRuestung, kampfwerte, ruestungsklasse, waffenarten, zustand, freieNummer, ZEIGE, standardZeige, findetStatt, ausfall, teilMalus, ruestungSumme, lage, protokolliere, spielerAktion, GRUPPEN, SICHTBARKEITEN, STANDARDFARBEN, neueId, zahl, normChar, normKaempfer, normKampf, normDb, neuerKampf, ordnung, finde,
   zugVor, zugZurueck, entferne, zustandTp, zustandGp, besiegt, schutzwert, effektStatus, parseDauer, rechne, mitVerweisen, ohneVerweise,
   logText, logKopf, logNummern, iniText, aktion, setzeGeheim, deckeAllesAuf, spielerSicht, inKampf, passt,
 };

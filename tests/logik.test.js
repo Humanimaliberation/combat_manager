@@ -269,3 +269,12 @@ test('CSV: Export und Import ergeben dieselben Daten', () => {
   assert.ok(!C.alsCsv('waffen', t.waffen).includes('AW')); assert.ok(!JSON.stringify(g['waffen-db']).includes('"wert"'));
   assert.throws(() => C.ausCsv('Foo;Bar\n1;2')); assert.throws(() => C.ausCsv('Name;Slot;RW\nHelm;kopf;viel'), /Zeile 2/); assert.throws(() => C.ausCsv('Name;Slot\nHelm;Nase'), /unbekannt/);
 });
+test('Import einzeln entscheiden: behalten, ersetzen, beide, identische auslassen', () => {
+  const alt = L.normDb({ schemaVersion: 4, chars: [{ id: 'a', name: 'Ork', tpMax: 10 }, { id: 'b', name: 'Elf', tpMax: 20 }, { id: 'c', name: 'Zwerg' }] }).chars;
+  const d = L.deuteImport({ schemaVersion: 4, chars: [{ id: 'a', name: 'Ork', tpMax: 99 }, { name: 'elf', tpMax: 5 }, { id: 'z', name: 'Zwerg' }, { id: 'n', name: 'Neu' }] }), v = L.vergleiche(alt, d.chars, d.ohneId);
+  assert.deepEqual(v.map(x => [x.i, x.gleich]), [[0, false], [1, false], [2, true], [-1, false]]);
+  const erg = w => L.entscheide(alt, v, w).map(c => [c.name, c.tpMax]);
+  assert.deepEqual(erg(['alt', 'neu']), [['Ork', 10], ['elf', 5], ['Zwerg', null], ['Neu', null]]);
+  const beide = L.entscheide(alt, v, ['beide', 'alt']); assert.deepEqual(beide.map(c => c.name), ['Ork', 'Elf', 'Zwerg', 'Ork (Import)', 'Neu']);
+  assert.equal(new Set(beide.map(c => c.id)).size, 5); assert.equal(L.entscheide(alt, v, ['alt', 'neu'])[1].id, 'b'); assert.equal(alt[0].tpMax, 10);
+});

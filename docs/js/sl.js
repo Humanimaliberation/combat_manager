@@ -68,7 +68,7 @@ function bearbeite(c) {
   CharDb.formular(c, { imKampf: true, titel: 'Char bearbeiten', fertig: n => { aendere(() => { const i = k.kaempfer.findIndex(x => x.id === c.id); if (i >= 0) k.kaempfer[i] = n; }); } });
 }
 function neuerChar() {
-  CharDb.formular(L.normKaempfer({}), { imKampf: true, titel: 'Neuer Char im Kampf', fertig: n => { aendere(() => { if (n.tp === null) n.tp = n.tpMax; if (n.gp === null) n.gp = n.gpMax; if (n.token && n.token.nummer === null && n.gruppe === 'gegner') n.token.nummer = L.freieNummer(k, n.token.symbol); k.kaempfer.push(n); }); } });
+  CharDb.formular(L.normKaempfer(UI.startwerte()), { imKampf: true, titel: 'Neuer Char im Kampf', fertig: n => { aendere(() => { if (n.tp === null) n.tp = n.tpMax; if (n.gp === null) n.gp = n.gpMax; if (n.token && n.token.nummer === null && n.gruppe === 'gegner') n.token.nummer = L.freieNummer(k, n.token.symbol); k.kaempfer.push(n); }); } });
 }
 const zielname = c => (L.besiegt(c) ? h('s', { class: 'leise', title: L.ausfall(c) }, c.name) : c.name);
 function ereignisDialog(c) {
@@ -221,11 +221,24 @@ function sitzungDialog() {
 /* ---------- Kampf speichern, laden, Einstellungen ---------- */
 const laden = () => Ablage.lade(d => { const neu = L.normKampf(d); aendere(() => { k = neu; }, false); gewaehlt = null; melde('Kampf geladen. Undo holt den vorherigen zurück.'); });
 const neu = () => frage('Neuen Kampf beginnen?', 'Der aktuelle Kampf wird geleert. Undo holt ihn zurück, solange der Tab offen ist.', () => { aendere(() => { k = { ...L.neuerKampf(), farben: k.farben, spielerEintraege: k.spielerEintraege }; }, false); gewaehlt = null; }, 'Neuer Kampf');
+const TASTEN = [['N', 'nächster Zug'], ['V', 'vorheriger Zug'], ['1 – 5', 'Felder rechts auf- und zuklappen'], ['Doppelklick', 'Char in der Zeile bearbeiten'], ['Strg+Z', 'Undo'], ['Strg+Y', 'Redo']];
 function einstellungen() {
   const name = h('input', { value: k.name, maxlength: 80 }), farben = L.GRUPPEN.map(g => [g, h('input', { type: 'color', value: k.farben[g] })]);
   const darf = h('input', { type: 'checkbox', checked: k.spielerEintraege });
-  dialog('Einstellungen', [feld('Name des Kampfs', name), h('label', { class: 'haken' }, darf, 'Spieler:innen dürfen Aktionen eintragen, wenn ein SC oder Verbündeter dran ist'), h('div', { class: 'reihe' }, farben.map(([g, i]) => feld(Codebuch.gruppen[g], i))), knopf('Standardfarben', () => farben.forEach(([g, i]) => { i.value = L.STANDARDFARBEN[g]; })),
-    h('p', { class: 'hinweis' }, 'Tasten: N nächster Zug, V vorheriger Zug, 1 bis 5 Felder rechts, Doppelklick auf eine Zeile bearbeitet den Char, Strg+Z Undo, Strg+Y Redo.')], () => { aendere(() => { k.name = name.value.trim(); k.spielerEintraege = darf.checked; for (const [g, i] of farben) k.farben[g] = i.value; }); });
+  const start = UI.startwerte(), tp = h('input', { value: start.tpMax ?? '', class: 'kurz', inputmode: 'numeric' }), gp = h('input', { value: start.gpMax ?? '', class: 'kurz', inputmode: 'numeric' });
+  const vorher = UI.design(), design = auswahl(UI.DESIGNS, vorher, { onchange: () => UI.setzeDesign(design.value, false) });
+  let gesichert = false;
+  const d = dialog('Einstellungen', [feld('Name des Kampfs', name), h('label', { class: 'haken' }, darf, 'Spieler:innen dürfen Aktionen eintragen, wenn ein SC oder Verbündeter dran ist'),
+    h('div', { class: 'reihe' }, feld('Design (nur in diesem Browser)', design), feld('TP max für neue Chars', tp, 'Vorbelegung im Formular, leer = keine'), feld('GP max für neue Chars', gp, 'Vorbelegung im Formular, leer = keine')),
+    h('div', { class: 'reihe' }, farben.map(([g, i]) => feld(Codebuch.gruppen[g], i))), h('div', {}, knopf('Standardfarben', () => farben.forEach(([g, i]) => { i.value = L.STANDARDFARBEN[g]; }))),
+    h('div', {}, h('strong', {}, 'Key-Shortcuts:'), h('ul', { class: 'tasten' }, TASTEN.map(([t, was]) => h('li', {}, h('kbd', {}, t), ' ' + was)))),
+    h('p', { class: 'hinweis' }, 'Mehr Infos und Sourcecode: ', h('a', { href: 'https://github.com/humanimaliberation/combat_manager', target: '_blank', rel: 'noopener' }, 'github.com/humanimaliberation/combat_manager'))], () => {
+    const werte = { tpMax: tp.value.trim(), gpMax: gp.value.trim() };
+    for (const w in werte) { if (werte[w] && !(L.zahl(werte[w]) > 0)) { melde('TP und GP müssen positive Zahlen sein.', 'fehler'); return false; } werte[w] = L.zahl(werte[w]); }
+    speicher.schreib('startwerte', werte); gesichert = true; UI.setzeDesign(design.value);
+    aendere(() => { k.name = name.value.trim(); k.spielerEintraege = darf.checked; for (const [g, i] of farben) k.farben[g] = i.value; });
+  });
+  d.addEventListener('close', () => { if (!gesichert) UI.setzeDesign(vorher, false); });
 }
 const runde = d => aendere(() => { k.runde = Math.max(1, k.runde + d); });
 
@@ -269,6 +282,7 @@ function oeffne(ziel) {
     rahmen.raster, h('footer', { class: 'fuss' }, knopf('‹ Vorheriger Zug', voriger, { title: 'Taste V' }), el.dran, knopf('Nächster Zug ›', naechster, { class: 'haupt', title: 'Taste N' }))));
   el.log = h('ol', { class: 'log' }); el.logLeer = h('p', { class: 'leer' }, 'Noch keine Aktionen.'); el.felder.log.append(el.logLeer, el.log); UI.logHaften(el.felder.log);
   el.felder.regeln.append(h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN)));
+  document.addEventListener('design', plane);
   sendeTisch = Netz.tischSender(() => L.spielerSicht(k)); sendeTisch();
   zeichne(); zeichneNetz();
   const s = speicher.lies('sitzung');

@@ -85,7 +85,9 @@ Zeichen:
   lassen sich ebenfalls verbergen. Von Gegnern sehen Spieler:innen zunächst nur den Zustand in Worten sowie Waffen
   und Rüstung ohne Zahlen.
 - **Ereignisse:** Einträge ohne Char, z.B. "Runde 5: Die Decke stürzt ein", auf Wunsch mit Effekt.
-- **Datenbank:** Chars, Waffen und Rüstung anlegen, suchen und in den Kampf übernehmen.
+- **Datenbank:** Chars, Waffen und Rüstung anlegen, suchen und in den Kampf übernehmen. Beim Import lassen sich
+  gleichnamige Einträge einzeln vergleichen.
+- **Design:** dunkel oder Pergament, für die SL in den Einstellungen (⚙), für Spieler:innen über "_Design_" oben rechts.
 - **Nachschlagen:** Kurzregeln und Legende stehen in beiden Ansichten bereit.
 
 Die Felder rechts klappen in beiden Ansichten mit den Zifferntasten auf und zu. Breite und Höhe lassen sich an den Trennlinien ziehen.

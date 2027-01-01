@@ -169,8 +169,8 @@ Aus der Umsetzung:
 
 # ToDos 01.01.2027, vierte
 
-- [ ] Default TP und GP 
-- [ ] DB Importieren, statt alle gleich benannten Einträge überschreiben zu lassen, zusätzlich die Option, einzeln zu vergleichen und einzeln zu entscheiden, welche Version beibehalten werden soll
-- [ ] In den Einstellungen die Keyshortcuts etwas hervorheben, z.B. durch Fettdruck **Key-Shortcuts**: und dann die Liste. 
-- [ ] In den Einstellungen ein Link zum Sourcecode für mehr Infos.
-- [ ] In den Einstellungen zwei verschiedene Themes für den Combat Manager. Einer soll eher "mittelalterlich" typisch fantasymäßig wirken, z.B. in hell-beigen pergamentfarbenem Hintergrund. Eventuell auch die Schriftart leicht angepasst. Überlege vorher, ob das stimmig gut machbar ist und überhaupt vom Themre gut passt, wegen all der Buttons und dem recht modernen Interface.
+- [x] Default TP und GP (Nachtrag: 100/100 als Vorbelegung für neue Chars, in den Einstellungen änderbar)
+- [x] DB Importieren, statt alle gleich benannten Einträge überschreiben zu lassen, zusätzlich die Option, einzeln zu vergleichen und einzeln zu entscheiden, welche Version beibehalten werden soll (Nachtrag: auch "Beide behalten" möglich)
+- [x] In den Einstellungen die Keyshortcuts etwas hervorheben, z.B. durch Fettdruck **Key-Shortcuts**: und dann die Liste. 
+- [x] In den Einstellungen ein Link zum Sourcecode für mehr Infos.
+- [x] In den Einstellungen zwei verschiedene Themes für den Combat Manager. Einer soll eher "mittelalterlich" typisch fantasymäßig wirken, z.B. in hell-beigen pergamentfarbenem Hintergrund. Eventuell auch die Schriftart leicht angepasst. Überlege vorher, ob das stimmig gut machbar ist und überhaupt vom Themre gut passt, wegen all der Buttons und dem recht modernen Interface. (Nachtrag: umgesetzt als Design "Pergament". Nur Farben und Schriften ändern sich, der Aufbau bleibt.)

@@ -26,7 +26,7 @@ function charliste(inDenKampf, filterEl) {
     }));
     if (!treffer.length) el.append(h('li', { class: 'leer' }, chars.length ? 'Kein Treffer.' : 'Die Char-DB ist leer. Lege einen Char an oder importiere eine Datei.'));
   }
-  return { el, ersetze: zeichne, suche: t => { sucht = t; zeichne(); }, neu: () => CharDb.formular(Logik.normChar({}), { titel: 'Neuer Char', fertig: n => { Daten.schreib('chars', [...Daten.lies('chars'), n]); zeichne(); } }) };
+  return { el, ersetze: zeichne, suche: t => { sucht = t; zeichne(); }, neu: () => CharDb.formular(Logik.normChar(UI.startwerte()), { titel: 'Neuer Char', fertig: n => { Daten.schreib('chars', [...Daten.lies('chars'), n]); zeichne(); } }) };
 }
 
 function oeffne(inDenKampf) {
@@ -48,8 +48,11 @@ function oeffne(inDenKampf) {
   function uebernimm(teile, titel) {
     const da = TABS.map(t => t[0]).filter(was => teile[was]), text = da.map(was => Daten.zaehle(was, teile[was].length)).join(', ');
     const fertig = ersetzen => { Daten.uebernimm(teile, ersetzen); allesNeu(); if (da.length === 1) zeige(da[0]); melde(text + ' übernommen.'); };
-    const art = UI.auswahl([['dazu', 'Ergänzen, gleiche Einträge werden ersetzt'], ['ersetzen', 'Bisherigen Inhalt vorher löschen']], 'dazu', { 'aria-label': 'Art des Imports' });
-    dialog(titel, [h('p', {}, 'Die Datei enthält: ' + text + '.'), UI.feld('Übernehmen', art), h('p', { class: 'hinweis' }, 'Betroffen: ' + da.map(was => Daten.ARTEN[was].lang).join(', ') + '. Gleich heißt bei Chars gleiche ID, sonst gleicher Name.')], () => fertig(art.value === 'ersetzen'), 'Übernehmen');
+    const art = UI.auswahl([['dazu', 'Ergänzen, gleiche Einträge werden ersetzt'], ['einzeln', 'Ergänzen, bei gleichen Einträgen einzeln entscheiden'], ['ersetzen', 'Bisherigen Inhalt vorher löschen']], 'dazu', { 'aria-label': 'Art des Imports' });
+    dialog(titel, [h('p', {}, 'Die Datei enthält: ' + text + '.'), UI.feld('Übernehmen', art), h('p', { class: 'hinweis' }, 'Betroffen: ' + da.map(was => Daten.ARTEN[was].lang).join(', ') + '. Gleich heißt bei Chars gleiche ID, sonst gleicher Name. Beim einzelnen Entscheiden werden auch gleichnamige Chars verglichen.')], () => { if (art.value === 'einzeln') einzeln(teile, da); else fertig(art.value === 'ersetzen'); }, 'Übernehmen');
+  }
+  function einzeln(teile, da) {
+    Vergleich.oeffne(da.map(was => ({ was, alt: Daten.lies(was), liste: Logik.vergleiche(Daten.lies(was), teile[was], teile.ohneId) })), (ergebnis, text) => { for (const [was, liste] of ergebnis) Daten.schreib(was, liste); allesNeu(); if (da.length === 1) zeige(da[0]); melde(text); });
   }
   const posten = (t, was, format) => knopf(t, e => { e.target.closest('details').open = false; Daten.exportiere(was, format); });
   const menue = h('details', { class: 'menue exportmenue' }, h('summary', {}, 'Exportieren ▾'), h('div', {}, posten('Gesamt-DB (JSON)', 'gesamt'), TABS.map(([was]) => [posten(Daten.ARTEN[was].lang + ' (JSON)', was), posten(Daten.ARTEN[was].lang + ' (CSV)', was, 'csv')])));

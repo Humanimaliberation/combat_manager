@@ -52,7 +52,7 @@ function ansicht(ziel, sende) {
     h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (!e.target.closest('.zeile,.legende')) abwaehlen(); } }, spalten.el, ini, leer, flaechen), aktion && aktion.el] });
   const { stats: statsEl, log: logBox, regeln, legende } = rahmen.inhalt, log = h('ol', { class: 'log' });
   logBox.append(log); UI.logHaften(logBox); regeln.append(h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN)));
-  const wurzel = h('div', { class: 'spieler' }, h('header', { class: 'kopf' }, runde, dran, danach, status), rahmen.raster);
+  const wurzel = h('div', { class: 'spieler' }, h('header', { class: 'kopf' }, runde, dran, danach, status, knopf('Design', () => UI.setzeDesign(UI.design() ? '' : 'pergament'), { class: 'klein designknopf', title: 'Design wechseln: dunkel oder Pergament', 'aria-label': 'Design wechseln' })), rahmen.raster);
 
   function zeichne() {
     if (!v) return;
@@ -80,6 +80,7 @@ function ansicht(ziel, sende) {
     legende.replaceChildren(...UI.legende.kurz(v.kaempfer.map(c => ({ ...c, dran: c.id === v.amZug })), false));
     if (aktion) aktion.zeige(v);
   }
+  document.addEventListener('design', () => { if (wurzel.isConnected) zeichne(); });
   const warten = h('div', { class: 'warten' }, h('h1', {}, 'Combat Manager'), h('p', {}), h('p', { class: 'notiz hinweis' }));
   ziel.replaceChildren(warten);
   return {

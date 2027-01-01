@@ -60,6 +60,20 @@ const speicher = {
   },
 };
 
+/* Design: '' ist das dunkle Standarddesign. Gilt je Browser, andere Fenster ziehen nach. */
+const DESIGNS = [['', 'Modern (dunkel)'], ['pergament', 'Pergament (hell)']];
+const design = () => document.documentElement.dataset.design || '';
+function setzeDesign(d, merken = true) {
+  d = DESIGNS.some(x => x[0] === d) ? d : '';
+  if (d) document.documentElement.dataset.design = d; else delete document.documentElement.dataset.design;
+  if (merken) speicher.schreib('design', d);
+  document.dispatchEvent(new Event('design'));
+}
+setzeDesign(speicher.lies('design') || '', false);
+addEventListener('storage', e => { if (e.key === 'cm.design') setzeDesign(speicher.lies('design') || '', false); });
+/* Vorbelegung für neue Chars, einstellbar. null heißt: Feld bleibt leer. */
+const startwerte = () => ({ tpMax: 100, gpMax: 100, ...speicher.lies('startwerte') });
+
 /* Für kurzregeln.md: Überschriften, Listen, Tabellen, fett und kursiv */
 function markdown(md) {
   const inline = t => t.split(/(\*\*[^*]+\*\*|(?<![\p{L}\p{N}])_[^_]+_(?![\p{L}\p{N}]))/u).map(s => (s.startsWith('**') && s.length > 4 ? h('strong', {}, s.slice(2, -2)) : /^_.+_$/.test(s) ? h('em', {}, s.slice(1, -1)) : s));
@@ -100,5 +114,5 @@ const tippGemeint = e => !!e.pointerType && e.pointerType !== 'mouse' && !!e.tar
 // Tooltips gibt es auf Touchscreens nicht, dort zeigt Antippen den Text
 document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') { const t = e.target.closest('[data-tipp]'); if (t) melde(t.dataset.tipp); } });
 
-window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, markdown, farbenSetzen, streifen, logFuellen, logHaften, tippGemeint };
+window.UI = { h, knopf, melde, dialog, frage, feld, auswahl, herunterladen, dateiname, dateiWaehlen, speicher, DESIGNS, design, setzeDesign, startwerte, markdown, farbenSetzen, streifen, logFuellen, logHaften, tippGemeint };
 })();
