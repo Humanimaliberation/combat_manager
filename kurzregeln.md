@@ -40,18 +40,19 @@ Falls keine passende Fertigkeit trainiert ist, wird mit dem passenden FW der FW-
 
 **Achtung**: Handeln-Malus durch Rüstung (RM):
 
-- _normale_ Rüstungsteile machen RW/3 Malus auf Handeln-Würfe (außer SW-Proben)
+- _normale_ Rüstungsteile machen RW/3 Malus auf Handeln-Würfe (außer SW-Proben und Initiative)
 - _meisterhafte_ Rüstungsteile machen RW/6 Malus auf Handeln-Würfe
 
 ## Kampf
 
 Initiative:
-- 1W10 + Handelnwert - RM
+- 1W10 + Handelnwert (ohne RM)
 - Bei Gleichstand wettwürfeln. Die Nachkommastelle hält nur diese Reihenfolge fest (z.B. 11.1 vor 11.0).
 
 Angriff: 
 - Waffen-FW Probe (sonst Handeln-FW Probe), bei Erfolg Treffer.
 - SW-Probe kann Treffer abwenden, bei Misserfolg wird Schaden gewürfelt
+- Bei mehreren Zielen wird der Schaden einmal gewürfelt, alle Betroffenen erhalten den gleichen Schaden.
 
 Verteidigung:
 - Schutzwert (SW) = Rüstungswert (RW) + Handeln, höchstens 65. Situative Boni, Fähigkeiten und Zauber dürfen darüber hinausgehen.

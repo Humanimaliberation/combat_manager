@@ -23,10 +23,12 @@
         {
           "name": "",
           "schaden": "3W10+10",
-          "eigenschaften": []
+          "eigenschaften": [
+            "Flink 5"
+          ]
         }
       ],
-      "hinweis": "Genau +5, Reichweite 30 m"
+      "hinweis": "Reichweite 30 m"
     },
     {
       "name": "Dassta",
@@ -909,7 +911,7 @@
     },
     {
       "name": "Panzerbrecher",
-      "kategorie": null,
+      "kategorie": "klingen",
       "unikat": false,
       "angriffe": [
         {
@@ -920,7 +922,7 @@
           ]
         }
       ],
-      "hinweis": "Typ offen"
+      "hinweis": "Degen"
     },
     {
       "name": "Partisane",

@@ -558,7 +558,7 @@ function inKampf(k, vorlage, anzahl = 1, ini = null) {
     if (c.gp === null) c.gp = c.gpMax;
     if (!c.token && c.gruppe === 'gegner') c.token = { symbol: 'schwerter', nummer: null };
     if (c.token && NUMMERIERT.includes(c.token.symbol) && (c.token.nummer === null || k.kaempfer.some(x => gleich(x.token, c.token)))) c.token.nummer = freieNummer(k, c.token.symbol);
-    c.ini = ini ?? wuerfle(10) + (c.handeln ?? 0) - (gesamtRuestung(c).rm ?? 0);
+    c.ini = ini ?? wuerfle(10) + (c.handeln ?? 0);
     k.kaempfer.push(c); neu.push(c);
   }
   return neu;

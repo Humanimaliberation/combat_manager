@@ -21,7 +21,7 @@ function charliste(inDenKampf) {
     const bearbeite = c => CharDb.formular(c, { titel: 'Char bearbeiten', fertig: n => { Daten.schreib('chars', Daten.lies('chars').map(x => (x.id === c.id ? n : x))); zeichne(); } });
     el.replaceChildren(...treffer.map(c => {
       const anzahl = h('input', { type: 'number', min: 1, max: 30, value: 1, class: 'kurz', 'aria-label': 'Anzahl ' + c.name });
-      const ini = h('input', { class: 'kurz', placeholder: 'würfeln', 'aria-label': 'Ini ' + c.name, title: 'Leer lassen, um 1W10 + Handeln - RM zu würfeln' });
+      const ini = h('input', { class: 'kurz', placeholder: 'würfeln', 'aria-label': 'Ini ' + c.name, title: 'Leer lassen, um 1W10 + Handeln zu würfeln' });
       return h('li', { class: 'zeile ' + c.gruppe, ondblclick: e => { if (!e.target.closest('input,button')) bearbeite(c); } }, h('span', { class: 'name' }, UI.token(c.token), c.name, ' ', UI.ausruestung({ waffen: Logik.waffenarten(c), klasse: Logik.ruestungsklasse(c) }), h('small', {}, ' ' + c.kategorien.join(', '))),
         h('span', { class: 'reihe' }, h('label', {}, 'Anzahl ', anzahl), h('label', {}, 'Ini ', ini),
           knopf('In den Kampf', () => {

@@ -135,8 +135,8 @@ Offen aus der Umsetzung:
 
 - [x] AW (Angriffswert) = FW (Fertigkeitswert) zum Angreifen, d.h. _Handeln_ + _Skillpunkte_ (Nahkampf o. Fernkampf) + _Sonstige Boni_ (z.B. durch Waffeneigenschaften), d.h. AW ist keine Waffeneigenschaft und gehört nicht in die Waffen-DB
 - [x] Beim Feld zum Effekte Eintragen: Ziele ausgrauen, wenn diese tot/kampfunfähig sind. Oder durchstreichen o. ä.. Eventuell wie die Einträge mit transparenter Hintergrundfarbe und nur noch dünn umstrichelt (Nachtrag: durchsichtig, gestrichelt umrandet und durchgestrichen, bleibt für Heilung anklickbar)
-- [ ] Offene Regelfrage (muss extern noch abgestimmt werden): Wenn mehrere Ziele betroffen sind, einzeln Schaden würfeln oder einmal für alle? (Nachtrag: Das Programm würfelt derzeit einmal für alle Ziele.)
-	+ Nachtrag: Einmal würfeln, alle betroffenen erhalten den gleichen Schaden. (Bitte umsetzen)
+- [x] Offene Regelfrage (muss extern noch abgestimmt werden): Wenn mehrere Ziele betroffen sind, einzeln Schaden würfeln oder einmal für alle? (Nachtrag: Das Programm würfelt derzeit einmal für alle Ziele.)
+	+ Nachtrag: Einmal würfeln, alle betroffenen erhalten den gleichen Schaden. (Umgesetzt: Das Programm rechnete schon so, die Regel steht jetzt auch in den Kurzregeln.)
 - [ ] Langfristig (noch nicht umsetzen): Zauber-DB, Überlegungen zu Feldern für Zauber: 
 	+ art: Solmarrs | Nemarrs
 	+ grad: 1 | 2 | 3
@@ -152,7 +152,7 @@ Offen aus der Umsetzung:
 Aus der Umsetzung:
 - [x] Eigenschaften für alle Rüstungsteile auswählbar, nicht nur für Schilde (z.B. Enterarmzeug mit Abfangen)
 - [x] Beispielchar nach Charakterbogen in der Char-DB (Finn Thorwald)
-- [ ] Regelfrage: RM bei RW 22. Katalog und Charakterbogen nennen 8, kaufmännisch gerundet sind es 7 (22/3 = 7,33) -> Nachtrag: War ein Tipp- oder Rechenfehler. Müssten eigentlich 7 sein. Beim Charakterbogen könnte es sein, dass meisterhafte Gegenstände dabei sind oder es sich um einen Übertragungsfehler handelt. 
+- [x] Regelfrage: RM bei RW 22. Katalog und Charakterbogen nennen 8, kaufmännisch gerundet sind es 7 (22/3 = 7,33) -> Nachtrag: War ein Tipp- oder Rechenfehler. Müssten eigentlich 7 sein. Beim Charakterbogen könnte es sein, dass meisterhafte Gegenstände dabei sind oder es sich um einen Übertragungsfehler handelt. (Umgesetzt: RM 7 bei Finn)
 
 # ToDos 01.01.2027, dritte
 
@@ -187,14 +187,15 @@ Aus der Umsetzung:
 - [x] Hinzufügen von Waffen und Rüstungen aus DB beim Editieren von Charakteren anders gestalten: Im Idealfall öffnet sich zusätzlich ein DB-Fenster (gleiche Gestaltung des DB-Fensters wie bisher mit Tabs in dem Fall für Waffen oder Rüstungen und Möglichkeiten zum Sortieren, Textsuche, mehrere Spalten für Eigenschaften und Zeilen für Waffen wie in einem Spreadsheet. Einziger Unterschied: Mit einer Art "Ausrüsten"-Button, um den Char damit auszurüsten.) Die Möglichkeit sollte derart gestaltet sein, dass sie später erweiterbar ist, genauso wie das DB-Fenster um einen zukünftigen zusätzlichen "Zauber" Tab. Bitte evaluiere, ob dies eine gute Möglichkeit ist und ob sich diese elegan (auch code-technisch) umsetzen lässt. Falls ja, setze Sie bereits um. (Nachtrag: umgesetzt. Es ist dasselbe Fenster mit anderen Tabs und einem Knopf "Ausrüsten", ein Tab "Zauber" lässt sich später ergänzen.)
 
 Aus der Umsetzung:
-- [ ] Regelfrage: Gilt der RM auch für die Initiative? Die Exceltabelle nimmt Initiative, Parade, Lauschen und Trinken aus, das Programm rechnet Ini = 1W10 + Handeln - RM.
-	+ Antwort: Kein Einfluss. 
+- [x] Regelfrage: Gilt der RM auch für die Initiative? Die Exceltabelle nimmt Initiative, Parade, Lauschen und Trinken aus, das Programm rechnet Ini = 1W10 + Handeln - RM.
+	+ Antwort: Kein Einfluss. (Umgesetzt: Ini = 1W10 + Handeln)
 - [x] Damaskusmesser: "20 Flink" laut Tabelle noch prüfen, eingetragen als Flink 20 (Nachtrag: passt.)
-- [ ] Panzerbrecher: Waffentyp offen
+- [x] Panzerbrecher: Waffentyp offen
 	+ Nachtrag: Ist ein Degen (Rapiere u. ä. werden zu Dolchen und Schwertern gezählt.)
-- [ ] Kurzbogen: "Genau +5" ist keine Eigenschaft aus den Kurzregeln, steht nur in der Anmerkung
-	+ Nachtrag: Legacy-Relikt, sollte geändert werden und eigentlich "Flink +5" heißen. Bitte korrigieren.
+- [x] Kurzbogen: "Genau +5" ist keine Eigenschaft aus den Kurzregeln, steht nur in der Anmerkung
+	+ Nachtrag: Legacy-Relikt, sollte geändert werden und eigentlich "Flink +5" heißen. Bitte korrigieren. (Umgesetzt: Flink 5)
 
 # ToDos 01.01.2027, sechste
 
-- Bitte die geklärten offenen Fragen (s. Nachträge oben) abarbeiten.
+- [x] Bitte die geklärten offenen Fragen (s. Nachträge oben) abarbeiten.
+- [x] Beispiel-Chars mit stimmigeren Werten und Ausrüstung aus der Datenbank, auch im Beispielkampf

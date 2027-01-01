@@ -2,14 +2,14 @@
 window.Codebuch = {
   felder: {
     name: { lang: 'Name' },
-    ini: { kurz: 'Ini', lang: 'Initiative', tipp: '1W10 + Handelnwert - Rüstungsmalus. Nachkommastelle nur bei Gleichstand.' },
+    ini: { kurz: 'Ini', lang: 'Initiative', tipp: '1W10 + Handelnwert, ohne Rüstungsmalus. Nachkommastelle nur bei Gleichstand.' },
     tp: { kurz: 'TP', lang: 'Trefferpunkte', tipp: 'Körperliche Lebenspunkte. 0 = tot.' },
     tpMax: { kurz: 'TP max', lang: 'Trefferpunkte (Maximum)' },
     gp: { kurz: 'GP', lang: 'Geistige Lebenspunkte', tipp: '0 = kampfunfähig.' },
     gpMax: { kurz: 'GP max', lang: 'Geistige Lebenspunkte (Maximum)' },
     handeln: { kurz: 'Handeln', lang: 'Handelnwert', tipp: 'FW der Fertigkeitengruppe Handeln.' },
     ruestungswert: { kurz: 'RW', lang: 'Rüstungswert', tipp: 'Wert aus der Rüstung. Grundwert und Rüstungsteile werden zusammengerechnet.' },
-    ruestungsmalus: { kurz: 'RM', lang: 'Rüstungsmalus', tipp: 'Malus auf Handeln-Würfe und Initiative: RW/3, bei meisterhafter Rüstung RW/6.' },
+    ruestungsmalus: { kurz: 'RM', lang: 'Rüstungsmalus', tipp: 'Malus auf Handeln-Würfe, nicht auf Schutzproben und Initiative: RW/3, bei meisterhafter Rüstung RW/6.' },
     sw: { kurz: 'SW', lang: 'Schutzwert', tipp: 'Rüstungswert + Handeln, höchstens 65, gilt bei jedem Angriff. Bei Kampf- oder Handlungsunfähigkeit zählt nur der Rüstungswert.' },
     notiz: { lang: 'Notiz (nur SL)' },
   },

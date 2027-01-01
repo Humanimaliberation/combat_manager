@@ -109,7 +109,7 @@ test('Rüstungsfelder normalisieren Legacy-Schlüssel und erhalten 0', () => {
 test('Unscharfe Suche', () => { assert.ok(L.passt('wchmn', 'Wachmann')); assert.ok(!L.passt('dieb', 'Wachmann')); });
 test('Beispiel-Datenbank ist gültig, eingebettete Kurzregeln sind aktuell', () => {
   const fs = require('fs'), p = require('path'), w = p.join(__dirname, '..');
-  assert.equal(L.normDb(JSON.parse(fs.readFileSync(p.join(w, 'docs/data/char-db.json'), 'utf8'))).chars.length, 6);
+  assert.equal(L.normDb(JSON.parse(fs.readFileSync(p.join(w, 'docs/data/char-db.json'), 'utf8'))).chars.length, 9);
   assert.ok(fs.readFileSync(p.join(w, 'docs/js/kurzregeln.js'), 'utf8').includes(JSON.stringify(fs.readFileSync(p.join(w, 'kurzregeln.md'), 'utf8'))), 'node werkzeuge/einbetten.js ausführen');
 });
 
@@ -218,7 +218,7 @@ test('Ereignis löst seinen Effekt einmal je Runde aus', () => {
 test('Vorgaben in docs/data sind gültig und passen zur eingebetteten Fassung', () => {
   const fs = require('fs'), p = require('path'), d = p.join(__dirname, '../docs'), lies = n => JSON.parse(fs.readFileSync(p.join(d, 'data', n), 'utf8'));
   const waffen = L.normAusruestungDb(lies('waffen-db.json'), 'waffen-db').waffen, ruestung = L.normAusruestungDb(lies('ruestung-db.json'), 'ruestung-db').ruestung;
-  assert.ok(waffen.every(w => (w.kategorie || /Typ offen/.test(w.hinweis)) && w.angriffe.length)); assert.ok(ruestung.every(t => t.slot)); L.normKampf(lies('sessions/beispiel.json'));
+  assert.ok(waffen.every(w => w.kategorie && w.angriffe.length)); assert.ok(ruestung.every(t => t.slot)); L.normKampf(lies('sessions/beispiel.json'));
   const md = fs.readFileSync(p.join(d, '../kurzregeln.md'), 'utf8');
   const cb = { KURZREGELN: md };
   let C; new Function('window', 'merke', fs.readFileSync(p.join(d, 'js/codebuch.js'), 'utf8').replace('window.Codebuch =', 'const Codebuch =') + ';merke(Codebuch)')(cb, c => { C = c; });
@@ -246,17 +246,17 @@ test('Zustand nach übrigen TP und GP', () => {
 });
 test('Import erkennt Gesamt-DB, einzelne Datenbanken und einzelne Einträge', () => {
   const g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../docs/data/gesamt-db.json'), 'utf8')), t = L.deuteImport(g);
-  assert.deepEqual([t.chars.length, t.waffen.length, t.ruestung.length], [6, 64, 88]);
-  assert.deepEqual(L.deuteImport(g['waffen-db']), { waffen: t.waffen }); assert.deepEqual(L.deuteImport(g['ruestung-db']), { ruestung: t.ruestung }); assert.equal(L.deuteImport(g['char-db']).chars.length, 6);
+  assert.deepEqual([t.chars.length, t.waffen.length, t.ruestung.length], [9, 64, 88]);
+  assert.deepEqual(L.deuteImport(g['waffen-db']), { waffen: t.waffen }); assert.deepEqual(L.deuteImport(g['ruestung-db']), { ruestung: t.ruestung }); assert.equal(L.deuteImport(g['char-db']).chars.length, 9);
   assert.equal(L.deuteImport({ art: 'waffe', ...t.waffen[0] }).waffen.length, 1); assert.equal(L.deuteImport({ art: 'ruestungsteil', ...t.ruestung[0] }).ruestung.length, 1);
   assert.equal(L.deuteImport({ name: 'Alt', waffen: [], ruestung: [] }).chars[0].name, 'Alt');
   for (const x of [null, 5, {}, { kaempfer: [] }, { art: 'gesamt-db', schemaVersion: 99 }]) assert.throws(() => L.deuteImport(x));
   const axt = { ...t.waffen[3], hinweis: 'neu' }; assert.equal(L.fuegeEin(t.waffen, [axt]).length, 64); assert.equal(L.fuegeEin(t.waffen, [axt])[3].hinweis, 'neu');
-  const o = L.deuteImport([{ name: 'dieb', tpMax: 7 }]), c = L.fuegeEin(t.chars, o.chars, o.ohneId); assert.equal(c.length, 6); assert.equal(c[1].tpMax, 7); assert.equal(c[1].id, t.chars[1].id);
+  const o = L.deuteImport([{ name: 'schütze', tpMax: 7 }]), c = L.fuegeEin(t.chars, o.chars, o.ohneId); assert.equal(c.length, 9); assert.equal(c[1].tpMax, 7); assert.equal(c[1].id, t.chars[1].id);
 });
 test('Beispielchar Finn Thorwald rechnet wie sein Charakterbogen', () => {
   const g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../docs/data/char-db.json'), 'utf8')), f = L.normDb(g).chars.find(c => c.name === 'Finn Thorwald'), w = L.kampfwerte(f);
-  assert.deepEqual([w.ruestungswert, w.ruestungsmalus, w.sw, w.handeln - w.ruestungsmalus, f.waffen[0].angriffe[0].wert], [22, 8, 45, 15, 95]);
+  assert.deepEqual([w.ruestungswert, w.ruestungsmalus, w.sw, w.handeln - w.ruestungsmalus, f.waffen[0].angriffe[0].wert], [22, 7, 45, 16, 95]);
 });
 test('CSV: Export und Import ergeben dieselben Daten', () => {
   const C = require('../docs/js/csv.js'), g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../docs/data/gesamt-db.json'), 'utf8')), t = L.deuteImport(g);
@@ -282,4 +282,10 @@ test('Unikate: Kennzeichnung übersteht Normalisierung, Datenbank und CSV', () =
   const C = require('../docs/js/csv.js');
   assert.equal(L.normWaffe({ name: 'A' }).unikat, false); assert.equal(L.ohneAw({ name: 'A', unikat: true }).unikat, true); assert.equal(L.normRuestung({ name: 'B', unikat: 1 }).unikat, true);
   for (const [was, e] of [['waffen', L.ohneAw({ name: 'A', unikat: true, angriffe: [{ schaden: '1W10' }, { name: 'Dorn', schaden: '2W10' }] })], ['ruestung', L.normRuestung({ name: 'B', slot: 'kopf', rw: 2, unikat: true })]]) assert.deepEqual(C.ausCsv(C.alsCsv(was, [e]))[was], [e]);
+});
+test('Initiative ohne Rüstungsmalus, Flächenschaden einmal gewürfelt', () => {
+  const k = L.normKampf({ kaempfer: [] }), [a, b] = L.inKampf(k, L.normChar({ name: 'Ritter', handeln: 30, tpMax: 100, ruestung: [{ name: 'Platte', rw: 30 }] }), 2);
+  for (const c of [a, b]) { assert.ok(c.ini >= 31 && c.ini < 41, String(c.ini)); c.tp = 100; }
+  L.aktion(k, { was: 'Feuer', ziele: [a.id, b.id], flaeche: true, wert: '5W10', wertArt: 'tp-' });
+  const [x, y] = k.kaempfer; assert.ok(x.tp < 100); assert.equal(x.tp, y.tp);
 });

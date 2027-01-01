@@ -3,7 +3,7 @@
   "art": "kampf",
   "name": "Beispielkampf",
   "runde": 1,
-  "amZug": "x321e915ffc2b",
+  "amZug": "xc51e82b8e3fe",
   "farben": {
     "sc": "#3f7fe0",
     "verbuendet": "#a5dbff",
@@ -12,7 +12,287 @@
   "spielerEintraege": true,
   "kaempfer": [
     {
-      "id": "x9591f2042bf2",
+      "id": "x8a3ff79bd4a7",
+      "name": "Finn Thorwald",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Kämpfer:innen (Nah)",
+        "Magiewirker"
+      ],
+      "token": {
+        "symbol": "doppelaxt",
+        "nummer": null
+      },
+      "waffen": [
+        {
+          "name": "Großaxt",
+          "kategorie": "aexte",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 95,
+              "schaden": "6W10",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": "trifft 2 Gegner nebeneinander"
+        },
+        {
+          "name": "Neles Bogen",
+          "kategorie": "bogen",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 30,
+              "schaden": "4W10+10",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Axtkampf",
+          "wert": 95,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Bogen",
+          "wert": 30,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Faustkampf",
+          "wert": 20,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Körperkraft",
+          "wert": 35,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Artillerie",
+          "wert": 26,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Mechanik",
+          "wert": 55,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Schreinern",
+          "wert": 75,
+          "hinweis": "Handeln"
+        },
+        {
+          "name": "Kunst der Marrs",
+          "wert": 101,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Nemarrs",
+          "wert": 104,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Solmarrs",
+          "wert": 34,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Wissen über Nemarrs",
+          "wert": 87,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Wissen über Solmarrs",
+          "wert": 34,
+          "hinweis": "Marrs"
+        },
+        {
+          "name": "Gefrorenes Hindernis",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
+        },
+        {
+          "name": "Kalte Hand",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
+        },
+        {
+          "name": "Dunkelblick",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
+        },
+        {
+          "name": "Leersicht",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
+        },
+        {
+          "name": "Heilender Frost",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
+        },
+        {
+          "name": "Frostspiegel",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
+        },
+        {
+          "name": "Kälte der Seele",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
+        },
+        {
+          "name": "Weißer Fleck",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
+        },
+        {
+          "name": "Schwarze Flut",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
+        },
+        {
+          "name": "Absolute Nemarrs",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
+        },
+        {
+          "name": "Magnetische Anziehung",
+          "wert": null,
+          "hinweis": "Zauber, Solmarrs Grad 1"
+        },
+        {
+          "name": "Schattenfaden",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Raumfresser",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Reibungslose Hast",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Eisschloss",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Nemarrs Finsternis",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 1"
+        },
+        {
+          "name": "Stillfrost",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2"
+        },
+        {
+          "name": "Schleier der Illusion",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2"
+        },
+        {
+          "name": "Kältesphäre",
+          "wert": null,
+          "hinweis": "Zauber, Nemarrs Grad 2"
+        },
+        {
+          "name": "Motiv erkennen",
+          "wert": 87,
+          "hinweis": "Soziales"
+        },
+        {
+          "name": "Bluffen",
+          "wert": 87,
+          "hinweis": "Soziales"
+        },
+        {
+          "name": "Debatieren",
+          "wert": 37,
+          "hinweis": "Soziales"
+        },
+        {
+          "name": "Feilschen",
+          "wert": 27,
+          "hinweis": "Soziales"
+        },
+        {
+          "name": "Handwerk",
+          "wert": 90,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Technik",
+          "wert": 60,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Rhodore",
+          "wert": 50,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Politik",
+          "wert": 45,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Naturkunde",
+          "wert": 40,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Schifffahrt",
+          "wert": 36,
+          "hinweis": "Wissen"
+        },
+        {
+          "name": "Technische Zeichnung",
+          "wert": 21,
+          "hinweis": "Wissen"
+        }
+      ],
+      "ruestung": [],
+      "farbe": null,
+      "notiz": "Mensch, 24, Student der Technik, aus Rhodore (Finsterwald).\nHandeln ohne RM 23, mit RM 15. Wissen 20, Soziales 17, Marrs 24. Die FW und AW enthalten den RM bereits.\nWetzstein: Schaden +2.",
+      "tp": 100,
+      "tpMax": 100,
+      "gp": null,
+      "gpMax": null,
+      "handeln": 23,
+      "ruestungswert": 22,
+      "ruestungsmalus": 7,
+      "art": "char",
+      "ini": 31,
+      "nurRunde": null,
+      "handlungsunfaehig": false,
+      "effekt": null,
+      "ausgeloest": null,
+      "sichtbarkeit": "sichtbar",
+      "zeige": {
+        "zustand": true,
+        "werte": true,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": true
+      }
+    },
+    {
+      "id": "x21d3552e803e",
       "name": "Magierin",
       "gruppe": "sc",
       "kategorien": [
@@ -25,14 +305,17 @@
       },
       "waffen": [
         {
-          "name": "Kampfstab",
-          "kategorie": "stangen",
+          "name": "Elfisches Kurzschwert",
+          "kategorie": "klingen",
+          "unikat": false,
           "angriffe": [
             {
               "name": "",
-              "wert": 40,
-              "schaden": "3W10",
-              "eigenschaften": []
+              "wert": 45,
+              "schaden": "5W10",
+              "eigenschaften": [
+                "Flink 10"
+              ]
             }
           ],
           "hinweis": ""
@@ -40,21 +323,46 @@
       ],
       "faehigkeiten": [
         {
-          "name": "Solmarrs",
+          "name": "Kunst der Marrs",
           "wert": 60,
           "hinweis": ""
         },
         {
+          "name": "Solmarrs",
+          "wert": 70,
+          "hinweis": ""
+        },
+        {
+          "name": "Wissen über Solmarrs",
+          "wert": 55,
+          "hinweis": ""
+        },
+        {
+          "name": "Hast",
+          "wert": null,
+          "hinweis": "Zauber, 3 R"
+        },
+        {
           "name": "Magierrüstung",
           "wert": null,
-          "hinweis": "10 R"
+          "hinweis": "Zauber, 10 R"
         }
       ],
       "ruestung": [
         {
-          "name": "Reisemantel",
-          "slot": "mantel",
-          "rw": 0,
+          "name": "Gefütterte Jacke",
+          "slot": "rumpf",
+          "unikat": false,
+          "rw": 1,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Lederschuhe",
+          "slot": "beine",
+          "unikat": false,
+          "rw": 1,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -66,11 +374,11 @@
       "tpMax": 100,
       "gp": 100,
       "gpMax": 100,
-      "handeln": 35,
+      "handeln": 25,
       "ruestungswert": null,
       "ruestungsmalus": null,
       "art": "char",
-      "ini": 42,
+      "ini": 34,
       "nurRunde": null,
       "handlungsunfaehig": false,
       "effekt": null,
@@ -85,8 +393,8 @@
       }
     },
     {
-      "id": "xce673f191e86",
-      "name": "Speerträgerin",
+      "id": "x4b3073f02d6f",
+      "name": "Söldnerin",
       "gruppe": "verbuendet",
       "kategorien": [
         "NSC",
@@ -98,53 +406,74 @@
       },
       "waffen": [
         {
-          "name": "Wurfspeer",
-          "kategorie": "hybrid",
+          "name": "Söldnerschwert",
+          "kategorie": "klingen",
+          "unikat": false,
           "angriffe": [
             {
-              "name": "Stoß",
-              "wert": 60,
-              "schaden": "4W10",
+              "name": "",
+              "wert": 65,
+              "schaden": "3W10+10",
               "eigenschaften": []
-            },
+            }
+          ],
+          "hinweis": "4 Solar"
+        },
+        {
+          "name": "Langbogen",
+          "kategorie": "bogen",
+          "unikat": false,
+          "angriffe": [
             {
-              "name": "Wurf",
+              "name": "",
               "wert": 50,
               "schaden": "5W10",
               "eigenschaften": []
             }
           ],
-          "hinweis": ""
+          "hinweis": "Reichweite 50 m"
         }
       ],
       "faehigkeiten": [
         {
           "name": "Einschüchtern",
-          "wert": 40,
+          "wert": 45,
           "hinweis": ""
         }
       ],
       "ruestung": [
         {
-          "name": "Lederkappe",
+          "name": "Spangenhelm",
           "slot": "kopf",
-          "rw": 2,
+          "unikat": false,
+          "rw": 5,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
         },
         {
-          "name": "Lederwams",
+          "name": "Kettenhemd",
           "slot": "rumpf",
+          "unikat": false,
+          "rw": 5,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Kettenhandschuhe",
+          "slot": "arme",
+          "unikat": false,
           "rw": 3,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
         },
         {
-          "name": "Rundschild",
-          "slot": "schild",
-          "rw": 3,
+          "name": "Beschlagene Stiefel",
+          "slot": "beine",
+          "unikat": false,
+          "rw": 4,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -156,11 +485,11 @@
       "tpMax": 110,
       "gp": 80,
       "gpMax": 80,
-      "handeln": 45,
+      "handeln": 30,
       "ruestungswert": null,
       "ruestungsmalus": null,
       "art": "char",
-      "ini": 47,
+      "ini": 35,
       "nurRunde": null,
       "handlungsunfaehig": false,
       "effekt": null,
@@ -175,8 +504,212 @@
       }
     },
     {
-      "id": "x7d0e9302c006",
-      "name": "Wachmann 1",
+      "id": "x2211d262d146",
+      "name": "Wegelagerer 1",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Heimliche",
+        "Kämpfer:innen (Nah)"
+      ],
+      "token": {
+        "symbol": "schwerter",
+        "nummer": 1
+      },
+      "waffen": [
+        {
+          "name": "Säbel",
+          "kategorie": "klingen",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 60,
+              "schaden": "4W10+5",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": ""
+        },
+        {
+          "name": "Jagdbogen",
+          "kategorie": "bogen",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 50,
+              "schaden": "3W10+10",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": "Die Krumme Kiste, 5 Solar"
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Schleichen",
+          "wert": 60,
+          "hinweis": ""
+        }
+      ],
+      "ruestung": [
+        {
+          "name": "Lederwams",
+          "slot": "rumpf",
+          "unikat": false,
+          "rw": 3,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Lederhandschuhe",
+          "slot": "arme",
+          "unikat": false,
+          "rw": 2,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Lederschuhe",
+          "slot": "beine",
+          "unikat": false,
+          "rw": 1,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "farbe": null,
+      "notiz": "Beispielwerte",
+      "tp": 80,
+      "tpMax": 80,
+      "gp": null,
+      "gpMax": null,
+      "handeln": 40,
+      "ruestungswert": null,
+      "ruestungsmalus": null,
+      "art": "char",
+      "ini": 47,
+      "nurRunde": null,
+      "handlungsunfaehig": false,
+      "effekt": null,
+      "ausgeloest": null,
+      "sichtbarkeit": "sichtbar",
+      "zeige": {
+        "zustand": true,
+        "werte": false,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": false
+      }
+    },
+    {
+      "id": "x025ac69b0fae",
+      "name": "Wegelagerer 2",
+      "gruppe": "gegner",
+      "kategorien": [
+        "Heimliche",
+        "Kämpfer:innen (Nah)"
+      ],
+      "token": {
+        "symbol": "schwerter",
+        "nummer": 2
+      },
+      "waffen": [
+        {
+          "name": "Säbel",
+          "kategorie": "klingen",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 60,
+              "schaden": "4W10+5",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": ""
+        },
+        {
+          "name": "Jagdbogen",
+          "kategorie": "bogen",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 50,
+              "schaden": "3W10+10",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": "Die Krumme Kiste, 5 Solar"
+        }
+      ],
+      "faehigkeiten": [
+        {
+          "name": "Schleichen",
+          "wert": 60,
+          "hinweis": ""
+        }
+      ],
+      "ruestung": [
+        {
+          "name": "Lederwams",
+          "slot": "rumpf",
+          "unikat": false,
+          "rw": 3,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Lederhandschuhe",
+          "slot": "arme",
+          "unikat": false,
+          "rw": 2,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Lederschuhe",
+          "slot": "beine",
+          "unikat": false,
+          "rw": 1,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "farbe": null,
+      "notiz": "Beispielwerte",
+      "tp": 80,
+      "tpMax": 80,
+      "gp": null,
+      "gpMax": null,
+      "handeln": 40,
+      "ruestungswert": null,
+      "ruestungsmalus": null,
+      "art": "char",
+      "ini": 43,
+      "nurRunde": null,
+      "handlungsunfaehig": false,
+      "effekt": null,
+      "ausgeloest": null,
+      "sichtbarkeit": "sichtbar",
+      "zeige": {
+        "zustand": true,
+        "werte": false,
+        "waffen": true,
+        "ruestung": true,
+        "faehigkeiten": false
+      }
+    },
+    {
+      "id": "x835d8ef3e533",
+      "name": "Schütze",
       "gruppe": "gegner",
       "kategorien": [
         "Kämpfer:innen (Fern)"
@@ -187,26 +720,28 @@
       },
       "waffen": [
         {
-          "name": "Kurzbogen",
-          "kategorie": "bogen",
+          "name": "Armbrust",
+          "kategorie": "armbrust",
+          "unikat": false,
           "angriffe": [
             {
               "name": "",
-              "wert": 55,
+              "wert": 65,
               "schaden": "5W10",
               "eigenschaften": []
             }
           ],
-          "hinweis": ""
+          "hinweis": "Reichweite 25 m. Die Krumme Kiste, 9 Solar"
         },
         {
-          "name": "Dolch",
+          "name": "Kurzschwert",
           "kategorie": "klingen",
+          "unikat": false,
           "angriffe": [
             {
               "name": "",
               "wert": 45,
-              "schaden": "3W10",
+              "schaden": "4W10",
               "eigenschaften": []
             }
           ],
@@ -216,17 +751,37 @@
       "faehigkeiten": [],
       "ruestung": [
         {
-          "name": "Eisenhelm",
+          "name": "Lederhaube",
           "slot": "kopf",
+          "unikat": false,
+          "rw": 2,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "Die Krumme Kiste, 1 Solar"
+        },
+        {
+          "name": "Lederrüstung",
+          "slot": "rumpf",
+          "unikat": false,
           "rw": 4,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
         },
         {
-          "name": "Kettenhemd",
-          "slot": "rumpf",
-          "rw": 5,
+          "name": "Lederhandschuhe",
+          "slot": "arme",
+          "unikat": false,
+          "rw": 2,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Lederstiefel",
+          "slot": "beine",
+          "unikat": false,
+          "rw": 1,
           "meisterhaft": false,
           "eigenschaften": [],
           "hinweis": ""
@@ -234,15 +789,15 @@
       ],
       "farbe": null,
       "notiz": "Beispielwerte",
-      "tp": 125,
-      "tpMax": 125,
+      "tp": 90,
+      "tpMax": 90,
       "gp": null,
       "gpMax": null,
-      "handeln": 40,
+      "handeln": 35,
       "ruestungswert": null,
       "ruestungsmalus": null,
       "art": "char",
-      "ini": 38,
+      "ini": 41,
       "nurRunde": null,
       "handlungsunfaehig": false,
       "effekt": null,
@@ -257,74 +812,62 @@
       }
     },
     {
-      "id": "xf9ec65076118",
-      "name": "Wachmann 2",
+      "id": "xcda74f8d8135",
+      "name": "Trollschläger",
       "gruppe": "gegner",
       "kategorien": [
-        "Kämpfer:innen (Fern)"
+        "Mystische Kreaturen",
+        "Kämpfer:innen (Nah)"
       ],
       "token": {
-        "symbol": "pfeile",
-        "nummer": 2
+        "symbol": "troll",
+        "nummer": 1
       },
       "waffen": [
         {
-          "name": "Kurzbogen",
-          "kategorie": "bogen",
+          "name": "Schwere Keule",
+          "kategorie": "nahkampf",
+          "unikat": false,
           "angriffe": [
             {
               "name": "",
-              "wert": 55,
-              "schaden": "5W10",
-              "eigenschaften": []
-            }
-          ],
-          "hinweis": ""
-        },
-        {
-          "name": "Dolch",
-          "kategorie": "klingen",
-          "angriffe": [
-            {
-              "name": "",
-              "wert": 45,
-              "schaden": "3W10",
+              "wert": 60,
+              "schaden": "4W10+10",
               "eigenschaften": []
             }
           ],
           "hinweis": ""
         }
       ],
-      "faehigkeiten": [],
-      "ruestung": [
+      "faehigkeiten": [
         {
-          "name": "Eisenhelm",
-          "slot": "kopf",
-          "rw": 4,
-          "meisterhaft": false,
-          "eigenschaften": [],
-          "hinweis": ""
+          "name": "Regeneration",
+          "wert": null,
+          "hinweis": "2W10 TP zu Beginn jedes eigenen Zugs"
         },
         {
-          "name": "Kettenhemd",
-          "slot": "rumpf",
-          "rw": 5,
-          "meisterhaft": false,
-          "eigenschaften": [],
+          "name": "Anfällig für Feuer und Säure",
+          "wert": null,
+          "hinweis": "nach Feuer- oder Säureschaden fällt die nächste Regeneration aus"
+        },
+        {
+          "name": "Körperkraft",
+          "wert": 70,
           "hinweis": ""
         }
       ],
+      "ruestung": [],
       "farbe": null,
       "notiz": "Beispielwerte",
-      "tp": 125,
-      "tpMax": 125,
+      "tp": 200,
+      "tpMax": 200,
       "gp": null,
       "gpMax": null,
-      "handeln": 40,
-      "ruestungswert": null,
-      "ruestungsmalus": null,
+      "handeln": 25,
+      "ruestungswert": 10,
+      "ruestungsmalus": 0,
       "art": "char",
-      "ini": 36,
+      "ini": 28,
       "nurRunde": null,
       "handlungsunfaehig": false,
       "effekt": null,
@@ -339,7 +882,7 @@
       }
     },
     {
-      "id": "x321e915ffc2b",
+      "id": "xc51e82b8e3fe",
       "name": "Schattenwesen",
       "gruppe": "gegner",
       "kategorien": [
@@ -351,6 +894,16 @@
       },
       "waffen": [],
       "faehigkeiten": [
+        {
+          "name": "Fliegen",
+          "wert": null,
+          "hinweis": ""
+        },
+        {
+          "name": "Schattenschritt",
+          "wert": null,
+          "hinweis": "Teleport von Schatten zu Schatten"
+        },
         {
           "name": "Dunkelheit",
           "wert": 60,

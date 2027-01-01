@@ -29,12 +29,12 @@ SL-Ansicht
 |>(T) Finn Thorwald  100/100         unversehrt W W S 40.0 [v]  :  | TP, GP, Handeln, RW, RM, SW  |
 | (T) Magierin       60/100  80/80   leicht v.  W S   35.0 [v]  :  | Waffen, Rüstung              |
 |     {Hast 3 R}                                                   | Fertigkeiten und Zauber      |
-| (T) Wachmann I     76/125          leicht v.  W W S 30.0 [v]  :  +------------------------------+
-| (T) -Dieb I-       0/90            tot        W S   10.0 [v]  :  | v [2] KAMPFLOG               |
+| (T) Wegelagerer I  49/80           leicht v.  W W S 30.0 [v]  :  +------------------------------+
+| (T) -Wolf I-       0/60            tot        W     10.0 [v]  :  | v [2] KAMPFLOG               |
 |                                                                  | R1-01(40.0) Finn Thorwald    |
-+------------------------------------------------------------------+   greift Wachmann I an ...   |
++------------------------------------------------------------------+   greift Wegelagerer I an ...|
 | Finn Thorwald: [Aktion] [Ergebnis] [16 oder 5W10] [TP Schaden]   | R1-02(35.0) Magierin         |
-| Ziele: (Finn Thorwald) (Magierin) (Wachmann I) (-Dieb I-)        |   wirkt Hast ...             |
+| Ziele: (Finn Thorwald) (Magierin) (Wegelagerer I) (-Wolf I-)     |   wirkt Hast ...             |
 |        (Fläche)                                                  +------------------------------+
 | [Effekt] [Dauer] [Kommentar, nur SL] [Runde] [offen/geheim]      | [3 Effekte & Ereignisse]     |
 |                                                    [Eintragen]   | [4 Regeln] [5 Legende]       |
@@ -50,7 +50,7 @@ Runde 1                       Dran: Finn Thorwald   Danach: Magierin            
 | (T) Magierin               leicht verletzt  W S    35.0  (i)     | soweit freigegeben           |
 |     {Hast 3 R}                                                   +------------------------------+
 |     ???                                            30.0          | v [2] KAMPFLOG               |
-| (T) -Dieb I-               tot              W S    10.0  (i)     | nur offene Einträge          |
+| (T) -Wolf I-               tot              W      10.0  (i)     | nur offene Einträge          |
 |                                                                  |                              |
 +------------------------------------------------------------------+                              |
 | Aktion eintragen (wenn SC oder Verbündete dran sind)             +------------------------------+
