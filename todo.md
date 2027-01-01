@@ -77,7 +77,7 @@ Offen aus der Umsetzung:
 - [x] Eigenschaften den Schilden in `docs/data/` zuordnen (nach dem Katalog der Wandelkammer: Buckler, Fechtschild, Großschild)
 - [x] Eigenschaften den Waffen in `docs/data/` zuordnen (Nachtrag: aus den vier Katalogen und der Exceltabelle)
 - [x] Werte in `docs/data/ruestung-db.json` an typische Werte anpassen (etwas unter dem Katalog der Wandelkammer)
-- [x] Werte in `docs/data/waffen-db.json` sind Beispielwerte (Nachtrag: Werte aus Katalogen und Exceltabelle. Was dort fehlt, trägt die Anmerkung "Beispielwert".)
+- [x] Werte in `docs/data/waffen-db.json` sind Beispielwerte (Nachtrag: Werte aus Katalogen und Exceltabelle. Einträge ohne Quelle wurden entfernt.)
 
 # ToDos 01.01.2027
 

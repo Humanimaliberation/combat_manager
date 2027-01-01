@@ -530,32 +530,6 @@
     "art": "waffen-db",
     "waffen": [
       {
-        "name": "Dolch",
-        "kategorie": "klingen",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "3W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Langschwert",
-        "kategorie": "klingen",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "5W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
         "name": "Streitaxt",
         "kategorie": "aexte",
         "unikat": false,
@@ -569,111 +543,6 @@
         "hinweis": ""
       },
       {
-        "name": "Kampfaxt",
-        "kategorie": "hybrid",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "Axtblatt",
-            "schaden": "5W10",
-            "eigenschaften": [
-              "Flink 5"
-            ]
-          },
-          {
-            "name": "Dorn",
-            "schaden": "4W10",
-            "eigenschaften": [
-              "Rüstungsbrechend 20"
-            ]
-          }
-        ],
-        "hinweis": ""
-      },
-      {
-        "name": "Kriegshammer",
-        "kategorie": "aexte",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "5W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Speer",
-        "kategorie": "stangen",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "5W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Hellebarde",
-        "kategorie": "stangen",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "6W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Wurfspeer",
-        "kategorie": "hybrid",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "Stoß",
-            "schaden": "4W10",
-            "eigenschaften": []
-          },
-          {
-            "name": "Wurf",
-            "schaden": "5W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Kampfstab",
-        "kategorie": "stangen",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "3W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Kleine Armbrust",
-        "kategorie": "armbrust",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "4W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
         "name": "Kurzbogen",
         "kategorie": "bogen",
         "unikat": false,
@@ -685,45 +554,6 @@
           }
         ],
         "hinweis": "Genau +5, Reichweite 30 m"
-      },
-      {
-        "name": "Schleuder",
-        "kategorie": "schleuder",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "3W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Steinschlosspistole",
-        "kategorie": "schuss",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "6W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Wurfmesser",
-        "kategorie": "fernkampf",
-        "unikat": false,
-        "angriffe": [
-          {
-            "name": "",
-            "schaden": "2W10",
-            "eigenschaften": []
-          }
-        ],
-        "hinweis": "Beispielwert"
       },
       {
         "name": "Dassta",
@@ -1695,24 +1525,6 @@
     "art": "ruestung-db",
     "ruestung": [
       {
-        "name": "Lederkappe",
-        "slot": "kopf",
-        "unikat": false,
-        "rw": 2,
-        "meisterhaft": false,
-        "eigenschaften": [],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Eisenhelm",
-        "slot": "kopf",
-        "unikat": false,
-        "rw": 4,
-        "meisterhaft": false,
-        "eigenschaften": [],
-        "hinweis": "Beispielwert"
-      },
-      {
         "name": "Lederwams",
         "slot": "rumpf",
         "unikat": false,
@@ -1729,24 +1541,6 @@
         "meisterhaft": false,
         "eigenschaften": [],
         "hinweis": ""
-      },
-      {
-        "name": "Plattenharnisch",
-        "slot": "rumpf",
-        "unikat": false,
-        "rw": 7,
-        "meisterhaft": false,
-        "eigenschaften": [],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Meisterhafter Harnisch",
-        "slot": "rumpf",
-        "unikat": false,
-        "rw": 7,
-        "meisterhaft": true,
-        "eigenschaften": [],
-        "hinweis": "Beispielwert"
       },
       {
         "name": "Lederhandschuhe (Neuender Wächter)",
@@ -1767,15 +1561,6 @@
         "hinweis": ""
       },
       {
-        "name": "Armschienen",
-        "slot": "arme",
-        "unikat": false,
-        "rw": 3,
-        "meisterhaft": false,
-        "eigenschaften": [],
-        "hinweis": "Beispielwert"
-      },
-      {
         "name": "Schwere Stiefel",
         "slot": "beine",
         "unikat": false,
@@ -1783,66 +1568,6 @@
         "meisterhaft": false,
         "eigenschaften": [],
         "hinweis": ""
-      },
-      {
-        "name": "Beinschienen",
-        "slot": "beine",
-        "unikat": false,
-        "rw": 4,
-        "meisterhaft": false,
-        "eigenschaften": [],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Reisemantel",
-        "slot": "mantel",
-        "unikat": false,
-        "rw": 0,
-        "meisterhaft": false,
-        "eigenschaften": [],
-        "hinweis": ""
-      },
-      {
-        "name": "Buckler",
-        "slot": "schild",
-        "unikat": false,
-        "rw": 2,
-        "meisterhaft": false,
-        "eigenschaften": [
-          "Abfangen 5"
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Rundschild",
-        "slot": "schild",
-        "unikat": false,
-        "rw": 3,
-        "meisterhaft": false,
-        "eigenschaften": [],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Fechtschild",
-        "slot": "schild",
-        "unikat": false,
-        "rw": 4,
-        "meisterhaft": false,
-        "eigenschaften": [
-          "Umlenken 20"
-        ],
-        "hinweis": "Beispielwert"
-      },
-      {
-        "name": "Großschild",
-        "slot": "schild",
-        "unikat": false,
-        "rw": 5,
-        "meisterhaft": false,
-        "eigenschaften": [
-          "Stoßen 1"
-        ],
-        "hinweis": "Beispielwert"
       },
       {
         "name": "Uferbuckler",

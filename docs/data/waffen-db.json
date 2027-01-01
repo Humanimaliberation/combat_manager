@@ -3,32 +3,6 @@
   "art": "waffen-db",
   "waffen": [
     {
-      "name": "Dolch",
-      "kategorie": "klingen",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "3W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Langschwert",
-      "kategorie": "klingen",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "5W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
       "name": "Streitaxt",
       "kategorie": "aexte",
       "unikat": false,
@@ -42,111 +16,6 @@
       "hinweis": ""
     },
     {
-      "name": "Kampfaxt",
-      "kategorie": "hybrid",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "Axtblatt",
-          "schaden": "5W10",
-          "eigenschaften": [
-            "Flink 5"
-          ]
-        },
-        {
-          "name": "Dorn",
-          "schaden": "4W10",
-          "eigenschaften": [
-            "Rüstungsbrechend 20"
-          ]
-        }
-      ],
-      "hinweis": ""
-    },
-    {
-      "name": "Kriegshammer",
-      "kategorie": "aexte",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "5W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Speer",
-      "kategorie": "stangen",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "5W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Hellebarde",
-      "kategorie": "stangen",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "6W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Wurfspeer",
-      "kategorie": "hybrid",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "Stoß",
-          "schaden": "4W10",
-          "eigenschaften": []
-        },
-        {
-          "name": "Wurf",
-          "schaden": "5W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Kampfstab",
-      "kategorie": "stangen",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "3W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Kleine Armbrust",
-      "kategorie": "armbrust",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "4W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
       "name": "Kurzbogen",
       "kategorie": "bogen",
       "unikat": false,
@@ -158,45 +27,6 @@
         }
       ],
       "hinweis": "Genau +5, Reichweite 30 m"
-    },
-    {
-      "name": "Schleuder",
-      "kategorie": "schleuder",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "3W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Steinschlosspistole",
-      "kategorie": "schuss",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "6W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Wurfmesser",
-      "kategorie": "fernkampf",
-      "unikat": false,
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "2W10",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Beispielwert"
     },
     {
       "name": "Dassta",

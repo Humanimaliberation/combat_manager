@@ -3,24 +3,6 @@
   "art": "ruestung-db",
   "ruestung": [
     {
-      "name": "Lederkappe",
-      "slot": "kopf",
-      "unikat": false,
-      "rw": 2,
-      "meisterhaft": false,
-      "eigenschaften": [],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Eisenhelm",
-      "slot": "kopf",
-      "unikat": false,
-      "rw": 4,
-      "meisterhaft": false,
-      "eigenschaften": [],
-      "hinweis": "Beispielwert"
-    },
-    {
       "name": "Lederwams",
       "slot": "rumpf",
       "unikat": false,
@@ -37,24 +19,6 @@
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
-    },
-    {
-      "name": "Plattenharnisch",
-      "slot": "rumpf",
-      "unikat": false,
-      "rw": 7,
-      "meisterhaft": false,
-      "eigenschaften": [],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Meisterhafter Harnisch",
-      "slot": "rumpf",
-      "unikat": false,
-      "rw": 7,
-      "meisterhaft": true,
-      "eigenschaften": [],
-      "hinweis": "Beispielwert"
     },
     {
       "name": "Lederhandschuhe (Neuender Wächter)",
@@ -75,15 +39,6 @@
       "hinweis": ""
     },
     {
-      "name": "Armschienen",
-      "slot": "arme",
-      "unikat": false,
-      "rw": 3,
-      "meisterhaft": false,
-      "eigenschaften": [],
-      "hinweis": "Beispielwert"
-    },
-    {
       "name": "Schwere Stiefel",
       "slot": "beine",
       "unikat": false,
@@ -91,66 +46,6 @@
       "meisterhaft": false,
       "eigenschaften": [],
       "hinweis": ""
-    },
-    {
-      "name": "Beinschienen",
-      "slot": "beine",
-      "unikat": false,
-      "rw": 4,
-      "meisterhaft": false,
-      "eigenschaften": [],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Reisemantel",
-      "slot": "mantel",
-      "unikat": false,
-      "rw": 0,
-      "meisterhaft": false,
-      "eigenschaften": [],
-      "hinweis": ""
-    },
-    {
-      "name": "Buckler",
-      "slot": "schild",
-      "unikat": false,
-      "rw": 2,
-      "meisterhaft": false,
-      "eigenschaften": [
-        "Abfangen 5"
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Rundschild",
-      "slot": "schild",
-      "unikat": false,
-      "rw": 3,
-      "meisterhaft": false,
-      "eigenschaften": [],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Fechtschild",
-      "slot": "schild",
-      "unikat": false,
-      "rw": 4,
-      "meisterhaft": false,
-      "eigenschaften": [
-        "Umlenken 20"
-      ],
-      "hinweis": "Beispielwert"
-    },
-    {
-      "name": "Großschild",
-      "slot": "schild",
-      "unikat": false,
-      "rw": 5,
-      "meisterhaft": false,
-      "eigenschaften": [
-        "Stoßen 1"
-      ],
-      "hinweis": "Beispielwert"
     },
     {
       "name": "Uferbuckler",

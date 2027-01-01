@@ -246,12 +246,12 @@ test('Zustand nach übrigen TP und GP', () => {
 });
 test('Import erkennt Gesamt-DB, einzelne Datenbanken und einzelne Einträge', () => {
   const g = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../docs/data/gesamt-db.json'), 'utf8')), t = L.deuteImport(g);
-  assert.deepEqual([t.chars.length, t.waffen.length, t.ruestung.length], [6, 76, 99]);
+  assert.deepEqual([t.chars.length, t.waffen.length, t.ruestung.length], [6, 64, 88]);
   assert.deepEqual(L.deuteImport(g['waffen-db']), { waffen: t.waffen }); assert.deepEqual(L.deuteImport(g['ruestung-db']), { ruestung: t.ruestung }); assert.equal(L.deuteImport(g['char-db']).chars.length, 6);
   assert.equal(L.deuteImport({ art: 'waffe', ...t.waffen[0] }).waffen.length, 1); assert.equal(L.deuteImport({ art: 'ruestungsteil', ...t.ruestung[0] }).ruestung.length, 1);
   assert.equal(L.deuteImport({ name: 'Alt', waffen: [], ruestung: [] }).chars[0].name, 'Alt');
   for (const x of [null, 5, {}, { kaempfer: [] }, { art: 'gesamt-db', schemaVersion: 99 }]) assert.throws(() => L.deuteImport(x));
-  const axt = { ...t.waffen[3], hinweis: 'neu' }; assert.equal(L.fuegeEin(t.waffen, [axt]).length, 76); assert.equal(L.fuegeEin(t.waffen, [axt])[3].hinweis, 'neu');
+  const axt = { ...t.waffen[3], hinweis: 'neu' }; assert.equal(L.fuegeEin(t.waffen, [axt]).length, 64); assert.equal(L.fuegeEin(t.waffen, [axt])[3].hinweis, 'neu');
   const o = L.deuteImport([{ name: 'dieb', tpMax: 7 }]), c = L.fuegeEin(t.chars, o.chars, o.ohneId); assert.equal(c.length, 6); assert.equal(c[1].tpMax, 7); assert.equal(c[1].id, t.chars[1].id);
 });
 test('Beispielchar Finn Thorwald rechnet wie sein Charakterbogen', () => {
