@@ -183,6 +183,695 @@
         }
       ],
       "hinweis": ""
+    },
+    {
+      "name": "Dassta",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10",
+          "eigenschaften": [
+            "Flink 10"
+          ]
+        }
+      ],
+      "hinweis": "Degen, Nobs Armarium, 9 Solar"
+    },
+    {
+      "name": "Der Widerspruch",
+      "kategorie": "aexte",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10",
+          "eigenschaften": [
+            "Exakt",
+            "Grob 10"
+          ]
+        }
+      ],
+      "hinweis": "Bardike, Nobs Armarium, 13 Solar"
+    },
+    {
+      "name": "Stille Klinge",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+10",
+          "eigenschaften": [
+            "Flink 10"
+          ]
+        }
+      ],
+      "hinweis": "Kurzschwert, Nobs Armarium, 13 Solar"
+    },
+    {
+      "name": "Bahner",
+      "kategorie": "aexte",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "6W10",
+          "eigenschaften": [
+            "Grob 10",
+            "Taumeln 5"
+          ]
+        }
+      ],
+      "hinweis": "Großaxt, Nobs Armarium, 21 Solar"
+    },
+    {
+      "name": "Nordstahlklinge",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+10",
+          "eigenschaften": [
+            "Rüstungsbrechend 10"
+          ]
+        }
+      ],
+      "hinweis": "Langschwert, Nobs Armarium, 25 Solar"
+    },
+    {
+      "name": "Grenzkrieg",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10+5",
+          "eigenschaften": [
+            "Nachsetzen 10"
+          ]
+        }
+      ],
+      "hinweis": "Bastardschwert, Nobs Armarium, 25 Solar"
+    },
+    {
+      "name": "Décision",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "6W10",
+          "eigenschaften": [
+            "Flink 5"
+          ]
+        }
+      ],
+      "hinweis": "Kriegsgleve, Nobs Armarium, 28 Solar"
+    },
+    {
+      "name": "„Hell“ebarde",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "Spitze",
+          "schaden": "6W10",
+          "eigenschaften": [
+            "Exakt"
+          ]
+        },
+        {
+          "name": "Beil",
+          "schaden": "2W5+20",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Hellebarde, Nobs Armarium, 38 Solar"
+    },
+    {
+      "name": "Perle des Meisters",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+20",
+          "eigenschaften": [
+            "Taumeln 20",
+            "Grob 10",
+            "Rüstungsbrechend 10"
+          ]
+        }
+      ],
+      "hinweis": "Zweihänder, Nobs Armarium, 85 Solar"
+    },
+    {
+      "name": "Wüstentanz",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "8W10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Rapier, Nobs Armarium, 160 Solar"
+    },
+    {
+      "name": "Nashorn",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+5",
+          "eigenschaften": [
+            "Grob 5"
+          ]
+        }
+      ],
+      "hinweis": "Hornbogen, Nobs Armarium, 8 Solar"
+    },
+    {
+      "name": "Metter",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10",
+          "eigenschaften": [
+            "Exakt"
+          ]
+        }
+      ],
+      "hinweis": "Langbogen, Nobs Armarium, 15 Solar"
+    },
+    {
+      "name": "Kätzchen",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "2W10+20",
+          "eigenschaften": [
+            "Flink 10",
+            "Rüstungsbrechend 10"
+          ]
+        }
+      ],
+      "hinweis": "Jagdbogen, Nobs Armarium, 24 Solar"
+    },
+    {
+      "name": "Bogobogen",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+10",
+          "eigenschaften": [
+            "Taumeln 10"
+          ]
+        }
+      ],
+      "hinweis": "Kriegsbogen, Nobs Armarium, 26 Solar"
+    },
+    {
+      "name": "Dommage",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+15",
+          "eigenschaften": [
+            "Exakt",
+            "Rüstungsbrechend 20"
+          ]
+        }
+      ],
+      "hinweis": "Langbogen, Nobs Armarium, 28 Solar"
+    },
+    {
+      "name": "Dve Streli",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "Pfeil 1",
+          "schaden": "2W10+10",
+          "eigenschaften": []
+        },
+        {
+          "name": "Pfeil 2",
+          "schaden": "2W10+5",
+          "eigenschaften": [
+            "Grob 10"
+          ]
+        }
+      ],
+      "hinweis": "2-Schuss Bogen, Nobs Armarium, 48 Solar"
+    },
+    {
+      "name": "<3",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10+10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Kurzbogen, Nobs Armarium, 52 Solar"
+    },
+    {
+      "name": "Der große Grogo",
+      "kategorie": "armbrust",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "12W10+5",
+          "eigenschaften": [
+            "Grob 20",
+            "Rüstungsbrechend 20",
+            "Taumeln 10"
+          ]
+        }
+      ],
+      "hinweis": "Nachladen 1 Runde. Kriegsarmbrust, Nobs Armarium, 78 Solar"
+    },
+    {
+      "name": "Der Königsbogen",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "6W10+10",
+          "eigenschaften": [
+            "Grob 10"
+          ]
+        }
+      ],
+      "hinweis": "Kriegsbogen, Nobs Armarium, 130 Solar"
+    },
+    {
+      "name": "Brückenwacht",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10",
+          "eigenschaften": [
+            "Flink 10",
+            "Umlenken 10"
+          ]
+        }
+      ],
+      "hinweis": "Kampfstab, Die Siebte Maserung, 11 Solar"
+    },
+    {
+      "name": "Zwillingskern",
+      "kategorie": "nahkampf",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+15",
+          "eigenschaften": [
+            "Flink 10",
+            "Umlenken 5",
+            "Nachsetzen 10"
+          ]
+        }
+      ],
+      "hinweis": "Zwei Schlaghölzer, Die Siebte Maserung, 19 Solar"
+    },
+    {
+      "name": "Wurzelhaken",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10",
+          "eigenschaften": [
+            "Rüstungsbrechend 5",
+            "Abfangen 10",
+            "Stoßen 1"
+          ]
+        }
+      ],
+      "hinweis": "Hakenspeer, Die Siebte Maserung, 25 Solar"
+    },
+    {
+      "name": "Flusshammer",
+      "kategorie": "aexte",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "6W10",
+          "eigenschaften": [
+            "Grob 10",
+            "Taumeln 15"
+          ]
+        }
+      ],
+      "hinweis": "Kriegshammer aus Hartholz, Die Siebte Maserung, 27 Solar"
+    },
+    {
+      "name": "Dreiglied",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+15",
+          "eigenschaften": [
+            "Flink 15",
+            "Exakt",
+            "Umlenken 10"
+          ]
+        }
+      ],
+      "hinweis": "Dreiteiliger Stab, Die Siebte Maserung, 44 Solar"
+    },
+    {
+      "name": "Drei Wege",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "Spitze",
+          "schaden": "4W10+10",
+          "eigenschaften": [
+            "Exakt",
+            "Rüstungsbrechend 10"
+          ]
+        },
+        {
+          "name": "Hammer",
+          "schaden": "6W10",
+          "eigenschaften": [
+            "Grob 10",
+            "Taumeln 10"
+          ]
+        },
+        {
+          "name": "Haken",
+          "schaden": "3W10+10",
+          "eigenschaften": [
+            "Stoßen 1",
+            "Nachsetzen 5"
+          ]
+        }
+      ],
+      "hinweis": "Kombinierte Stangenwaffe, Die Siebte Maserung, 65 Solar"
+    },
+    {
+      "name": "Der letzte Pfahl",
+      "kategorie": "nahkampf",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "7W10+5",
+          "eigenschaften": [
+            "Grob 20",
+            "Taumeln 20",
+            "Stoßen 2"
+          ]
+        }
+      ],
+      "hinweis": "Zweihändige Kriegskeule, Die Siebte Maserung, 68 Solar"
+    },
+    {
+      "name": "Kronwurzel",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "6W10+10",
+          "eigenschaften": [
+            "Exakt",
+            "Nachsetzen 10",
+            "Rüstungsbrechend 10"
+          ]
+        }
+      ],
+      "hinweis": "Kriegssense, Die Siebte Maserung, 110 Solar"
+    },
+    {
+      "name": "Schilfnadel",
+      "kategorie": "fernkampf",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "2W10+10",
+          "eigenschaften": [
+            "Flink 10"
+          ]
+        }
+      ],
+      "hinweis": "Blasrohr, Die Siebte Maserung, 9 Solar"
+    },
+    {
+      "name": "Stegwerfer",
+      "kategorie": "schleuder",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+5",
+          "eigenschaften": [
+            "Exakt"
+          ]
+        }
+      ],
+      "hinweis": "Speerschleuder, Die Siebte Maserung, 14 Solar"
+    },
+    {
+      "name": "Flussreiter",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+10",
+          "eigenschaften": [
+            "Flink 10"
+          ]
+        }
+      ],
+      "hinweis": "Reiterbogen, Die Siebte Maserung, 20 Solar"
+    },
+    {
+      "name": "Neun Lagen",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10+10",
+          "eigenschaften": [
+            "Exakt",
+            "Rüstungsbrechend 10"
+          ]
+        }
+      ],
+      "hinweis": "Schichtlangbogen, Die Siebte Maserung, 32 Solar"
+    },
+    {
+      "name": "Wasserfall",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "7W10",
+          "eigenschaften": [
+            "Grob 10",
+            "Rüstungsbrechend 20",
+            "Taumeln 5"
+          ]
+        }
+      ],
+      "hinweis": "Schwerer Kriegsbogen, Die Siebte Maserung, 55 Solar"
+    },
+    {
+      "name": "Der erste Jahresring",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "7W10+10",
+          "eigenschaften": [
+            "Exakt",
+            "Rüstungsbrechend 20"
+          ]
+        }
+      ],
+      "hinweis": "Meisterhafter Kompositbogen, Die Siebte Maserung, 145 Solar"
+    },
+    {
+      "name": "Gebrauchtes Wurfmesser",
+      "kategorie": "fernkampf",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "2W10+5",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 5 Lunar"
+    },
+    {
+      "name": "Schwerer Knüppel",
+      "kategorie": "nahkampf",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 2 Solar"
+    },
+    {
+      "name": "Gebrauchter Speer",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+5",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 2 Solar"
+    },
+    {
+      "name": "Gebrauchtes Kurzschwert",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 5 Solar"
+    },
+    {
+      "name": "Alte Kriegsaxt",
+      "kategorie": "aexte",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 5 Solar"
+    },
+    {
+      "name": "Jagdbogen",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 5 Solar"
+    },
+    {
+      "name": "Armbrust",
+      "kategorie": "armbrust",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "5W10",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 9 Solar"
+    },
+    {
+      "name": "Schwerer Jagdbogen",
+      "kategorie": "bogen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+10",
+          "eigenschaften": [
+            "Grob 5"
+          ]
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 9 Solar"
+    },
+    {
+      "name": "Prunkvolles Söldnerschwert",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+5",
+          "eigenschaften": [
+            "Grob 5"
+          ]
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 9 Solar"
+    },
+    {
+      "name": "Alter elfischer Dolch",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "2W10+5",
+          "eigenschaften": []
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 9 Solar"
+    },
+    {
+      "name": "Gebrauchter Kriegshammer",
+      "kategorie": "aexte",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+5",
+          "eigenschaften": [
+            "Rüstungsbrechend 5"
+          ]
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 15 Solar"
+    },
+    {
+      "name": "Schwere Armbrust",
+      "kategorie": "armbrust",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "6W10+5",
+          "eigenschaften": [
+            "Grob 5"
+          ]
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 15 Solar"
+    },
+    {
+      "name": "Schlichtes Duellierschwert",
+      "kategorie": "klingen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "3W10+10",
+          "eigenschaften": [
+            "Exakt"
+          ]
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 15 Solar"
+    },
+    {
+      "name": "Schwerer Jagdspeer",
+      "kategorie": "stangen",
+      "angriffe": [
+        {
+          "name": "",
+          "schaden": "4W10+10",
+          "eigenschaften": [
+            "Stoßen 1"
+          ]
+        }
+      ],
+      "hinweis": "Die Krumme Kiste, 15 Solar"
     }
   ]
 }

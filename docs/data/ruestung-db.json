@@ -56,7 +56,7 @@
       "rw": 1,
       "meisterhaft": false,
       "eigenschaften": [],
-      "hinweis": ""
+      "hinweis": "Garnitur „Der Neuender Wächter“, Wandelkammer, 1 Solar"
     },
     {
       "name": "Armschienen",
@@ -127,6 +127,555 @@
         "Stoßen 1"
       ],
       "hinweis": ""
+    },
+    {
+      "name": "Uferbuckler",
+      "slot": "schild",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Stoßen 1"
+      ],
+      "hinweis": "Buckler, Die Siebte Maserung, 14 Solar"
+    },
+    {
+      "name": "Siebenlagen",
+      "slot": "schild",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Stoßen 1"
+      ],
+      "hinweis": "Rundschild, Die Siebte Maserung, 22 Solar"
+    },
+    {
+      "name": "Hafenpavese",
+      "slot": "schild",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Abfangen 5"
+      ],
+      "hinweis": "Großschild, Die Siebte Maserung, 34 Solar"
+    },
+    {
+      "name": "Brückenwall",
+      "slot": "schild",
+      "rw": 6,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Abfangen 10",
+        "Stoßen 2"
+      ],
+      "hinweis": "Schwerer Turmschild, Die Siebte Maserung, 55 Solar"
+    },
+    {
+      "name": "Lederhaube",
+      "slot": "kopf",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 1 Solar"
+    },
+    {
+      "name": "Wachstiefel",
+      "slot": "beine",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 1 Solar"
+    },
+    {
+      "name": "Gebrauchte Lederjacke",
+      "slot": "rumpf",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 2 Solar"
+    },
+    {
+      "name": "Schwere Lederhandschuhe",
+      "slot": "arme",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 2 Solar"
+    },
+    {
+      "name": "Alter Kettenkragen",
+      "slot": "kopf",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 2 Solar"
+    },
+    {
+      "name": "Mantel mit zwölf Taschen",
+      "slot": "mantel",
+      "rw": 0,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Viele kleine Gegenstände griffbereit. Die Krumme Kiste, 2 Solar"
+    },
+    {
+      "name": "Verstärktes Lederwams",
+      "slot": "rumpf",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 5 Solar; Garnitur „Der Neuender Wächter“, Wandelkammer, 5 Solar"
+    },
+    {
+      "name": "Feine Kettenhandschuhe",
+      "slot": "arme",
+      "rw": 3,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 5 Solar"
+    },
+    {
+      "name": "Beinschienen (Krumme Kiste)",
+      "slot": "beine",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 5 Solar"
+    },
+    {
+      "name": "Kleiner Wachbuckler",
+      "slot": "schild",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 5 Solar"
+    },
+    {
+      "name": "Dellenhelm",
+      "slot": "kopf",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 5 Solar"
+    },
+    {
+      "name": "Gebrauchte Brigantine",
+      "slot": "rumpf",
+      "rw": 6,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 9 Solar"
+    },
+    {
+      "name": "Alter Rundschild",
+      "slot": "schild",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 9 Solar"
+    },
+    {
+      "name": "Alte Grenzwächterhandschuhe",
+      "slot": "arme",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Klettern. Die Krumme Kiste, 9 Solar"
+    },
+    {
+      "name": "Schwerer Gebrauchtschild",
+      "slot": "schild",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Stoßen 1"
+      ],
+      "hinweis": "Die Krumme Kiste, 15 Solar"
+    },
+    {
+      "name": "Gebrochener Offiziersschild",
+      "slot": "schild",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Umlenken 5"
+      ],
+      "hinweis": "Die Krumme Kiste, 15 Solar"
+    },
+    {
+      "name": "Zeremonielles Schuppenwams",
+      "slot": "rumpf",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Die Krumme Kiste, 15 Solar"
+    },
+    {
+      "name": "Lederhaube der Stadtgarde",
+      "slot": "kopf",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Der Neuender Wächter“, Wandelkammer, 2 Solar"
+    },
+    {
+      "name": "Schwere Wachstiefel",
+      "slot": "beine",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Der Neuender Wächter“, Wandelkammer, 2 Solar"
+    },
+    {
+      "name": "Gefütterte Seemannshaube",
+      "slot": "kopf",
+      "rw": 2,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Bensuter Deckwache“, Wandelkammer, 5 Solar"
+    },
+    {
+      "name": "Geölter Schuppenrock",
+      "slot": "rumpf",
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Bensuter Deckwache“, Wandelkammer, 9 Solar"
+    },
+    {
+      "name": "Takelhandschuhe",
+      "slot": "arme",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Klettern an Seilen. Garnitur „Bensuter Deckwache“, Wandelkammer, 5 Solar"
+    },
+    {
+      "name": "Deckstiefel",
+      "slot": "beine",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 auf Ausrutschen Rettungswurf. Garnitur „Bensuter Deckwache“, Wandelkammer, 4 Solar"
+    },
+    {
+      "name": "Offener Berghelm",
+      "slot": "kopf",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Essnarischer Bergläufer“, Wandelkammer, 4 Solar"
+    },
+    {
+      "name": "Verstärkte Bergjacke",
+      "slot": "rumpf",
+      "rw": 5,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Essnarischer Bergläufer“, Wandelkammer, 14 Solar"
+    },
+    {
+      "name": "Kletterhandschuhe",
+      "slot": "arme",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Klettern. Garnitur „Essnarischer Bergläufer“, Wandelkammer, 7 Solar"
+    },
+    {
+      "name": "Bergstiefel",
+      "slot": "beine",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Klettern. Garnitur „Essnarischer Bergläufer“, Wandelkammer, 8 Solar"
+    },
+    {
+      "name": "Tiefe Waldkapuze",
+      "slot": "kopf",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Verstecken. Garnitur „Die Nebelkrähe“, Wandelkammer, 11 Solar"
+    },
+    {
+      "name": "Mattes Späherwams",
+      "slot": "rumpf",
+      "rw": 5,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Die Nebelkrähe“, Wandelkammer, 16 Solar"
+    },
+    {
+      "name": "Grifffeste Handschuhe",
+      "slot": "arme",
+      "rw": 1,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Klettern. Garnitur „Die Nebelkrähe“, Wandelkammer, 7 Solar"
+    },
+    {
+      "name": "Spurenarme Stiefel",
+      "slot": "beine",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Leise Bewegen. Garnitur „Die Nebelkrähe“, Wandelkammer, 12 Solar"
+    },
+    {
+      "name": "Geschlossener Linienhelm",
+      "slot": "kopf",
+      "rw": 6,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Rhodorische Linienrüstung“, Wandelkammer, 11 Solar"
+    },
+    {
+      "name": "Verstärkte Brigantine",
+      "slot": "rumpf",
+      "rw": 7,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Rhodorische Linienrüstung“, Wandelkammer, 18 Solar"
+    },
+    {
+      "name": "Kettenarmzeug",
+      "slot": "arme",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Rhodorische Linienrüstung“, Wandelkammer, 9 Solar"
+    },
+    {
+      "name": "Beinschienen und schwere Stiefel",
+      "slot": "beine",
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Rhodorische Linienrüstung“, Wandelkammer, 10 Solar"
+    },
+    {
+      "name": "Offener Silberhelm",
+      "slot": "kopf",
+      "rw": 4,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Die Silberne Reise“, Wandelkammer, 17 Solar"
+    },
+    {
+      "name": "Feine Schuppenweste",
+      "slot": "rumpf",
+      "rw": 6,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Die Silberne Reise“, Wandelkammer, 28 Solar"
+    },
+    {
+      "name": "Gelenkhandschuhe",
+      "slot": "arme",
+      "rw": 3,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Die Silberne Reise“, Wandelkammer, 14 Solar"
+    },
+    {
+      "name": "Verstärkte Reisestiefel",
+      "slot": "beine",
+      "rw": 3,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Die Silberne Reise“, Wandelkammer, 13 Solar"
+    },
+    {
+      "name": "Passhelm",
+      "slot": "kopf",
+      "rw": 6,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Panzer der Sieben Pässe“, Wandelkammer, 35 Solar"
+    },
+    {
+      "name": "Lamellenharnisch",
+      "slot": "rumpf",
+      "rw": 8,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Panzer der Sieben Pässe“, Wandelkammer, 65 Solar"
+    },
+    {
+      "name": "Armschutz",
+      "slot": "arme",
+      "rw": 5,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Panzer der Sieben Pässe“, Wandelkammer, 32 Solar"
+    },
+    {
+      "name": "Beinschutz",
+      "slot": "beine",
+      "rw": 5,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Panzer der Sieben Pässe“, Wandelkammer, 30 Solar"
+    },
+    {
+      "name": "Fluthelm",
+      "slot": "kopf",
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Salzpanzer der Ersten Flut“, Wandelkammer, 48 Solar"
+    },
+    {
+      "name": "Breiter Salzschuppenpanzer",
+      "slot": "rumpf",
+      "rw": 9,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Salzpanzer der Ersten Flut“, Wandelkammer, 105 Solar"
+    },
+    {
+      "name": "Enterarmzeug",
+      "slot": "arme",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Abfangen 5"
+      ],
+      "hinweis": "Garnitur „Salzpanzer der Ersten Flut“, Wandelkammer, 38 Solar"
+    },
+    {
+      "name": "Deckplatten und Stiefel",
+      "slot": "beine",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur „Salzpanzer der Ersten Flut“, Wandelkammer, 42 Solar"
+    },
+    {
+      "name": "Helm ohne König",
+      "slot": "kopf",
+      "rw": 7,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur des Namenlosen Banners, Wandelkammer, 95 Solar"
+    },
+    {
+      "name": "Brust des leeren Wappens",
+      "slot": "rumpf",
+      "rw": 10,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Garnitur des Namenlosen Banners, Wandelkammer, 125 Solar"
+    },
+    {
+      "name": "Grenzarmzeug",
+      "slot": "arme",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur des Namenlosen Banners, Wandelkammer, 46 Solar"
+    },
+    {
+      "name": "Marschbeinschutz",
+      "slot": "beine",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Garnitur des Namenlosen Banners, Wandelkammer, 52 Solar"
+    },
+    {
+      "name": "Mantel des grauen Weges",
+      "slot": "mantel",
+      "rw": 0,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Heimlichkeit in Wald und Unterholz. Wandelkammer, 4 Solar"
+    },
+    {
+      "name": "Schwarzer Stadtmantel",
+      "slot": "mantel",
+      "rw": 0,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Heimlichkeit in Städten und Gebäuden. Wandelkammer, 6 Solar"
+    },
+    {
+      "name": "Mantel der Nordstraße",
+      "slot": "mantel",
+      "rw": 0,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Gewöhnliche Kälte wird abgehalten. Wandelkammer, 2 Solar"
+    },
+    {
+      "name": "Mantel des Verborgenen Antlitzes",
+      "slot": "mantel",
+      "rw": 0,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Verbirgt Gesicht, Herkunft und auffällige Merkmale. Wandelkammer, 3 Solar"
+    },
+    {
+      "name": "Bensuter Enterbuckler",
+      "slot": "schild",
+      "rw": 2,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Abfangen 5"
+      ],
+      "hinweis": "Wandelkammer, 11 Solar"
+    },
+    {
+      "name": "Rhodorischer Legionärsschild",
+      "slot": "schild",
+      "rw": 5,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Stoßen 1"
+      ],
+      "hinweis": "Wandelkammer, 29 Solar"
+    },
+    {
+      "name": "Gleitwehr",
+      "slot": "schild",
+      "rw": 4,
+      "meisterhaft": false,
+      "eigenschaften": [
+        "Umlenken 20"
+      ],
+      "hinweis": "Wandelkammer, 42 Solar"
+    },
+    {
+      "name": "Die Hände des Feinmeisters",
+      "slot": "arme",
+      "rw": 3,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "+5 Mechanik bei feinen Arbeiten. Wandelkammer, 42 Solar"
+    },
+    {
+      "name": "Der Falkenhelm",
+      "slot": "kopf",
+      "rw": 6,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Wandelkammer, 75 Solar"
+    },
+    {
+      "name": "Der zerbrochene Löwe",
+      "slot": "rumpf",
+      "rw": 7,
+      "meisterhaft": false,
+      "eigenschaften": [],
+      "hinweis": "Wandelkammer, 75 Solar"
+    },
+    {
+      "name": "Der letzte Winter",
+      "slot": "rumpf",
+      "rw": 9,
+      "meisterhaft": true,
+      "eigenschaften": [],
+      "hinweis": "Gewöhnliche Kälte wird abgehalten. Wandelkammer, 110 Solar"
     }
   ]
 }

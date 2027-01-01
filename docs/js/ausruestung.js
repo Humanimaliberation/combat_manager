@@ -52,13 +52,13 @@ function tabelle(was, eintraege, { db = false, geaendert = () => {} } = {}) {
     function zeichne() {
       const name = feld(e, 'name', a.titel, { maxlength: 80, class: 'breit' });
       if (was === 'ruestung') {
-        el.replaceChildren(h('tr', {}, h('td', {}, name), h('td', {}, gruppe()), h('td', {}, zahlfeld(e, 'rw', 'RW')), h('td', { class: 'mitte' }, h('input', { type: 'checkbox', checked: e.meisterhaft, 'aria-label': 'meisterhaft', onchange: x => { e.meisterhaft = x.target.checked; geaendert(); } })), h('td', {}, eigenschaften(e, geaendert)), h('td', {}, feld(e, 'hinweis', 'Anmerkung')), ende()));
+        el.replaceChildren(h('tr', {}, h('td', {}, name), h('td', {}, gruppe()), h('td', {}, zahlfeld(e, 'rw', 'RW')), h('td', { class: 'mitte' }, h('input', { type: 'checkbox', checked: e.meisterhaft, 'aria-label': 'meisterhaft', onchange: x => { e.meisterhaft = x.target.checked; geaendert(); } })), h('td', {}, eigenschaften(e, geaendert)), h('td', {}, feld(e, 'hinweis', 'Anmerkung', { title: e.hinweis || null })), ende()));
         return;
       }
       el.replaceChildren(...e.angriffe.map((x, i) => h('tr', { class: i ? 'folge' : null },
         h('td', {}, !i && h('span', { class: 'mitsymbol' }, UI.zeichen(e.kategorie) || h('span', { class: 'waffe' }), name)), h('td', {}, !i && gruppe()),
         h('td', {}, h('span', { class: 'mitsymbol' }, feld(x, 'name', 'Angriff', { 'data-k': 'aname', placeholder: e.angriffe.length > 1 ? 'z.B. Dorn' : db ? null : 'Angriff' }), e.angriffe.length > 1 && knopf('✕', () => { e.angriffe.splice(i, 1); neu(); }, { class: 'weg', 'aria-label': 'Angriff entfernen', title: 'Angriff entfernen' }))),
-        !db && h('td', {}, zahlfeld(x, 'wert', 'AW')), h('td', {}, feld(x, 'schaden', 'Schaden', { class: 'zahl', title: 'z.B. 5W10' })), h('td', {}, eigenschaften(x, geaendert)), h('td', {}, !i && feld(e, 'hinweis', 'Anmerkung')), i ? h('td', {}) : ende())));
+        !db && h('td', {}, zahlfeld(x, 'wert', 'AW')), h('td', {}, feld(x, 'schaden', 'Schaden', { class: 'zahl', title: 'z.B. 5W10' })), h('td', {}, eigenschaften(x, geaendert)), h('td', {}, !i && feld(e, 'hinweis', 'Anmerkung', { title: e.hinweis || null })), i ? h('td', {}) : ende())));
     }
     zeichne();
     return { e, el };
@@ -75,7 +75,7 @@ function tabelle(was, eintraege, { db = false, geaendert = () => {} } = {}) {
   }
   function suche(t) {
     sucht = t; const klein = t.trim().toLowerCase();
-    for (const x of alle) x.el.hidden = !!klein && !Logik.passt(t, x.e.name) && ![a.gruppen[x.e[a.gruppe]] || '', ...[x.e, ...(x.e.angriffe || [])].flatMap(y => y.eigenschaften || [])].some(y => y.toLowerCase().includes(klein));
+    for (const x of alle) x.el.hidden = !!klein && !Logik.passt(t, x.e.name) && ![a.gruppen[x.e[a.gruppe]] || '', x.e.hinweis || '', ...[x.e, ...(x.e.angriffe || [])].flatMap(y => y.eigenschaften || [])].some(y => y.toLowerCase().includes(klein));
   }
   const dazu = (e, vorn) => { const x = gegenstand(kopie(e)); if (vorn) { alle.unshift(x); tab.tHead.after(x.el); } else { alle.push(x); tab.append(x.el); } return x; };
   const neuerEintrag = () => { const x = dazu({}, db); x.el.querySelector('[data-k=name]').focus(); geaendert(); };
