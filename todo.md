@@ -166,3 +166,11 @@ Aus der Umsetzung:
 - [ ] "Letzte Aktion wiederholen", z.B. "Angriff Waffe X auf Y (u. Z)"
 - [ ] Fähigkeiten oder Waffen deaktivieren (z.B. bei Entwaffnen oder "stumm" bei Zaubern mit Zauberspruch)
 - [ ] Gegnerfarben abgestuft nach Schwierigkeitsgrad
+
+# ToDos 01.01.2027, vierte
+
+- [ ] Default TP und GP 
+- [ ] DB Importieren, statt alle gleich benannten Einträge überschreiben zu lassen, zusätzlich die Option, einzeln zu vergleichen und einzeln zu entscheiden, welche Version beibehalten werden soll
+- [ ] In den Einstellungen die Keyshortcuts etwas hervorheben, z.B. durch Fettdruck **Key-Shortcuts**: und dann die Liste. 
+- [ ] In den Einstellungen ein Link zum Sourcecode für mehr Infos.
+- [ ] In den Einstellungen zwei verschiedene Themes für den Combat Manager. Einer soll eher "mittelalterlich" typisch fantasymäßig wirken, z.B. in hell-beigen pergamentfarbenem Hintergrund. Eventuell auch die Schriftart leicht angepasst. Überlege vorher, ob das stimmig gut machbar ist und überhaupt vom Themre gut passt, wegen all der Buttons und dem recht modernen Interface.
