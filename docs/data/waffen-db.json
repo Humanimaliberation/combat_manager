@@ -806,18 +806,6 @@
       "hinweis": "Die Krumme Kiste, 9 Solar"
     },
     {
-      "name": "Alter elfischer Dolch",
-      "kategorie": "klingen",
-      "angriffe": [
-        {
-          "name": "",
-          "schaden": "2W10+5",
-          "eigenschaften": []
-        }
-      ],
-      "hinweis": "Die Krumme Kiste, 9 Solar"
-    },
-    {
       "name": "Gebrauchter Kriegshammer",
       "kategorie": "aexte",
       "angriffe": [
