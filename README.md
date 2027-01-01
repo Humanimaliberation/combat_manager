@@ -28,7 +28,7 @@ was sie sehen dürfen. Beim Öffnen einer Sitzung kann die SL den Verbindungsweg
 
 1. **Nur PeerJS/WebRTC:** PeerJS vermittelt den Verbindungsaufbau über den PeerServer `0.peerjs.com`.
   Für WebRTC können außerdem Google STUN (`stun.l.google.com`) und PeerJS TURN-Server
-  (`eu-0.turn.peerjs.com` / `us-0.turn.peerjs.com`) kontaktiert werden. Diese Drittanbieter verarbeiten
+  (`eu-0.turn.peerjs.com` / `us-0.turn.peerjs.com`) kontaktiert werden. Diese Drittanbieter verarbeitenSM-G766B
   Signalisierungs- und Verbindungsdaten. Bei der anschließenden Direktverbindung können die
   Teilnehmenden gegenseitig ihre IP-Adressen erkennen.
 2. **Nur MQTT:** Die Verbindung läuft über den öffentlichen Broker `broker.emqx.io`. Die übertragenen
@@ -41,11 +41,18 @@ was sie sehen dürfen. Beim Öffnen einer Sitzung kann die SL den Verbindungsweg
 Der Knopf "Verbunden (...)" bei den Spieler:innen zeigt den benutzten Weg und Details zur Fehlersuche.
 Beide Dienste lassen sich in `docs/js/konfig.js` austauschen (dann auch die Content-Security-Policy in `docs/index.html`).
 
+**Schema**
+```
+GitHub Pages (docs/index.html) --> liefert nur das Programm an alle
+
+Browser der SL (Kampfdaten, prüft Passwort, filtert)
+   |-- zweites Fenster --> Bildschirm am Tisch/Screenshare
+   |-- verschlüsselt ----> Browser Spieler:in 1 (via PeerJS+WebRTC/MQTT)
+   +-- verschlüsselt ----> Browser Spieler:in 2 (via PeerJS+WebRTC/MQTT)
+```
 ### Daten
 
-Kampf und Char-DB liegen nur im Browser der SL. Mit "Speichern" und "DB exportieren" werden sie
-als JSON-Datei gesichert. Diese Dateien gehören nicht in das öffentliche Repository
-(`.gitignore` schließt `kampf_*.json`, `char_*.json` und `db_*.json` aus).
+Kampf und Char-DB liegen nur im Browser der SL. Mit "Speichern" und "DB exportieren" werden sie als JSON-Datei gesichert. Diese Dateien gehören nicht in das öffentliche Repository (`.gitignore` schließt `kampf_*.json`, `char_*.json` und `db_*.json` aus).
 
 Der Ordner `docs/data/` enthält die Vorgaben. Er liegt in `docs/`, weil GitHub Pages nur diesen Ordner ausliefert:
 
@@ -159,6 +166,56 @@ Die Kopfzeile der Ini-Reihenfolge benennt die Spalten. Sie lassen sich ziehen od
 
 
 ## Entwürfe (ASCII-Skizzen) für verschiedene Anzeigen 
+
+**Version vom 01.01.2027**:
+
+```
+SL-Ansicht
+[+ Char] [Datenbank] [+ Ereignis] | [Speichern] [Laden] [Neu] | [Undo] [Redo]
+[-1] R1 [+1] | [Sitzung öffnen] [Spielerfenster] [Einstellungen]
++------------------------------------------------------------------+------------------------------+
+| Tok Name           TP      GP      Zustand    Ausr. Ini  Sicht ? | v [1] STATS                  |
++------------------------------------------------------------------+ Finn Thorwald   [Bearbeiten] |
+|>(T) Finn Thorwald  100/100         unversehrt W W S 40.0 [v]  :  | TP, GP, Handeln, RW, RM, SW  |
+| (T) Magierin       60/100  80/80   leicht v.  W S   35.0 [v]  :  | Waffen, Rüstung              |
+|     {Hast 3 R}                                                   | Fertigkeiten und Zauber      |
+| (T) Wachmann I     76/125          leicht v.  W W S 30.0 [v]  :  +------------------------------+
+| (T) -Dieb I-       0/90            tot        W S   10.0 [v]  :  | v [2] KAMPFLOG               |
+|                                                                  | R1-01(40.0) Finn Thorwald    |
++------------------------------------------------------------------+   greift Wachmann I an ...   |
+| Finn Thorwald: [Aktion] [Ergebnis] [16 oder 5W10] [TP Schaden]   | R1-02(35.0) Magierin         |
+| Ziele: (Finn Thorwald) (Magierin) (Wachmann I) (-Dieb I-)        |   wirkt Hast ...             |
+|        (Fläche)                                                  +------------------------------+
+| [Effekt] [Dauer] [Kommentar, nur SL] [Runde] [offen/geheim]      | [3 Effekte & Ereignisse]     |
+|                                                    [Eintragen]   | [4 Regeln] [5 Legende]       |
++------------------------------------------------------------------+------------------------------+
+[< Vorheriger Zug]                      Dran: Finn Thorwald                        [Nächster Zug >]
+
+Spieler:innen-Ansicht
+Runde 1                       Dran: Finn Thorwald   Danach: Magierin              [Verbunden (...)]
++------------------------------------------------------------------+------------------------------+
+| Tok Name                   Zustand          Ausr.  Ini   ?       | STATS                        |
++------------------------------------------------------------------+ Char am Zug oder             |
+|>(T) Finn Thorwald          unversehrt       W W S  40.0  (i)     | ausgewählter Char,           |
+| (T) Magierin               leicht verletzt  W S    35.0  (i)     | soweit freigegeben           |
+|     {Hast 3 R}                                                   +------------------------------+
+|     ???                                            30.0          | KAMPFLOG                     |
+| (T) -Dieb I-               tot              W S    10.0  (i)     | nur offene Einträge          |
+|                                                                  +------------------------------+
++------------------------------------------------------------------+ > KURZREGELN                 |
+| Aktion eintragen (wenn SC oder Verbündete dran sind)             +------------------------------+
+| [Aktion] [Ergebnis] [Ziele] [Wert] [Effekt][Dauer] [Eintragen]   | > LEGENDE                    |
++------------------------------------------------------------------+------------------------------+
+
+Zeichen:
+>      ist dran (im Programm: gefüllte Zeile)   (T)    Token
+-Name- tot oder kampfunfähig (durchgestrichen)  W / S  Waffensymbol / Schild je Rüstungsklasse
+{...}  Effekt mit Restdauer                     [v]    Auswahl der Sichtbarkeit
+???    anonymer Char                            :      Menü mit weiteren Aktionen
+?      Legende                                  (i)    Stats anzeigen
+```
+
+**Alte Entwürfe**
 
 SL und Spieler:innen haben verschiedene Layouts.
 
