@@ -44,17 +44,17 @@ SL-Ansicht
 Spieler:innen-Ansicht
 Runde 1                       Dran: Finn Thorwald   Danach: Magierin              [Verbunden (...)]
 +------------------------------------------------------------------+------------------------------+
-| Tok Name                   Zustand          Ausr.  Ini   ?       | STATS                        |
+| Tok Name                   Zustand          Ausr.  Ini   ?       | v [1] STATS                  |
 +------------------------------------------------------------------+ Char am Zug oder             |
 |>(T) Finn Thorwald          unversehrt       W W S  40.0  (i)     | ausgewählter Char,           |
 | (T) Magierin               leicht verletzt  W S    35.0  (i)     | soweit freigegeben           |
 |     {Hast 3 R}                                                   +------------------------------+
-|     ???                                            30.0          | KAMPFLOG                     |
+|     ???                                            30.0          | v [2] KAMPFLOG               |
 | (T) -Dieb I-               tot              W S    10.0  (i)     | nur offene Einträge          |
-|                                                                  +------------------------------+
-+------------------------------------------------------------------+ > KURZREGELN                 |
+|                                                                  |                              |
++------------------------------------------------------------------+                              |
 | Aktion eintragen (wenn SC oder Verbündete dran sind)             +------------------------------+
-| [Aktion] [Ergebnis] [Ziele] [Wert] [Effekt][Dauer] [Eintragen]   | > LEGENDE                    |
+| [Aktion] [Ergebnis] [Ziele] [Wert] [Effekt][Dauer] [Eintragen]   | [3 Regeln] [4 Legende]       |
 +------------------------------------------------------------------+------------------------------+
 
 Zeichen:
@@ -88,7 +88,9 @@ Zeichen:
 - **Datenbank:** Chars, Waffen und Rüstung anlegen, suchen und in den Kampf übernehmen.
 - **Nachschlagen:** Kurzregeln und Legende stehen in beiden Ansichten bereit.
 
-Tasten der SL: `N` nächster Zug, `V` vorheriger Zug, `1` bis `5` Felder rechts, `Strg+Z` Undo, `Strg+Y` Redo.
+Die Felder rechts klappen in beiden Ansichten mit den Zifferntasten auf und zu. Breite und Höhe lassen sich an den Trennlinien ziehen.
+
+Weitere Tasten der SL: `N` nächster Zug, `V` vorheriger Zug, `Strg+Z` Undo, `Strg+Y` Redo.
 
 ## Daten sichern
 

@@ -153,6 +153,13 @@ Aus der Umsetzung:
 - [x] Beispielchar nach Charakterbogen in der Char-DB (Finn Thorwald)
 - [ ] Regelfrage: RM bei RW 22. Katalog und Charakterbogen nennen 8, kaufmännisch gerundet sind es 7 (22/3 = 7,33)
 
+# ToDos 01.01.2027, dritte
+
+- [x] Spieler:innen-Ansicht: Seitenfelder mit Tasten [1] bis [4] auf-/einklappen, eingeklappt nebeneinander
+- [x] Spieler:innen-Ansicht: Breite links/rechts justierbar
+- [x] Info-Satz bei Stats gekürzt
+- [x] Ini-Reihenfolge: Spaltenbreite nach Inhalt, damit nach dem Namen kein Platz verloren geht
+
 # Ideen für später (aus der README übernommen)
 
 - [ ] Angriffe über den Combat Manager auswürfeln: Waffe und Ziel wählen, optional Modifikatoren, dann Angriff, Verteidigung und Schaden

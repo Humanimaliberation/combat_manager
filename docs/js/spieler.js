@@ -42,20 +42,17 @@ function aktionsfeld(sende) {
 function ansicht(ziel, sende) {
   let v = null, gewaehlt = null;
   const runde = h('strong', {}), dran = h('span', { class: 'dran' }), danach = h('span', {}), status = h('button', { type: 'button', class: 'status', title: 'Verbindungsdetails', onclick: () => UI.dialog('Verbindung', h('p', { class: 'notiz' }, details)) });
-  const ini = h('ol', { class: 'ini gross' }), leer = h('p', { class: 'leer' }, 'Noch kein Kampf.'), flaechen = h('p', { class: 'marken' }), statsEl = h('section', { class: 'tafel statstafel' });
-  const log = h('ol', { class: 'log' }), logBox = h('div', { class: 'logbox', tabindex: 0, 'aria-label': 'Kampflog' }, log);
-  const spalten = UI.spalten('spieler', { token: '3rem', name: 'minmax(6rem,1.4fr)', zustand: 'minmax(5rem,1fr)', ausruestung: 'minmax(5rem,.9fr)', ini: '3.4rem' }, '1.8rem', () => zeichne());
-  const legende = h('div', {});
+  const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['regeln', 'Regeln'], ['legende', 'Legende']];
+  const ini = h('ol', { class: 'ini gross' }), leer = h('p', { class: 'leer' }, 'Noch kein Kampf.'), flaechen = h('p', { class: 'marken' });
+  const spalten = UI.spalten('spieler', { token: '3rem', name: null, zustand: null, ausruestung: null, ini: '3.4rem' }, '1.8rem', () => zeichne());
   const aktion = sende ? aktionsfeld(sende) : null;
-  UI.logHaften(logBox);
   let details = '';
   const abwaehlen = () => { if (gewaehlt) { gewaehlt = null; zeichne(); } };
-  const wurzel = h('div', { class: 'spieler' }, h('header', { class: 'kopf' }, runde, dran, danach, status),
-    h('div', { class: 'spielerraster' },
-      h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (!e.target.closest('.zeile,.legende')) abwaehlen(); } }, spalten.el, ini, leer, flaechen), aktion && aktion.el),
-      h('div', { class: 'rechts' }, statsEl, h('section', { class: 'tafel logtafel' }, h('h3', {}, 'Kampflog'), logBox),
-        h('details', { class: 'tafel regeltafel' }, h('summary', {}, 'Kurzregeln'), h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN))),
-        h('details', { class: 'tafel regeltafel' }, h('summary', {}, 'Legende'), legende))));
+  const rahmen = UI.seitenfelder({ schluessel: 'layout.spieler', felder: FELDER, offen: ['stats', 'log'], links: 60, linksInhalt: [
+    h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (!e.target.closest('.zeile,.legende')) abwaehlen(); } }, spalten.el, ini, leer, flaechen), aktion && aktion.el] });
+  const { stats: statsEl, log: logBox, regeln, legende } = rahmen.inhalt, log = h('ol', { class: 'log' });
+  logBox.append(log); UI.logHaften(logBox); regeln.append(h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN)));
+  const wurzel = h('div', { class: 'spieler' }, h('header', { class: 'kopf' }, runde, dran, danach, status), rahmen.raster);
 
   function zeichne() {
     if (!v) return;
@@ -65,7 +62,8 @@ function ansicht(ziel, sende) {
     const gezeigt = v.kaempfer.find(c => c.stats && c.id === (gewaehlt || v.amZug));
     runde.textContent = 'Runde ' + v.runde; dran.replaceChildren('Dran: ', h('b', {}, name(v.amZug))); danach.textContent = 'Danach: ' + name(v.danach);
     const waehle = c => { gewaehlt = gewaehlt === c.id ? null : c.id; zeichne(); };
-    for (const x of [ini, spalten.el]) x.style.setProperty('--spalten', spalten.breite());
+    const breite = spalten.breite(v.kaempfer, parseFloat(getComputedStyle(ini).fontSize));
+    for (const x of [ini, spalten.el]) x.style.setProperty('--spalten', breite);
     ini.replaceChildren(...v.kaempfer.map(c => {
       const li = h('li', { class: ['zeile', c.gruppe || 'unbekannt', c.id === v.amZug && 'aktuell', c.besiegt && 'besiegt', c.tot && 'tot', c.id === gewaehlt && 'gewaehlt', c.stats && 'klickbar'].filter(Boolean).join(' '), 'aria-current': c.id === v.amZug ? 'true' : null, onclick: c.stats ? e => { if (!UI.tippGemeint(e)) waehle(c); } : null },
         UI.streifen(c.art === 'ereignis' ? undefined : c.gruppe), spalten.ordne({
@@ -77,7 +75,7 @@ function ansicht(ziel, sende) {
       return li;
     }));
     leer.hidden = v.kaempfer.length > 0; flaechen.hidden = !v.flaechen.length; flaechen.replaceChildren('Fläche: ', ...v.flaechen.map(effektMarke));
-    statsEl.replaceChildren(...(gezeigt ? [h('h3', {}, UI.token(gezeigt.token), ' ', gezeigt.name), ...UI.stats(gezeigt.stats).flat(9).filter(Boolean)] : [h('p', { class: 'leer' }, 'Zeilen mit „i“ zeigen Stats, wenn du sie auswählst.')]));
+    statsEl.replaceChildren(...(gezeigt ? [h('h3', {}, UI.token(gezeigt.token), ' ', gezeigt.name), ...UI.stats(gezeigt.stats).flat(9).filter(Boolean)] : [h('p', { class: 'leer' }, 'Zeilen mit „i“ zeigen Stats beim Auswählen.')]));
     UI.logFuellen(logBox, log, v.log.map(l => h('li', {}, h('small', {}, l.kopf + ' '), l.text)));
     legende.replaceChildren(...UI.legende.kurz(v.kaempfer.map(c => ({ ...c, dran: c.id === v.amZug })), false));
     if (aktion) aktion.zeige(v);

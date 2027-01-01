@@ -5,8 +5,7 @@ const { h, knopf, feld, auswahl, dialog, frage, melde, speicher } = UI, F = Code
 const FELDER = [['stats', 'Stats'], ['log', 'Kampflog'], ['effekte', 'Effekte & Ereignisse'], ['regeln', 'Regeln'], ['legende', 'Legende']];
 const SCHRITTE = 50;
 let k = L.neuerKampf(), zurueck = [], vor = [], gewaehlt = null, app, raum = null, sitzung = null, sendeTisch = () => {}, netz = { text: 'Keine Sitzung', offen: false, personen: [] };
-const layout = Object.assign({ offen: { stats: true, log: true, effekte: false, regeln: false }, links: 58, hoehe: {} }, speicher.lies('layout'));
-const el = { felder: {} };
+const el = {};
 
 function sende() { if (raum) raum.aktualisiere(); sendeTisch(); }
 function nachher() { speicher.schreib('kampf', k); sende(); plane(); }
@@ -36,7 +35,7 @@ const zahlTipp = 'Zahl setzt den Wert, „-16“ oder „+5“ rechnet an, „-5
 function zeile(c) {
   const aend = tat => aendere(() => { const x = L.finde(k, c.id); if (x) tat(x); });
   const ereignis = c.art === 'ereignis', aktiveEffekte = k.effekte.filter(e => e.ziele.includes(c.id) && L.effektStatus(k, e).aktiv);
-  const punkte = f => [eingabe(c.id, f, c[f], w => aend(x => { x[f] = L.rechne(x[f], w, x[f + 'Max']); }), { class: 'punkte', title: F[f].tipp + ' ' + zahlTipp, 'aria-label': F[f].kurz + ' ' + c.name }), h('small', {}, '/' + (c[f + 'Max'] ?? '–') + ' ' + F[f].kurz)];
+  const punkte = f => [eingabe(c.id, f, c[f], w => aend(x => { x[f] = L.rechne(x[f], w, x[f + 'Max']); }), { class: 'punkte', title: F[f].tipp + ' ' + zahlTipp, 'aria-label': F[f].kurz + ' ' + c.name }), h('small', {}, '/' + (c[f + 'Max'] ?? '–'), h('span', { class: 'einheit' }, ' ' + F[f].kurz))];
   const menue = h('details', { class: 'menue' }, h('summary', { 'aria-label': 'Aktionen für ' + c.name }, '⋮'), h('div', {},
     knopf('Bearbeiten', () => bearbeite(c)),
     !ereignis && knopf('In Char-DB speichern', () => CharDb.speichereChar(c)),
@@ -165,7 +164,7 @@ function statsInhalt() {
 }
 function zeichneLog() {
   const nr = L.logNummern(k);
-  UI.logFuellen(el.felder.log.inhalt, el.log, k.log.map(l => h('li', { class: [l.geheim && 'geheim', l.art !== 'aktion' && 'auto'].filter(Boolean).join(' ') || null },
+  UI.logFuellen(el.felder.log, el.log, k.log.map(l => h('li', { class: [l.geheim && 'geheim', l.art !== 'aktion' && 'auto'].filter(Boolean).join(' ') || null },
     auge(l.geheim, () => aendere(() => L.setzeGeheim(k, l.id, !l.geheim)), l.effektId ? 'Eintrag und Effekt' : 'den Eintrag'),
     h('span', {}, h('small', {}, L.logKopf(l, nr[l.id]) + ' '), L.logText(k, l, false), l.von && h('small', {}, ' von ' + l.von)),
     h('span', { class: 'rand' }, l.art === 'aktion' && knopf('✎', () => bearbeiteLog(l), { class: 'klein', 'aria-label': 'Eintrag bearbeiten' }), knopf('✕', () => aendere(() => { k.log = k.log.filter(x => x.id !== l.id); for (const e of k.effekte) if (e.logId === l.id) e.logId = null; }), { class: 'klein', 'aria-label': 'Eintrag löschen' })))));
@@ -187,41 +186,6 @@ function effekteInhalt() {
 }
 const legendeInhalt = () => UI.legende.kurz(k.kaempfer.filter(c => L.findetStatt(c, k.runde)).map(c => ({ ...c, ausruestung: { waffen: L.waffenarten(c), klasse: L.ruestungsklasse(c) }, tot: L.ausfall(c) === 'tot', besiegt: L.besiegt(c), verborgen: c.sichtbarkeit !== 'sichtbar', dran: c.id === k.amZug })), true);
 const INHALT = { stats: statsInhalt, effekte: effekteInhalt, legende: legendeInhalt };
-
-function layoutAnwenden() {
-  el.raster.style.setProperty('--links', layout.links + '%');
-  const offen = FELDER.filter(([f]) => layout.offen[f]);
-  for (const [f] of FELDER) {
-    const p = el.felder[f], an = layout.offen[f];
-    p.wurzel.hidden = !an; p.marke.hidden = !!an;
-    p.wurzel.style.flexGrow = an ? layout.hoehe[f] || 1 : 0;
-    p.griff.hidden = !an || offen[offen.length - 1][0] === f;
-  }
-  el.leiste.hidden = offen.length === FELDER.length;
-}
-const klappe = f => { layout.offen[f] = !layout.offen[f]; speicher.schreib('layout', layout); const fokus = [el.felder[f].kopf, el.felder[f].marke].includes(document.activeElement); layoutAnwenden(); if (fokus) el.felder[f][layout.offen[f] ? 'kopf' : 'marke'].focus(); };
-function ziehen(griff, start) {
-  griff.addEventListener('pointerdown', e => {
-    e.preventDefault(); griff.setPointerCapture(e.pointerId);
-    const bewege = start(e), stopp = () => { griff.removeEventListener('pointermove', bewege); speicher.schreib('layout', layout); };
-    griff.addEventListener('pointermove', bewege); griff.addEventListener('pointerup', stopp, { once: true }); griff.addEventListener('pointercancel', stopp, { once: true });
-  });
-}
-function felderBauen() {
-  const felder = FELDER.map(([f, titel], i) => {
-    const kopf = knopf([h('kbd', {}, i + 1), ' ' + titel], () => klappe(f), { class: 'feldkopf', title: 'Einklappen, Taste ' + (i + 1), 'aria-expanded': 'true' }), inhalt = h('div', { class: 'feldinhalt', tabindex: 0, 'aria-label': titel }), griff = h('div', { class: 'griff quer', title: 'Höhe ändern' });
-    ziehen(griff, e => {
-      const offen = FELDER.map(x => x[0]).filter(x => layout.offen[x]), unten = offen[offen.indexOf(f) + 1], a = el.felder[f].wurzel.offsetHeight, b = el.felder[unten].wurzel.offsetHeight, summe = (layout.hoehe[f] || 1) + (layout.hoehe[unten] || 1);
-      return m => { const t = Math.min(0.9, Math.max(0.1, (a + m.clientY - e.clientY) / (a + b))); layout.hoehe[f] = summe * t; layout.hoehe[unten] = summe * (1 - t); layoutAnwenden(); };
-    });
-    const marke = knopf([h('kbd', {}, i + 1), ' ' + titel], () => klappe(f), { class: 'feldmarke', title: 'Ausklappen, Taste ' + (i + 1), 'aria-expanded': 'false' });
-    el.felder[f] = { kopf, marke, inhalt, griff, wurzel: h('section', { class: 'tafel klappfeld' }, kopf, inhalt, griff) };
-    return el.felder[f].wurzel;
-  });
-  // eingeklappte Felder liegen als Knöpfe in einer gemeinsamen Zeile
-  el.leiste = h('div', { class: 'feldleiste' }, FELDER.map(([f]) => el.felder[f].marke));
-  return [felder, el.leiste];
-}
 
 /* ---------- Sitzung ---------- */
 function sitzungOeffnen(s) {
@@ -268,10 +232,13 @@ const runde = d => aendere(() => { k.runde = Math.max(1, k.runde + d); });
 function zeichne() {
   const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null, rollt = el.ini.scrollTop;
   UI.farbenSetzen(k.farben);
-  el.ini.style.setProperty('--spalten', el.spalten.breite()); el.spalten.el.style.setProperty('--spalten', el.spalten.breite());
-  el.ini.replaceChildren(...L.ordnung(k).filter(c => L.findetStatt(c, k.runde)).map(zeile), k.kaempfer.length ? '' : h('li', { class: 'leer' }, 'Noch keine Chars. Füge oben einen Char hinzu.'));
+  const da = L.ordnung(k).filter(c => L.findetStatt(c, k.runde));
+  // ohne GP im Kampf bleibt von der GP-Spalte nur die Überschrift
+  const breite = el.spalten.breite(da.map(c => ({ name: c.name + (c.art === 'ereignis' && c.nurRunde !== null ? ' R' + c.nurRunde : ''), zustand: c.art === 'ereignis' ? '' : L.zustand(c) })), parseFloat(getComputedStyle(el.ini).fontSize), da.some(c => c.art === 'char' && c.gpMax !== null) ? {} : { gp: '1.9rem' });
+  for (const x of [el.ini, el.spalten.el]) x.style.setProperty('--spalten', breite);
+  el.ini.replaceChildren(...da.map(zeile), k.kaempfer.length ? '' : h('li', { class: 'leer' }, 'Noch keine Chars. Füge oben einen Char hinzu.'));
   el.ini.scrollTop = rollt;
-  for (const f in INHALT) { const b = el.felder[f].inhalt, s = b.scrollTop; b.replaceChildren(...[INHALT[f]()].flat(9).filter(Boolean)); b.scrollTop = s; }
+  for (const f in INHALT) { const b = el.felder[f], s = b.scrollTop; b.replaceChildren(...[INHALT[f]()].flat(9).filter(Boolean)); b.scrollTop = s; }
   zeichneLog();
   zeichneAktion();
   const c = L.finde(k, k.amZug);
@@ -284,7 +251,7 @@ function zeichne() {
 function oeffne(ziel) {
   app = ziel;
   try { const roh = speicher.lies('kampf'); if (roh) k = L.normKampf(roh); } catch (e) { melde(e.message, 'fehler'); }
-  el.spalten = UI.spalten('sl', { token: '2.9rem', name: 'minmax(7.5rem,1.6fr)', tp: '6.3rem', gp: '6.1rem', zustand: 'minmax(4.6rem,1fr)', ausruestung: 'minmax(4.8rem,.8fr)', ini: '3.6rem', sicht: '6.6rem' }, '1.6rem', () => plane());
+  el.spalten = UI.spalten('sl', { token: '2.9rem', name: null, tp: '5.1rem', gp: '5.1rem', zustand: null, ausruestung: null, ini: '3.6rem', sicht: 'minmax(4rem,6rem)' }, '1.6rem', () => plane());
   // Doppelklick öffnet das Formular. In Zahlenfeldern markiert er weiter den Text.
   el.ini = h('ol', { class: 'ini', ondblclick: e => {
     const z = e.target.closest('.zeile'), c = z && L.finde(k, z.dataset.id);
@@ -292,18 +259,16 @@ function oeffne(ziel) {
     e.preventDefault(); document.activeElement.blur(); gewaehlt = c.id; plane(); bearbeite(c);
   } }); el.runde = h('strong', {}); el.dran = h('span', { class: 'dran' }); el.netz = knopf('', sitzungDialog, { class: 'netz' });
   el.undo = knopf('Undo', undo, { title: 'Strg+Z' }); el.redo = knopf('Redo', redo, { title: 'Strg+Y oder Strg+Umschalt+Z' });
-  const trenner = h('div', { class: 'griff laengs', title: 'Breite ändern' });
-  ziehen(trenner, () => m => { const r = el.raster.getBoundingClientRect(); layout.links = Math.min(80, Math.max(30, (m.clientX - r.left) / r.width * 100)); layoutAnwenden(); });
-  el.raster = h('div', { class: 'raster' }, h('div', { class: 'links' }, h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (gewaehlt && !e.target.closest('.zeile,.legende') && e.target.isConnected) { gewaehlt = null; plane(); } } }, el.spalten.el, el.ini), aktionsformular()), trenner, h('div', { class: 'rechts' }, felderBauen()));
+  const rahmen = UI.seitenfelder({ schluessel: 'layout', felder: FELDER, offen: ['stats', 'log'], links: 58, linksInhalt: [h('section', { class: 'tafel wachse', 'aria-label': 'Ini-Reihenfolge', onclick: e => { if (gewaehlt && !e.target.closest('.zeile,.legende') && e.target.isConnected) { gewaehlt = null; plane(); } } }, el.spalten.el, el.ini), aktionsformular()] });
+  el.felder = rahmen.inhalt;
   app.replaceChildren(h('div', { class: 'sl' },
     h('header', { class: 'kopf' }, knopf('+ Char', neuerChar), knopf('Datenbank', () => Datenbank.oeffne((v, n, ini) => { const c = aendere(() => L.inKampf(k, v, n, ini)); melde(c.map(x => x.name + ' (Ini ' + x.ini + ')').join(', ') + ' hinzugefügt.'); }), { title: 'Chars, Waffen und Rüstung' }), knopf('+ Ereignis', () => ereignisDialog(null)),
       h('span', { class: 'gruppe' }, knopf('Speichern', () => Ablage.speichere(k), { title: 'Kampf als Datei sichern: im Session-Ordner, sonst als Download' }), knopf('Laden', laden), knopf('Neu', neu)), h('span', { class: 'gruppe' }, el.undo, el.redo),
       h('span', { class: 'gruppe rundenwahl' }, knopf('-1', () => runde(-1), { 'aria-label': 'Runde zurück' }), el.runde, knopf('+1', () => runde(1), { 'aria-label': 'Runde vor' })),
       h('span', { class: 'gruppe' }, el.netz, knopf('Spielerfenster', () => window.open(location.href.split('#')[0] + '#tisch', 'cm-tisch', 'width=1100,height=750'), { title: 'Für den zweiten Bildschirm' }), knopf('⚙', einstellungen, { 'aria-label': 'Einstellungen' }))),
-    el.raster, h('footer', { class: 'fuss' }, knopf('‹ Vorheriger Zug', voriger, { title: 'Taste V' }), el.dran, knopf('Nächster Zug ›', naechster, { class: 'haupt', title: 'Taste N' }))));
-  el.log = h('ol', { class: 'log' }); el.logLeer = h('p', { class: 'leer' }, 'Noch keine Aktionen.'); el.felder.log.inhalt.append(el.logLeer, el.log); UI.logHaften(el.felder.log.inhalt);
-  el.felder.regeln.inhalt.append(h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN)));
-  layoutAnwenden();
+    rahmen.raster, h('footer', { class: 'fuss' }, knopf('‹ Vorheriger Zug', voriger, { title: 'Taste V' }), el.dran, knopf('Nächster Zug ›', naechster, { class: 'haupt', title: 'Taste N' }))));
+  el.log = h('ol', { class: 'log' }); el.logLeer = h('p', { class: 'leer' }, 'Noch keine Aktionen.'); el.felder.log.append(el.logLeer, el.log); UI.logHaften(el.felder.log);
+  el.felder.regeln.append(h('div', { class: 'regeln' }, UI.markdown(window.KURZREGELN)));
   sendeTisch = Netz.tischSender(() => L.spielerSicht(k)); sendeTisch();
   zeichne(); zeichneNetz();
   const s = speicher.lies('sitzung');
@@ -313,7 +278,7 @@ function oeffne(ziel) {
     const t = e.key.toLowerCase();
     if (e.ctrlKey || e.metaKey) { if (t === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (t === 'y' || t === 'z') { e.preventDefault(); redo(); } return; }
     if (e.altKey) return;
-    if (t === 'n') naechster(); else if (t === 'v') voriger(); else if (FELDER[t - 1]) klappe(FELDER[t - 1][0]);
+    if (t === 'n') naechster(); else if (t === 'v') voriger();
   });
   document.addEventListener('click', e => { for (const d of document.querySelectorAll('.menue[open]')) if (!d.contains(e.target)) d.open = false; });
   addEventListener('storage', e => { if (e.key === 'cm.kampf') melde('Der Kampf wurde in einem anderen Tab geändert. Bitte nur einen SL-Tab benutzen.', 'fehler'); });
