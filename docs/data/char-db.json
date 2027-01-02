@@ -567,21 +567,18 @@
       "gruppe": "sc",
       "kategorien": [
         "SC",
-        "Kämpfer:innen (Nah)",
-        "Magiewirker"
+        "Magiewirker",
+        "Kämpfer:innen (Nah)"
       ],
       "token": {
         "symbol": "doppelaxt",
         "nummer": null
       },
-      "tpMax": 100,
-      "handeln": 23,
-      "ruestungswert": 22,
-      "ruestungsmalus": 7,
       "waffen": [
         {
           "name": "Großaxt",
           "kategorie": "aexte",
+          "unikat": false,
           "angriffe": [
             {
               "name": "",
@@ -595,6 +592,7 @@
         {
           "name": "Neles Bogen",
           "kategorie": "bogen",
+          "unikat": false,
           "angriffe": [
             {
               "name": "",
@@ -606,220 +604,437 @@
           "hinweis": ""
         }
       ],
-      "ruestung": [],
-      "faehigkeiten": [
+      "faehigkeiten": [],
+      "ruestung": [
         {
-          "name": "Axtkampf",
-          "wert": 95,
-          "hinweis": "Handeln"
+          "name": "Beinschienen und schwere Stiefel",
+          "slot": "beine",
+          "unikat": true,
+          "rw": 5,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "Garnitur „Rhodorische Linienrüstung“, Wandelkammer, 10 Solar"
         },
         {
-          "name": "Bogen",
-          "wert": 30,
-          "hinweis": "Handeln"
+          "name": "Geschlossener Linienhelm",
+          "slot": "kopf",
+          "unikat": true,
+          "rw": 6,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "Garnitur „Rhodorische Linienrüstung“, Wandelkammer, 11 Solar"
         },
         {
-          "name": "Faustkampf",
-          "wert": 20,
-          "hinweis": "Handeln"
+          "name": "Kettenarmzeug",
+          "slot": "arme",
+          "unikat": true,
+          "rw": 4,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "Garnitur „Rhodorische Linienrüstung“, Wandelkammer, 9 Solar"
         },
         {
-          "name": "Körperkraft",
-          "wert": 35,
-          "hinweis": "Handeln"
-        },
-        {
-          "name": "Artillerie",
-          "wert": 26,
-          "hinweis": "Handeln"
-        },
-        {
-          "name": "Mechanik",
-          "wert": 55,
-          "hinweis": "Handeln"
-        },
-        {
-          "name": "Schreinern",
-          "wert": 75,
-          "hinweis": "Handeln"
-        },
-        {
-          "name": "Kunst der Marrs",
-          "wert": 101,
-          "hinweis": "Marrs"
-        },
-        {
-          "name": "Nemarrs",
-          "wert": 104,
-          "hinweis": "Marrs"
-        },
-        {
-          "name": "Solmarrs",
-          "wert": 34,
-          "hinweis": "Marrs"
-        },
-        {
-          "name": "Wissen über Nemarrs",
-          "wert": 87,
-          "hinweis": "Marrs"
-        },
-        {
-          "name": "Wissen über Solmarrs",
-          "wert": 34,
-          "hinweis": "Marrs"
-        },
-        {
-          "name": "Gefrorenes Hindernis",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
-        },
-        {
-          "name": "Kalte Hand",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
-        },
-        {
-          "name": "Dunkelblick",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 1, ausgerüstet"
-        },
-        {
-          "name": "Leersicht",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
-        },
-        {
-          "name": "Heilender Frost",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
-        },
-        {
-          "name": "Frostspiegel",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
-        },
-        {
-          "name": "Kälte der Seele",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 2, ausgerüstet"
-        },
-        {
-          "name": "Weißer Fleck",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
-        },
-        {
-          "name": "Schwarze Flut",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
-        },
-        {
-          "name": "Absolute Nemarrs",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 3, ausgerüstet"
-        },
-        {
-          "name": "Magnetische Anziehung",
-          "wert": null,
-          "hinweis": "Zauber, Solmarrs Grad 1"
-        },
-        {
-          "name": "Schattenfaden",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 1"
-        },
-        {
-          "name": "Raumfresser",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 1"
-        },
-        {
-          "name": "Reibungslose Hast",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 1"
-        },
-        {
-          "name": "Eisschloss",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 1"
-        },
-        {
-          "name": "Nemarrs Finsternis",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 1"
-        },
-        {
-          "name": "Stillfrost",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 2"
-        },
-        {
-          "name": "Schleier der Illusion",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 2"
-        },
-        {
-          "name": "Kältesphäre",
-          "wert": null,
-          "hinweis": "Zauber, Nemarrs Grad 2"
-        },
-        {
-          "name": "Motiv erkennen",
-          "wert": 87,
-          "hinweis": "Soziales"
-        },
-        {
-          "name": "Bluffen",
-          "wert": 87,
-          "hinweis": "Soziales"
-        },
-        {
-          "name": "Debatieren",
-          "wert": 37,
-          "hinweis": "Soziales"
-        },
-        {
-          "name": "Feilschen",
-          "wert": 27,
-          "hinweis": "Soziales"
-        },
-        {
-          "name": "Handwerk",
-          "wert": 90,
-          "hinweis": "Wissen"
-        },
-        {
-          "name": "Technik",
-          "wert": 60,
-          "hinweis": "Wissen"
-        },
-        {
-          "name": "Rhodore",
-          "wert": 50,
-          "hinweis": "Wissen"
-        },
-        {
-          "name": "Politik",
-          "wert": 45,
-          "hinweis": "Wissen"
-        },
-        {
-          "name": "Naturkunde",
-          "wert": 40,
-          "hinweis": "Wissen"
-        },
-        {
-          "name": "Schifffahrt",
-          "wert": 36,
-          "hinweis": "Wissen"
-        },
-        {
-          "name": "Technische Zeichnung",
-          "wert": 21,
-          "hinweis": "Wissen"
+          "name": "Verstärkte Brigantine",
+          "slot": "rumpf",
+          "unikat": true,
+          "rw": 7,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "Garnitur „Rhodorische Linienrüstung“, Wandelkammer, 18 Solar"
         }
       ],
-      "notiz": "Mensch, 24, Student der Technik, aus Rhodore (Finsterwald).\nHandeln ohne RM 23, mit RM 15. Wissen 20, Soziales 17, Marrs 24. Die FW und AW enthalten den RM bereits.\nWetzstein: Schaden +2."
+      "farbe": null,
+      "notiz": "Mensch, 24, Student der Technik, aus Rhodore (Finsterwald).\nHandeln ohne RM 23, mit RM 16. Wissen 20, Soziales 17, Marrs 24. Die FW und AW enthalten den RM bereits.\nWetzstein: Schaden +2.",
+      "tp": null,
+      "tpMax": 100,
+      "gp": null,
+      "gpMax": null,
+      "handeln": 23,
+      "ruestungswert": null,
+      "ruestungsmalus": null
+    },
+    {
+      "id": "x7692e0f46fca",
+      "name": "Nienor",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Magiewirker",
+        "Kämpfer:innen (Nah)"
+      ],
+      "token": {
+        "symbol": "fluegel",
+        "nummer": null
+      },
+      "waffen": [
+        {
+          "name": "Elfisches Langschwert",
+          "kategorie": "klingen",
+          "unikat": true,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 102,
+              "schaden": "5W10+10",
+              "eigenschaften": [
+                "Flink 10",
+                "Rüstungsbrechend 5"
+              ]
+            }
+          ],
+          "hinweis": ""
+        },
+        {
+          "name": "Albische Gleve",
+          "kategorie": "stangen",
+          "unikat": true,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": 102,
+              "schaden": "5W10",
+              "eigenschaften": [
+                "Exakt",
+                "Abfangen 10",
+                "Taumeln 15"
+              ]
+            }
+          ],
+          "hinweis": ""
+        },
+        {
+          "name": "Kurzbogen",
+          "kategorie": "bogen",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": null,
+              "schaden": "3W10+10",
+              "eigenschaften": [
+                "Flink 5"
+              ]
+            }
+          ],
+          "hinweis": "Reichweite 30 m"
+        }
+      ],
+      "faehigkeiten": [],
+      "ruestung": [
+        {
+          "name": "Ablischer Plattenharnisch (Brust)",
+          "slot": "rumpf",
+          "unikat": true,
+          "rw": 8,
+          "meisterhaft": true,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Ablischer Plattenharnisch (Helm)",
+          "slot": "kopf",
+          "unikat": true,
+          "rw": 6,
+          "meisterhaft": true,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Ablischer Plattenharnisch (Arme)",
+          "slot": "arme",
+          "unikat": true,
+          "rw": 5,
+          "meisterhaft": true,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Ablischer Plattenharnisch (Beine)",
+          "slot": "beine",
+          "unikat": true,
+          "rw": 4,
+          "meisterhaft": true,
+          "eigenschaften": [],
+          "hinweis": ""
+        }
+      ],
+      "farbe": "#241f31",
+      "notiz": "",
+      "tp": 100,
+      "tpMax": 100,
+      "gp": 100,
+      "gpMax": 100,
+      "handeln": 26,
+      "ruestungswert": null,
+      "ruestungsmalus": null
+    },
+    {
+      "id": "x57e3a77fb3c2",
+      "name": "Malrik Strome / Taron Estrel",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Magiewirker",
+        "Kämpfer:innen (Nah)"
+      ],
+      "token": {
+        "symbol": "faust",
+        "nummer": null
+      },
+      "waffen": [
+        {
+          "name": "Nordstahlklinge",
+          "kategorie": "klingen",
+          "unikat": true,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": null,
+              "schaden": "4W10+10",
+              "eigenschaften": [
+                "Rüstungsbrechend 10"
+              ]
+            }
+          ],
+          "hinweis": "Langschwert, Nobs Armarium, 25 Solar"
+        },
+        {
+          "name": "Panzerbrecher",
+          "kategorie": "klingen",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": null,
+              "schaden": "4W10+5",
+              "eigenschaften": [
+                "Rüstungsbrechend 30"
+              ]
+            }
+          ],
+          "hinweis": "Degen"
+        }
+      ],
+      "faehigkeiten": [],
+      "ruestung": [
+        {
+          "name": "Feine Kettenhandschuhe",
+          "slot": "arme",
+          "unikat": true,
+          "rw": 3,
+          "meisterhaft": true,
+          "eigenschaften": [],
+          "hinweis": "Die Krumme Kiste, 5 Solar"
+        },
+        {
+          "name": "Feine Schuppenweste",
+          "slot": "rumpf",
+          "unikat": true,
+          "rw": 6,
+          "meisterhaft": true,
+          "eigenschaften": [],
+          "hinweis": "Garnitur „Die Silberne Reise“, Wandelkammer, 28 Solar"
+        },
+        {
+          "name": "Spangenhelm",
+          "slot": "kopf",
+          "unikat": false,
+          "rw": 5,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Beschlagene Stiefel",
+          "slot": "beine",
+          "unikat": false,
+          "rw": 4,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": ""
+        },
+        {
+          "name": "Gebrochener Offiziersschild",
+          "slot": "schild",
+          "unikat": true,
+          "rw": 4,
+          "meisterhaft": false,
+          "eigenschaften": [
+            "Umlenken 5"
+          ],
+          "hinweis": "Die Krumme Kiste, 15 Solar"
+        },
+        {
+          "name": "Schwarzer Stadtmantel",
+          "slot": "mantel",
+          "unikat": true,
+          "rw": 0,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "+5 Heimlichkeit in Städten und Gebäuden. Wandelkammer, 6 Solar"
+        }
+      ],
+      "farbe": null,
+      "notiz": "",
+      "tp": 100,
+      "tpMax": 100,
+      "gp": 100,
+      "gpMax": 100,
+      "handeln": 24,
+      "ruestungswert": null,
+      "ruestungsmalus": null
+    },
+    {
+      "id": "x1ef88eb7e819",
+      "name": "Cinerea Motacilla",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Magiewirker",
+        "Kämpfer:innen (Fern)"
+      ],
+      "token": {
+        "symbol": "blaetter",
+        "nummer": null
+      },
+      "waffen": [
+        {
+          "name": "Dve Streli, kernverstärkt",
+          "kategorie": "bogen",
+          "unikat": true,
+          "angriffe": [
+            {
+              "name": "Pfeil 1",
+              "wert": null,
+              "schaden": "2W10+15",
+              "eigenschaften": [
+                "Grob 5"
+              ]
+            },
+            {
+              "name": "Pfeil 2",
+              "wert": null,
+              "schaden": "2W10+10",
+              "eigenschaften": [
+                "Grob 15"
+              ]
+            }
+          ],
+          "hinweis": "2-Schuss Bogen, Nobs Armarium, 48 Solar, Kernverstärkt"
+        }
+      ],
+      "faehigkeiten": [],
+      "ruestung": [
+        {
+          "name": "Tiefe Waldkapuze",
+          "slot": "kopf",
+          "unikat": true,
+          "rw": 2,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "+5 Verstecken. Garnitur „Die Nebelkrähe“, Wandelkammer, 11 Solar"
+        },
+        {
+          "name": "Mattes Späherwams",
+          "slot": "rumpf",
+          "unikat": true,
+          "rw": 5,
+          "meisterhaft": true,
+          "eigenschaften": [],
+          "hinweis": "Garnitur „Die Nebelkrähe“, Wandelkammer, 16 Solar"
+        },
+        {
+          "name": "Grifffeste Handschuhe",
+          "slot": "arme",
+          "unikat": true,
+          "rw": 1,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "+5 Klettern. Garnitur „Die Nebelkrähe“, Wandelkammer, 7 Solar"
+        },
+        {
+          "name": "Spurenarme Stiefel",
+          "slot": "beine",
+          "unikat": true,
+          "rw": 2,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "+5 Leise Bewegen. Garnitur „Die Nebelkrähe“, Wandelkammer, 12 Solar"
+        },
+        {
+          "name": "Mantel des Verborgenen Antlitzes",
+          "slot": "mantel",
+          "unikat": true,
+          "rw": 0,
+          "meisterhaft": false,
+          "eigenschaften": [],
+          "hinweis": "Verbirgt Gesicht, Herkunft und auffällige Merkmale. Wandelkammer, 3 Solar"
+        }
+      ],
+      "farbe": null,
+      "notiz": "",
+      "tp": 100,
+      "tpMax": 100,
+      "gp": 100,
+      "gpMax": 100,
+      "handeln": 27,
+      "ruestungswert": null,
+      "ruestungsmalus": null
+    },
+    {
+      "id": "x714c627b1d58",
+      "name": "Sally",
+      "gruppe": "sc",
+      "kategorien": [
+        "SC",
+        "Tiere",
+        "Kämpfer:innen (Nah)"
+      ],
+      "token": {
+        "symbol": "pfote",
+        "nummer": null
+      },
+      "waffen": [
+        {
+          "name": "Beißen",
+          "kategorie": "nahkampf",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": null,
+              "schaden": "2W10+10",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": ""
+        },
+        {
+          "name": "Umreißen",
+          "kategorie": "nahkampf",
+          "unikat": false,
+          "angriffe": [
+            {
+              "name": "",
+              "wert": null,
+              "schaden": "2W10",
+              "eigenschaften": []
+            }
+          ],
+          "hinweis": ""
+        }
+      ],
+      "faehigkeiten": [],
+      "ruestung": [],
+      "farbe": null,
+      "notiz": "",
+      "tp": 50,
+      "tpMax": 50,
+      "gp": 50,
+      "gpMax": 50,
+      "handeln": 20,
+      "ruestungswert": null,
+      "ruestungsmalus": null
     }
   ]
 }
